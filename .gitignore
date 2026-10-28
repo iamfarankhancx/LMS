@@ -1,0 +1,31 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Archives & Temporary files
+*.zip
+*.tar.gz
+*.rar
+scratch/
+
+# User uploads (keep directory with .gitkeep, ignore uploaded test receipts/photos)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}IVT Institute LMS - Islamabad Vocational and Technical Institute{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=1.4">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Top Contact & Information Bar -->
+    <div class="top-info-bar d-none d-md-block">
+        <div class="container">
+            <div class="top-contact-info">
+                <a href="tel:+923005575707"><i class="fas fa-phone-alt text-warning"></i> +92 300 5575707</a>
+                <a href="tel:+0512263927"><i class="fas fa-phone text-warning"></i> +051 2263927</a>
+                <a href="mailto:ivtinstitute@gmail.com"><i class="fas fa-envelope text-warning"></i> ivtinstitute@gmail.com</a>
+                <span><i class="fas fa-map-marker-alt text-danger"></i> 1st Floor, London Plaza G-9 Markaz, Islamabad</span>
+            </div>
+            <div class="top-social-links">
+                <a href="https://wa.me/923005575707" target="_blank" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                <a href="https://www.facebook.com/ivtinstitute1997/" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/ivti1997/" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.tiktok.com/@ivti1997" target="_blank" title="TikTok"><i class="fab fa-tiktok"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand-logo" href="{{ url_for('student.index') }}">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="IVT Logo" class="circular-logo" style="height: 45px; width: 45px; object-fit: cover;">
+                <span class="fw-bold" style="font-size: 1.0rem; color: var(--primary-navy); line-height: 1.2;">IVT Institute</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <ul class="navbar-menu navbar-nav mx-auto align-items-center">
+                    <li class="nav-item">
+                        <a href="{{ url_for('student.index') }}" class="nav-link {% if request.endpoint == 'student.index' %}active{% endif %}"><i class="fas fa-home me-1"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('student.our_courses') }}" class="nav-link {% if request.endpoint == 'student.our_courses' or request.endpoint == 'student.view_course' %}active{% endif %}"><i class="fas fa-book me-1"></i> Our Courses</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('student.about') }}" class="nav-link {% if request.endpoint == 'student.about' %}active{% endif %}"><i class="fas fa-building me-1"></i> About Us</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if request.endpoint in ['student.online_registration', 'student.track_admission'] %}active{% endif %}" href="#" id="navbarAdmission" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user-plus me-1"></i> Admissions
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-light rounded-3" aria-labelledby="navbarAdmission">
+                            <li><a class="dropdown-item py-2 fw-semibold" href="{{ url_for('student.online_registration') }}"><i class="fas fa-edit text-danger me-2"></i>Apply Online Admission</a></li>
+                            <li><a class="dropdown-item py-2 fw-semibold" href="{{ url_for('student.track_admission') }}"><i class="fas fa-search text-danger me-2"></i>Track Application Status</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if request.endpoint in ['student.certificate_form', 'student.verify_certificate'] %}active{% endif %}" href="#" id="navbarCertificates" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-award me-1"></i> Certificates
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-light rounded-3" aria-labelledby="navbarCertificates">
+                            <li><a class="dropdown-item py-2 fw-semibold" href="{{ url_for('student.certificate_form') }}"><i class="fas fa-file-signature text-danger me-2"></i>Apply Certificate/Diploma</a></li>
+                            <li><a class="dropdown-item py-2 fw-semibold" href="{{ url_for('student.verify_certificate') }}"><i class="fas fa-shield-alt text-danger me-2"></i>Verify Issued Certificate</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('student.contact') }}" class="nav-link {% if request.endpoint == 'student.contact' %}active{% endif %}"><i class="fas fa-headset me-1"></i> Contact Us</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav align-items-center">
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.role in ['admin', 'superadmin'] %}
+                            <li class="nav-item ms-lg-2">
+                                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-warning text-dark fw-bold btn-sm"><i class="fas fa-user-shield me-1"></i> Admin Panel</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item ms-lg-2">
+                                <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-tachometer-alt me-1"></i> Dashboard</a>
+                            </li>
+                        {% endif %}
+                        <li class="nav-item ms-lg-2">
+                            <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-sm"><i class="fas fa-sign-out-alt"></i></a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item ms-lg-2">
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-accent-nav ms-2"><i class="fas fa-sign-in-alt me-1"></i> Portal Login</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-sm" role="alert">
+                        <i class="fas {{ 'fa-check-circle' if category == 'success' else 'fa-exclamation-circle' }} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Page Content -->
+    <main style="flex: 1;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Main Footer -->
+    <footer>
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <img src="{{ url_for('static', filename='logo.png') }}" alt="IVT Logo" class="circular-logo" style="height: 40px; width: 40px; object-fit: cover;">
+                        <h4 class="text-white mb-0 font-weight-bold">IVT Institute</h4>
+                    </div>
+                    <p class="text-light small">Islamabad Vocational and Technical Institute has been empowering students with certified skills, technical training, and hands-on diplomas since 1997. Registered with Government of Pakistan.</p>
+                    <div class="d-flex gap-3 mt-3">
+                        <a href="https://wa.me/923005575707" class="btn btn-outline-light btn-sm rounded-circle"><i class="fab fa-whatsapp"></i></a>
+                        <a href="https://www.facebook.com/ivtinstitute1997/" class="btn btn-outline-light btn-sm rounded-circle"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://www.instagram.com/ivti1997/" class="btn btn-outline-light btn-sm rounded-circle"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h5>Quick Links</h5>
+                    <ul class="ps-0">
+                        <li><a href="{{ url_for('student.index') }}"><i class="fas fa-chevron-right text-danger me-1"></i> Home</a></li>
+                        <li><a href="{{ url_for('student.our_courses') }}"><i class="fas fa-chevron-right text-danger me-1"></i> Our Courses</a></li>
+                        <li><a href="{{ url_for('student.about') }}"><i class="fas fa-chevron-right text-danger me-1"></i> About Us</a></li>
+                        <li><a href="{{ url_for('student.online_registration') }}"><i class="fas fa-chevron-right text-danger me-1"></i> Online Admission</a></li>
+                        <li><a href="{{ url_for('student.certificate_form') }}"><i class="fas fa-chevron-right text-danger me-1"></i> Apply Certificate</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h5>Departments</h5>
+                    <ul class="ps-0">
+                        <li><a href="{{ url_for('student.our_courses') }}">Computer & DIT Diploma</a></li>
+                        <li><a href="{{ url_for('student.our_courses') }}">2D/3D & Graphic Design</a></li>
+                        <li><a href="{{ url_for('student.our_courses') }}">Beautician & Hair Styling</a></li>
+                        <li><a href="{{ url_for('student.our_courses') }}">Cooking & Culinary Arts</a></li>
+                        <li><a href="{{ url_for('student.our_courses') }}">Digital Marketing & E-Commerce</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h5>Campus Location</h5>
+                    <p class="mb-2"><i class="fas fa-map-marker-alt text-danger me-2"></i> 1st Floor, London Plaza G-9 Markaz, Islamabad, Pakistan</p>
+                    <p class="mb-2"><i class="fas fa-phone-alt text-warning me-2"></i> +92 300 5575707<br><span style="padding-left: 22px;">+051 2263927</span></p>
+                    <p class="mb-2"><i class="fas fa-envelope text-warning me-2"></i> ivtinstitute@gmail.com</p>
+                    <p class="mb-0"><i class="fas fa-clock text-info me-2"></i> Mon - Fri: 9:00 AM - 7:00 PM</p>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p class="mb-0">&copy; 2026 IVT Institute - Islamabad Vocational and Technical Institute. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp Quick-Help Widget -->
+    <a href="https://wa.me/923005575707?text=Hello%20IVT%20Institute%2C%20I%20want%20to%20inquire%20about%20admissions%20and%20courses." 
+       target="_blank" 
+       class="floating-whatsapp-btn" 
+       title="Chat with IVT Admissions on WhatsApp"
+       aria-label="WhatsApp Helpline">
+        <i class="fab fa-whatsapp"></i>
+        <span class="whatsapp-tooltip d-none d-md-inline">Need Help? Chat on WhatsApp</span>
+    </a>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS Controller -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <!-- Scroll Position Preservation Script -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Disable browser's automatic history scroll restoration
+            if ('scrollRestoration' in history) {
+                history.scrollRestoration = 'manual';
+            }
+
+            // Check if there is a saved scroll position and the pathname matches
+            const scrollPos = localStorage.getItem("lms_scroll_position");
+            const scrollPath = localStorage.getItem("lms_scroll_path");
+            if (scrollPos !== null && scrollPath === window.location.pathname) {
+                window.scrollTo({
+                    top: parseInt(scrollPos),
+                    behavior: "instant"
+                });
+            } else {
+                // Force new pages to load from the absolute top (0, 0)
+                window.scrollTo({
+                    top: 0,
+                    behavior: "instant"
+                });
+            }
+            // Always clean up after checking to prevent stale position states
+            localStorage.removeItem("lms_scroll_position");
+            localStorage.removeItem("lms_scroll_path");
+
+            // Save scroll position and path on form submissions and page unloads
+            window.addEventListener("beforeunload", function() {
+                localStorage.setItem("lms_scroll_position", window.scrollY.toString());
+                localStorage.setItem("lms_scroll_path", window.location.pathname);
+            });
+            
+            // Also save scroll position when forms are submitted
+            document.addEventListener("submit", function() {
+                localStorage.setItem("lms_scroll_position", window.scrollY.toString());
+                localStorage.setItem("lms_scroll_path", window.location.pathname);
+            });
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

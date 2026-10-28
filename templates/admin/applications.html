@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Applications - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-white mb-0"><i class="fas fa-file-signature text-danger me-2"></i>Online Admission Applications</h2>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left me-1"></i>Back to Dashboard</a>
+    </div>
+
+    <!-- Applications Table Card -->
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body p-0">
+            {% if applications %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark" style="color: #ffffff !important;">
+                            <tr>
+                                <th class="ps-4 text-white" style="color: #ffffff !important;">Applicant Info</th>
+                                <th class="text-white" style="color: #ffffff !important;">Contact & ID</th>
+                                <th class="text-white" style="color: #ffffff !important;">Department & Course</th>
+                                <th class="text-white" style="color: #ffffff !important;">Shift</th>
+                                <th class="text-white" style="color: #ffffff !important;">Status</th>
+                                <th class="text-end pe-4 text-white" style="color: #ffffff !important;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-navy">{{ app.full_name }}</div>
+                                        <small class="text-muted">{{ app.qualification }}</small>
+                                    </td>
+                                    <td>
+                                        <div><i class="fas fa-envelope text-muted me-1"></i>{{ app.email }}</div>
+                                        <div><i class="fas fa-phone-alt text-muted me-1"></i>{{ app.phone }}</div>
+                                        {% if app.cnic %}
+                                            <small class="text-muted">CNIC: {{ app.cnic }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-navy">{{ app.department.name }}</div>
+                                        <small class="text-muted">{{ app.course.title if app.course else 'General / No Course' }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">{{ app.preferred_shift }}</span>
+                                    </td>
+                                    <td>
+                                        {% if app.status == 'pending' %}
+                                            <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>Pending</span>
+                                        {% elif app.status == 'approved' %}
+                                            <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Approved</span>
+                                        {% else %}
+                                            <span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Rejected</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-4 d-flex justify-content-end align-items-center gap-2">
+                                        <!-- View/Print Admission Form -->
+                                        <a href="{{ url_for('student.print_admission_form', application_id=app.id) }}" target="_blank" class="btn btn-outline-dark btn-sm" title="Print Admission Form">
+                                            <i class="fas fa-print me-1"></i>Form
+                                        </a>
+                                        {% if app.status == 'pending' %}
+                                            <a href="{{ url_for('admin.approve_application', app_id=app.id) }}" class="btn btn-success btn-sm" title="Approve Application">
+                                                <i class="fas fa-check"></i> Approve
+                                            </a>
+                                            <a href="{{ url_for('admin.update_application_status', app_id=app.id, new_status='rejected') }}" class="btn btn-danger btn-sm" title="Reject Application">
+                                                <i class="fas fa-times"></i> Reject
+                                            </a>
+                                        {% else %}
+                                            <span class="badge bg-light text-secondary border">Processed</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="text-muted mb-3" style="font-size: 3rem;">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                    <h5 class="fw-bold text-muted">No Admission Applications Found</h5>
+                    <p class="text-muted">Applications submitted by prospective students will appear here.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1460 @@
+/* =========================================================
+   IVT Institute Learning Management System (LMS)
+   Modern Design System & Style Definitions
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --primary-navy: #090d16;        /* Deeper midnight navy black */
+  --primary-blue: #0d9488;        /* Vibrant Teal */
+  --accent-red: #0ea5e9;          /* Electric Sky Blue / Aqua */
+  --accent-gold: #f59e0b;         /* Warm Gold/Amber */
+  --teal-accent: #14b8a6;         /* Bright Aqua Teal */
+  --bg-light: #f8fafc;
+  --surface-card: #ffffff;
+  --text-dark: #0f172a;
+  --text-muted: #475569;
+  --border-light: #e2e8f0;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 25px -5px rgba(9, 13, 22, 0.12), 0 8px 10px -6px rgba(9, 13, 22, 0.08);
+  --shadow-glow: 0 0 20px rgba(14, 165, 233, 0.25);
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Bootstrap Theme Overrides */
+.btn-danger, .btn-danger:hover, .btn-danger:focus, .btn-danger:active {
+  background-color: var(--accent-red) !important;
+  border-color: var(--accent-red) !important;
+  color: #ffffff !important;
+}
+
+.btn-outline-danger {
+  color: var(--accent-red) !important;
+  border-color: var(--accent-red) !important;
+  background-color: transparent !important;
+}
+
+.btn-outline-danger:hover {
+  background-color: var(--accent-red) !important;
+  border-color: var(--accent-red) !important;
+  color: #ffffff !important;
+}
+
+.btn-primary, .btn-primary:hover, .btn-primary:focus, .btn-primary:active {
+  background-color: var(--primary-blue) !important;
+  border-color: var(--primary-blue) !important;
+  color: #ffffff !important;
+}
+
+.text-danger {
+  color: var(--accent-red) !important;
+}
+
+.bg-danger {
+  background-color: var(--accent-red) !important;
+}
+
+/* Reset & Global Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', 'Inter', sans-serif;
+  background-color: var(--primary-navy);
+  background-image: linear-gradient(rgba(9, 13, 22, 0.88), rgba(9, 13, 22, 0.88)), url('/static/login_bg.png');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: #f8fafc;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   PERFECT HIGH-CONTRAST TYPOGRAPHY SYSTEM (GUARANTEED NO DARK-ON-DARK)
+   ========================================================================== */
+
+/* 1. Global text-white & text-light MUST ALWAYS BE 100% PURE CRISP WHITE */
+.text-white,
+.text-white *,
+.text-light,
+.text-light *,
+.text-white-50 {
+  color: #ffffff !important;
+}
+
+.text-light-50 {
+  color: #cbd5e1 !important;
+}
+
+/* 2. All Dark Containers, Dark Headers, Dark Banners, and Dark Sections MUST ALWAYS HAVE CRISP WHITE TEXT */
+.bg-navy,
+.bg-navy *,
+.bg-navy h1, .bg-navy h2, .bg-navy h3, .bg-navy h4, .bg-navy h5, .bg-navy h6,
+.bg-navy p, .bg-navy span:not(.badge), .bg-navy div:not(.badge), .bg-navy small, .bg-navy strong, .bg-navy b, .bg-navy i,
+.bg-dark,
+.bg-dark *,
+.bg-dark h1, .bg-dark h2, .bg-dark h3, .bg-dark h4, .bg-dark h5, .bg-dark h6,
+.bg-dark p, .bg-dark span:not(.badge), .bg-dark div:not(.badge), .bg-dark small, .bg-dark strong, .bg-dark b, .bg-dark i,
+.card-header.bg-navy,
+.card-header.bg-navy *,
+.card-header.bg-navy h1, .card-header.bg-navy h2, .card-header.bg-navy h3, .card-header.bg-navy h4, .card-header.bg-navy h5, .card-header.bg-navy h6,
+.card-header.bg-navy p, .card-header.bg-navy span:not(.badge), .card-header.bg-navy small, .card-header.bg-navy strong, .card-header.bg-navy b, .card-header.bg-navy i,
+.card-header.bg-dark,
+.card-header.bg-dark *,
+.card-header.bg-dark h1, .card-header.bg-dark h2, .card-header.bg-dark h3, .card-header.bg-dark h4, .card-header.bg-dark h5, .card-header.bg-dark h6,
+.card-header.bg-dark p, .card-header.bg-dark span:not(.badge), .card-header.bg-dark small, .card-header.bg-dark strong, .card-header.bg-dark b, .card-header.bg-dark i,
+.modal-header.bg-navy,
+.modal-header.bg-navy *,
+.modal-header.bg-dark,
+.modal-header.bg-dark *,
+.table-dark,
+.table-dark th, .table-dark td,
+footer,
+footer h1, footer h2, footer h3, footer h4, footer h5, footer h6,
+footer p, footer span:not(.badge), footer li, footer a,
+.hero-section, .hero-section *,
+.about-hero, .about-hero *,
+.admin-dept-header,
+.admin-dept-header *,
+.welcome-admin-banner,
+.welcome-admin-banner *,
+.admin-dept-group [style*="background: linear-gradient"],
+.admin-dept-group [style*="background: linear-gradient"] *,
+.admin-dept-group [style*="background: linear-gradient"] h5 {
+  color: #ffffff !important;
+}
+
+/* 3. Accents and Badges inside Dark Containers */
+.bg-navy .text-warning,
+.card-header.bg-navy .text-warning,
+.bg-dark .text-warning,
+[style*="background: linear-gradient"] .text-warning,
+.text-warning {
+  color: #fbbf24 !important;
+}
+
+.bg-navy .text-danger,
+.card-header.bg-navy .text-danger,
+[style*="background: linear-gradient"] .text-danger,
+.text-danger {
+  color: #f43f5e !important;
+}
+
+.bg-navy .text-success,
+.card-header.bg-navy .text-success,
+[style*="background: linear-gradient"] .text-success,
+.text-success {
+  color: #22c55e !important;
+}
+
+.bg-navy .text-info,
+.card-header.bg-navy .text-info,
+[style*="background: linear-gradient"] .text-info,
+.text-info {
+  color: #38bdf8 !important;
+}
+
+.badge.bg-warning,
+.badge.bg-warning-subtle,
+.bg-navy .badge.bg-warning,
+.card-header.bg-navy .badge.bg-warning,
+[style*="background: linear-gradient"] .badge.bg-warning {
+  background-color: #f59e0b !important;
+  color: #0f172a !important;
+}
+
+.badge.bg-light,
+.bg-navy .badge.bg-light,
+.card-header.bg-navy .badge.bg-light,
+[style*="background: linear-gradient"] .badge.bg-light {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+/* 4. White / Light Surfaces (Standard Cards, Tables, Forms) */
+.card-body,
+.bg-white,
+.table:not(.table-dark) {
+  color: #1e293b;
+}
+
+.card:not(.bg-navy):not(.bg-dark) > .card-body h1:not(.text-white),
+.card:not(.bg-navy):not(.bg-dark) > .card-body h2:not(.text-white),
+.card:not(.bg-navy):not(.bg-dark) > .card-body h3:not(.text-white),
+.card:not(.bg-navy):not(.bg-dark) > .card-body h4:not(.text-white),
+.card:not(.bg-navy):not(.bg-dark) > .card-body h5:not(.text-white),
+.card:not(.bg-navy):not(.bg-dark) > .card-body h6:not(.text-white),
+.card-body .text-navy,
+.bg-white .text-navy,
+.bg-light .text-navy,
+.table .text-navy,
+.text-navy {
+  color: #0f172a !important;
+}
+
+/* Specific Override for Light Cards/Containers inside Dark Sections (e.g. Hero section card) */
+.hero-section .bg-white,
+.hero-section .bg-white *,
+.hero-section .bg-light,
+.hero-section .bg-light *,
+.hero-section .card:not(.bg-navy):not(.bg-dark),
+.hero-section .card:not(.bg-navy):not(.bg-dark) * {
+  color: #0f172a !important;
+}
+
+.hero-section .bg-white .text-muted,
+.hero-section .bg-white small.text-muted,
+.hero-section .card:not(.bg-navy):not(.bg-dark) .text-muted,
+.hero-section .card:not(.bg-navy):not(.bg-dark) small.text-muted,
+.hero-section .bg-white .text-secondary,
+.hero-section .bg-white p.text-secondary,
+.hero-section .card:not(.bg-navy):not(.bg-dark) .text-secondary {
+  color: #475569 !important;
+}
+
+.hero-section .bg-white .btn-navy,
+.hero-section .bg-white .btn-navy *,
+.hero-section .card:not(.bg-navy):not(.bg-dark) .btn-navy,
+.hero-section .card:not(.bg-navy):not(.bg-dark) .btn-navy * {
+  color: #ffffff !important;
+}
+
+/* 5. Feature Cards */
+.feature-card a, .feature-card a.text-danger {
+  color: var(--accent-red) !important;
+}
+
+.feature-card a:hover {
+  color: #be123c !important;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+  transition: var(--transition);
+}
+
+/* Top Notification & Contact Bar */
+.top-info-bar {
+  background: var(--primary-navy);
+  color: #94a3b8;
+  font-size: 0.85rem;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.top-info-bar .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.top-contact-info {
+  display: flex;
+  gap: 20px;
+}
+
+.top-contact-info a {
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.top-contact-info a:hover {
+  color: var(--accent-gold);
+}
+
+.top-social-links {
+  display: flex;
+  gap: 15px;
+}
+
+.top-social-links a {
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+
+.top-social-links a:hover {
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* Navbar Branding */
+.navbar-custom {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border-bottom: 2px solid rgba(225, 29, 72, 0.12);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 4px 25px rgba(15, 23, 42, 0.06);
+  transition: var(--transition);
+}
+
+.navbar-brand-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  font-weight: 700;
+  color: var(--primary-navy);
+}
+
+.logo-badge {
+  background: linear-gradient(135deg, var(--accent-red), var(--primary-blue));
+  color: white;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.nav-link {
+  font-weight: 600;
+  color: var(--text-dark) !important;
+  padding: 6px 12px !important;
+  margin: 0 2px;
+  border-radius: var(--radius-sm);
+  position: relative;
+  transition: var(--transition);
+  display: block;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.nav-link i {
+  display: block;
+  margin: 0 auto 4px auto;
+  font-size: 1.15rem;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 0;
+  height: 3px;
+  background-color: var(--accent-red);
+  border-radius: 2px;
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-link:hover::after, .nav-link.active::after {
+  width: 60%;
+  left: 20%;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--accent-red) !important;
+  background-color: rgba(225, 29, 72, 0.04);
+}
+
+.btn-accent-nav {
+  background: linear-gradient(135deg, var(--accent-red), #be123c);
+  color: white !important;
+  font-weight: 600;
+  padding: 8px 20px !important;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
+}
+
+.btn-accent-nav:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(225, 29, 72, 0.4);
+}
+
+/* Navbar button alignment to match stacked nav links height */
+@media (min-width: 992px) {
+  .navbar-menu .nav-item {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+
+  .navbar-menu .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 38px;
+    padding: 6px 16px !important;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-top: 10px; /* offset slightly to center vertically with stacked text */
+  }
+}
+
+/* Hero Section & Headline Ticker */
+.hero-section {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: white;
+  padding: 80px 0 100px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-section::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(225, 29, 72, 0.15) 0%, rgba(13, 148, 136, 0.05) 50%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-title {
+  font-size: 2.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 20px;
+}
+
+.hero-subtitle {
+  font-size: 1.15rem;
+  color: #94a3b8;
+  margin-bottom: 30px;
+  max-width: 600px;
+}
+
+/* Animated Course Ticker */
+.course-ticker-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px 24px;
+  border-radius: 50px;
+  display: inline-flex;
+  margin-bottom: 30px;
+}
+
+.ticker-label {
+  background: var(--accent-gold);
+  color: var(--primary-navy);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.ticker-text {
+  font-weight: 600;
+  color: #f8fafc;
+  font-size: 1.05rem;
+}
+
+/* Feature Cards & Glass Cards */
+.feature-card {
+  background: var(--surface-card);
+  border-radius: var(--radius-md);
+  padding: 30px;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+  height: 100%;
+}
+
+.feature-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(225, 29, 72, 0.3);
+}
+
+.feature-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.1), rgba(13, 148, 136, 0.1));
+  color: var(--accent-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  margin-bottom: 20px;
+}
+
+/* Statistics Counter Section */
+.stats-section {
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 60px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.stat-box {
+  text-align: center;
+  padding: 20px;
+}
+
+.stat-number {
+  font-size: 2.8rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 5px;
+}
+
+.stat-label {
+  color: #94a3b8;
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+}
+
+/* About & Location Page Components */
+.about-hero {
+  background: linear-gradient(135deg, #0f172a, #1e3a8a);
+  color: white;
+  padding: 60px 0;
+  text-align: center;
+}
+
+.location-card {
+  background: white;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-light);
+  overflow: hidden;
+}
+
+.location-header {
+  background: var(--primary-navy);
+  color: white;
+  padding: 20px 30px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.location-body {
+  padding: 30px;
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.info-item i {
+  font-size: 1.4rem;
+  color: var(--accent-red);
+  margin-top: 3px;
+}
+
+.map-placeholder {
+  width: 100%;
+  height: 350px;
+  border-radius: var(--radius-md);
+  background: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  border: 2px dashed #cbd5e1;
+}
+
+/* Verification Badge & Certificate Cards */
+.cert-card {
+  background: white;
+  border-radius: var(--radius-md);
+  border: 2px solid #22c55e;
+  box-shadow: 0 10px 30px rgba(34, 197, 94, 0.15);
+  padding: 40px;
+  position: relative;
+}
+
+.cert-stamp {
+  position: absolute;
+  top: 30px;
+  right: 30px;
+  width: 90px;
+  height: 90px;
+  border: 3px double #22c55e;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #22c55e;
+  font-weight: 800;
+  font-size: 0.75rem;
+  transform: rotate(-15deg);
+}
+
+/* Footer Styling */
+footer {
+  background: var(--primary-navy);
+  color: #94a3b8;
+  padding: 60px 0 20px;
+  margin-top: auto;
+}
+
+footer h5 {
+  color: white;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+footer ul {
+  list-style: none;
+}
+
+footer ul li {
+  margin-bottom: 10px;
+}
+
+footer a {
+  color: #94a3b8;
+}
+
+footer a:hover {
+  color: var(--accent-gold);
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 20px;
+  margin-top: 40px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.bg-navy {
+  background-color: var(--primary-navy) !important;
+}
+
+.opacity-10 {
+  opacity: 0.1 !important;
+}
+
+/* =========================================================
+   Mobile Responsiveness & Media Queries
+   ========================================================= */
+
+@media (max-width: 991px) {
+  .navbar-collapse {
+    background: white;
+    padding: 20px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    margin-top: 15px;
+    border: 1px solid var(--border-light);
+  }
+  
+  .navbar-menu {
+    align-items: stretch !important;
+    width: 100%;
+  }
+
+  .nav-item {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+
+  .nav-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .nav-link {
+    display: block;
+    width: 100%;
+    padding: 12px 20px !important;
+    text-align: left;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .btn-accent-nav,
+  .navbar-menu .btn {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-top: 10px;
+    text-align: center;
+    padding: 12px 20px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Dynamic Responsive Spacing Tweaks for mobile */
+  .py-5 {
+    padding-top: 2rem !important;
+    padding-bottom: 2rem !important;
+  }
+  .py-4 {
+    padding-top: 1.25rem !important;
+    padding-bottom: 1.25rem !important;
+  }
+  .my-5 {
+    margin-top: 2rem !important;
+    margin-bottom: 2rem !important;
+  }
+  .mb-5 {
+    margin-bottom: 1.5rem !important;
+  }
+  .mt-5 {
+    margin-top: 1.5rem !important;
+  }
+  
+  footer {
+    padding: 30px 0 15px !important;
+  }
+
+  .hero-section {
+    padding: 50px 0 60px;
+  }
+
+  .hero-title {
+    font-size: 2.2rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1rem;
+    margin-bottom: 20px;
+  }
+
+  .course-ticker-container {
+    padding: 8px 16px;
+    margin-bottom: 20px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ticker-text {
+    font-size: 0.95rem;
+  }
+
+  .stats-section {
+    padding: 40px 0;
+  }
+
+  .stat-number {
+    font-size: 2.2rem;
+  }
+
+  .feature-card {
+    padding: 20px;
+  }
+
+  .location-header {
+    padding: 15px 20px;
+  }
+
+  .location-body {
+    padding: 20px;
+  }
+
+  .map-placeholder {
+    height: 250px;
+  }
+
+  /* Prevent forms and centered cards from touching mobile screen edges */
+  main > div[style*="max-width"] {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .hero-title {
+    font-size: 1.8rem;
+  }
+
+  .display-6 {
+    font-size: 1.6rem !important;
+  }
+
+  .display-5 {
+    font-size: 1.8rem !important;
+  }
+  
+  .card-body {
+    padding: 20px !important;
+  }
+}
+
+/* Circular Logo Styling */
+.circular-logo,
+.logo-img,
+.navbar-brand-logo img,
+footer img[alt="IVT Logo"],
+main img[alt*="Logo"],
+main img[alt*="logo"] {
+  border-radius: 50% !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: cover !important;
+  background-color: transparent !important;
+  padding: 0 !important;
+  border: 1px solid var(--border-light);
+}
+
+/* Clean, High-Contrast Light Surfaces & Sub-Boxes */
+.bg-light {
+  background-color: #f8fafc !important;
+  color: #1e293b !important;
+}
+
+.bg-light p, 
+.bg-light span:not(.badge), 
+.bg-light .text-secondary {
+  color: #475569 !important;
+}
+
+.bg-light .text-muted {
+  color: #64748b !important;
+}
+
+.bg-light h1, 
+.bg-light h2, 
+.bg-light h3, 
+.bg-light h4, 
+.bg-light h5, 
+.bg-light h6,
+.bg-light strong,
+.bg-light b,
+.bg-light .fw-bold {
+  color: #0f172a !important;
+}
+
+/* Make Bootstrap outline buttons clearly readable on the dark background */
+.btn-outline-secondary {
+  color: #f8fafc !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.btn-outline-secondary:hover {
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Clean, Crisp Sub-Boxes (e.g., Syllabus Outline Pills, Spec Pills, Table Headers) inside Cards */
+.card .bg-light,
+.bg-white .bg-light,
+.feature-card .bg-light {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.card .bg-light *,
+.bg-white .bg-light *,
+.feature-card .bg-light * {
+  color: #0f172a !important;
+}
+
+.card .bg-light .text-muted,
+.card .bg-light small,
+.bg-white .bg-light .text-muted,
+.bg-white .bg-light small {
+  color: #64748b !important;
+}
+
+.card .bg-light i.text-danger,
+.bg-white .bg-light i.text-danger,
+.card .bg-light .text-danger,
+.bg-white .bg-light .text-danger {
+  color: var(--accent-red) !important;
+}
+
+.card .bg-light i.text-warning,
+.bg-white .bg-light i.text-warning,
+.card .bg-light .text-warning,
+.bg-white .bg-light .text-warning {
+  color: #d97706 !important;
+}
+
+.card .bg-light strong.text-success,
+.bg-white .bg-light strong.text-success,
+.card .bg-light .text-success,
+.bg-white .bg-light .text-success {
+  color: #16a34a !important;
+}
+
+/* Custom class for red statistic boxes on About page */
+.bg-theme-red {
+  background-color: var(--accent-red) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+.bg-theme-red * {
+  color: #ffffff !important;
+}
+.bg-theme-red .text-muted {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Define and style btn-outline-navy */
+.btn-outline-navy {
+  color: var(--primary-navy) !important;
+  border-color: var(--primary-navy) !important;
+  background-color: transparent !important;
+}
+
+.btn-outline-navy:hover {
+  color: #ffffff !important;
+  background-color: var(--primary-navy) !important;
+  border-color: var(--primary-navy) !important;
+}
+
+/* Overrides for btn-outline-navy inside dark/bg-light cards and sections */
+.card.bg-light .btn-outline-navy,
+.bg-light .btn-outline-navy,
+.card.bg-navy .btn-outline-navy,
+.bg-navy .btn-outline-navy {
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+.card.bg-light .btn-outline-navy:hover,
+.bg-light .btn-outline-navy:hover,
+.card.bg-navy .btn-outline-navy:hover,
+.bg-navy .btn-outline-navy:hover {
+  color: var(--primary-navy) !important;
+  background-color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+/* --- Global Container-Aware Text Rules --- */
+/* Tables and Table Cells */
+table, thead, tbody, tr, th, td {
+  color: inherit;
+  background-color: transparent;
+}
+
+/* Form Labels and Descriptions */
+.form-label, .form-text, label {
+  color: inherit !important;
+}
+
+/* Lists and List Items */
+.list-group-item {
+  background-color: transparent !important;
+  color: inherit !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.card .list-group-item,
+.bg-white .list-group-item,
+.feature-card .list-group-item {
+  background-color: #ffffff !important;
+  color: var(--text-dark) !important;
+  border-color: var(--border-light) !important;
+}
+
+/* Form controls (input, select, textarea) placeholder adjustment */
+.form-control::placeholder,
+.form-select::placeholder {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+
+.card .form-control::placeholder,
+.bg-white .form-control::placeholder,
+.feature-card .form-control::placeholder {
+  color: rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Modals and Overlay Cards (Ensure dark text inside modal contents) */
+.modal-content, .modal-header, .modal-body, .modal-footer {
+  background-color: #ffffff !important;
+  color: var(--text-dark) !important;
+}
+
+.modal-content h1, .modal-content h2, .modal-content h3, .modal-content h4, .modal-content h5, .modal-content h6,
+.modal-content label, .modal-content strong, .modal-content span:not(.badge) {
+  color: var(--text-dark) !important;
+}
+
+.modal-content p, .modal-content .text-muted, .modal-content .text-secondary {
+  color: var(--text-muted) !important;
+}
+
+/* Style inputs, helper text, and labels inside enhanced-login-card (registration/login panels) */
+.enhanced-login-card,
+.enhanced-login-card label,
+.enhanced-login-card p {
+  color: var(--text-dark) !important;
+}
+
+.enhanced-login-card .bg-light {
+  background-color: #f1f5f9 !important;
+  color: var(--text-dark) !important;
+  border-color: #cbd5e1 !important;
+}
+
+.enhanced-login-card .bg-light * {
+  color: var(--text-dark) !important;
+}
+
+.enhanced-login-card .form-control,
+.enhanced-login-card .input-group-text {
+  background-color: #f1f5f9 !important;
+  color: var(--text-dark) !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.enhanced-login-card .form-control::placeholder {
+  color: #94a3b8 !important;
+}
+
+.bg-theme-navy {
+  background-color: var(--primary-navy) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+.bg-theme-navy * {
+  color: #ffffff !important;
+}
+
+.bg-theme-teal {
+  background-color: var(--primary-blue) !important;
+  color: #000000 !important;
+  border: none !important;
+}
+.bg-theme-teal *,
+.brochure-container .bg-theme-teal,
+.brochure-container .bg-theme-teal span,
+.brochure-container .bg-theme-teal i {
+  color: #000000 !important;
+}
+
+/* Force dark text inside white cards/feature-cards nested in bg-light sections */
+.bg-light .card p,
+.bg-light .card span:not(.badge),
+.bg-light .card .text-secondary,
+.bg-light .card .text-muted,
+.bg-light .feature-card p,
+.bg-light .feature-card span:not(.badge),
+.bg-light .feature-card .text-secondary,
+.bg-light .feature-card .text-muted,
+.bg-light .bg-white p,
+.bg-light .bg-white span:not(.badge) {
+  color: #000000 !important;
+}
+
+/* Ensure text inside dark cards remains light and is not overridden by global card styles */
+.card.bg-navy,
+.card.bg-dark,
+.card[style*="gradient"] {
+  color: #ffffff !important;
+}
+
+.card.bg-navy h1, .card.bg-navy h2, .card.bg-navy h3, .card.bg-navy h4, .card.bg-navy h5, .card.bg-navy h6,
+.card.bg-dark h1, .card.bg-dark h2, .card.bg-dark h3, .card.bg-dark h4, .card.bg-dark h5, .card.bg-dark h6,
+.card[style*="gradient"] h1, .card[style*="gradient"] h2, .card[style*="gradient"] h3, .card[style*="gradient"] h4, .card[style*="gradient"] h5, .card[style*="gradient"] h6 {
+  color: #ffffff !important;
+}
+
+.card.bg-navy p, .card.bg-navy span:not(.badge), .card.bg-navy .text-muted,
+.card.bg-dark p, .card.bg-dark span:not(.badge), .card.bg-dark .text-muted,
+.card[style*="gradient"] p, .card[style*="gradient"] span:not(.badge), .card[style*="gradient"] .text-muted,
+.card[style*="gradient"] .text-light-50,
+.card[style*="gradient"] .text-white-50 {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Force light headings inside dark card headers */
+.card-header h1, .card-header h2, .card-header h3, .card-header h4, .card-header h5, .card-header h6,
+.card-header.bg-navy h1, .card-header.bg-navy h2, .card-header.bg-navy h3, .card-header.bg-navy h4, .card-header.bg-navy h5, .card-header.bg-navy h6,
+.card-header.bg-dark h1, .card-header.bg-dark h2, .card-header.bg-dark h3, .card-header.bg-dark h4, .card-header.bg-dark h5, .card-header.bg-dark h6,
+.card-header.text-white h1, .card-header.text-white h2, .card-header.text-white h3, .card-header.text-white h4, .card-header.text-white h5, .card-header.text-white h6 {
+  color: #ffffff !important;
+}
+
+/* Global Table Specific Contrast Overrides */
+.table th {
+  font-weight: 700 !important;
+}
+
+.card:not(.bg-navy):not(.bg-dark):not([style*="gradient"]) .table,
+.card:not(.bg-navy):not(.bg-dark):not([style*="gradient"]) .table td,
+.card:not(.bg-navy):not(.bg-dark):not([style*="gradient"]) .table th,
+.bg-white .table, .bg-white .table td, .bg-white .table th,
+.modal-content .table, .modal-content .table td, .modal-content .table th {
+  color: var(--text-dark) !important;
+}
+
+.card.bg-navy .table, .card.bg-navy .table td, .card.bg-navy .table th,
+.card.bg-dark .table, .card.bg-dark .table td, .card.bg-dark .table th,
+.card[style*="gradient"] .table, .card[style*="gradient"] .table td, .card[style*="gradient"] .table th {
+  color: #ffffff !important;
+}
+
+.card .table-light th, .card .table-light td,
+.bg-white .table-light th, .bg-white .table-light td {
+  background-color: #f1f5f9 !important;
+  color: var(--primary-navy) !important;
+}
+
+.card .table-dark th, .card .table-dark td,
+.bg-white .table-dark th, .bg-white .table-dark td {
+  background-color: var(--primary-navy) !important;
+  color: #ffffff !important;
+}
+
+/* Global Form Fields Contrast Overrides */
+.form-control, .form-select {
+  background-color: #ffffff !important;
+  color: var(--text-dark) !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--primary-blue) !important;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15) !important;
+}
+
+.card label, .feature-card label, .bg-white label, .modal-content label {
+  color: var(--text-dark) !important;
+  font-weight: 600 !important;
+}
+
+/* Global Alert Boxes Contrast Overrides */
+.alert-success {
+  background-color: #d1fae5 !important;
+  color: #065f46 !important;
+  border-color: #a7f3d0 !important;
+}
+.alert-success *, .alert-success h1, .alert-success h2, .alert-success h3, .alert-success h4, .alert-success h5, .alert-success h6, .alert-success p, .alert-success span {
+  color: #065f46 !important;
+}
+
+.alert-danger {
+  background-color: #fee2e2 !important;
+  color: #991b1b !important;
+  border-color: #fca5a5 !important;
+}
+.alert-danger *, .alert-danger h1, .alert-danger h2, .alert-danger h3, .alert-danger h4, .alert-danger h5, .alert-danger h6, .alert-danger p, .alert-danger span {
+  color: #991b1b !important;
+}
+
+.alert-warning {
+  background-color: #fef3c7 !important;
+  color: #92400e !important;
+  border-color: #fde68a !important;
+}
+.alert-warning *, .alert-warning h1, .alert-warning h2, .alert-warning h3, .alert-warning h4, .alert-warning h5, .alert-warning h6, .alert-warning p, .alert-warning span {
+  color: #92400e !important;
+}
+
+.alert-info {
+  background-color: #e0f2fe !important;
+  color: #075985 !important;
+  border-color: #bae6fd !important;
+}
+.alert-info *, .alert-info h1, .alert-info h2, .alert-info h3, .alert-info h4, .alert-info h5, .alert-info h6, .alert-info p, .alert-info span {
+  color: #075985 !important;
+}
+
+/* Card Image Overlays Contrast Overrides */
+.card-img-overlay,
+.card-img-overlay * {
+  color: #ffffff !important;
+}
+.card-img-overlay h1, .card-img-overlay h2, .card-img-overlay h3, .card-img-overlay h4, .card-img-overlay h5, .card-img-overlay h6, .card-img-overlay p, .card-img-overlay span, .card-img-overlay i {
+  color: #ffffff !important;
+}
+
+/* Contrast & Text Readability Fixes */
+.card .badge.bg-light,
+.bg-white .badge.bg-light,
+.feature-card .badge.bg-light,
+.badge.bg-light {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  border: 1px solid var(--border-light) !important;
+}
+
+.card .badge.bg-light *,
+.badge.bg-light * {
+  color: #0f172a !important;
+}
+
+.bg-light .text-navy,
+.card .bg-light .text-navy,
+.bg-white .bg-light .text-navy,
+.card .text-navy,
+.bg-white .text-navy,
+.text-navy {
+  color: #0f172a !important;
+}
+
+.location-card {
+  background: #ffffff !important;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.location-header {
+  background: linear-gradient(135deg, var(--primary-navy), #0f172a) !important;
+  color: #ffffff !important;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.location-header,
+.location-header h1,
+.location-header h2,
+.location-header h3,
+.location-header h4,
+.location-header h5,
+.location-header h6,
+.location-header .fw-bold,
+.location-header small,
+.location-header span {
+  color: #ffffff !important;
+}
+
+.location-body {
+  padding: 24px;
+  color: var(--text-dark) !important;
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.info-item i {
+  font-size: 1.25rem;
+  margin-top: 3px;
+}
+
+.info-item strong {
+  color: var(--primary-navy) !important;
+  display: block;
+  font-size: 0.95rem;
+  margin-bottom: 2px;
+}
+
+.info-item p, .info-item a {
+  color: #334155 !important;
+  font-size: 0.9rem;
+}
+
+/* Global Dark Component Contrast Overrides */
+.bg-dark h1, .bg-dark h2, .bg-dark h3, .bg-dark h4, .bg-dark h5, .bg-dark h6,
+.bg-navy h1, .bg-navy h2, .bg-navy h3, .bg-navy h4, .bg-navy h5, .bg-navy h6,
+.card-header.bg-dark h1, .card-header.bg-dark h2, .card-header.bg-dark h3, .card-header.bg-dark h4,
+.card-header.bg-navy h1, .card-header.bg-navy h2, .card-header.bg-navy h3, .card-header.bg-navy h4,
+.modal-header.bg-dark h1, .modal-header.bg-dark h2, .modal-header.bg-dark h3, .modal-header.bg-dark h4,
+.modal-header.bg-navy h1, .modal-header.bg-navy h2, .modal-header.bg-navy h3, .modal-header.bg-navy h4 {
+  color: #ffffff !important;
+}
+
+/* =========================================================
+   Floating WhatsApp Quick-Help Button & Micro-Interactions
+   ========================================================= */
+.floating-whatsapp-btn {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background-color: #25d366;
+  color: #ffffff !important;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  box-shadow: 0 4px 18px rgba(37, 211, 102, 0.45);
+  z-index: 9999;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  text-decoration: none;
+  animation: pulse-green 2.5s infinite;
+}
+
+.floating-whatsapp-btn:hover {
+  transform: scale(1.1) translateY(-3px);
+  box-shadow: 0 8px 25px rgba(37, 211, 102, 0.6);
+  color: #ffffff !important;
+}
+
+.whatsapp-tooltip {
+  position: absolute;
+  right: 68px;
+  background: #090d16;
+  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.floating-whatsapp-btn:hover .whatsapp-tooltip {
+  opacity: 1;
+  transform: translateX(-5px);
+}
+
+@keyframes pulse-green {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(37, 211, 102, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+  }
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090d16;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 6px;
+  border: 2px solid #090d16;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-red);
+}
+
+/* Prevent solid white background on all btn-outline-light hover states globally */
+.btn-outline-light:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+/* Comprehensive High-Contrast Form Label Rules (Prevents White-on-White inside Light Containers) */
+.card label,
+.card .form-label,
+.card .form-text,
+.bg-white label,
+.bg-white .form-label,
+.bg-white .form-text,
+.bg-light label,
+.bg-light .form-label,
+.bg-light .form-text,
+.modal-content label,
+.modal-content .form-label,
+.modal-content .form-text,
+.table label,
+.table .form-label,
+.table .form-text {
+  color: var(--text-dark) !important;
+}
+
+/* Let specific color classes override the card labels if explicitly requested */
+.card .text-white, .card label.text-white,
+.card .text-light, .card label.text-light,
+.bg-white .text-white, .bg-white label.text-white,
+.bg-light .text-white, .bg-light label.text-white,
+.modal-content .text-white, .modal-content label.text-white {
+  color: #ffffff !important;
+}
+
+.card .text-danger, .card label.text-danger,
+.bg-white .text-danger, .bg-white label.text-danger,
+.bg-light .text-danger, .bg-light label.text-danger,
+.modal-content .text-danger, .modal-content label.text-danger {
+  color: var(--accent-red) !important;
+}
+
+.card .text-warning, .card label.text-warning,
+.bg-white .text-warning, .bg-white label.text-warning,
+.bg-light .text-warning, .bg-light label.text-warning,
+.modal-content .text-warning, .modal-content label.text-warning {
+  color: var(--accent-gold) !important;
+}
+
+/* Ensure table-dark headers and their columns are always crisp white */
+.table-dark,
+.table-dark th,
+.table-dark td,
+thead.table-dark,
+thead.table-dark th,
+thead.table-dark td {
+  color: #ffffff !important;
+}
+
+/* Ensure light color helper classes take priority inside cards and light containers */
+.card .text-light-50, .card label.text-light-50,
+.modal-content .text-light-50, .modal-content label.text-light-50,
+.card .text-white-50, .card label.text-white-50 {
+  color: #cbd5e1 !important;
+}
+
+/* Ensure solid-colored buttons inside card bg-light sections preserve white text and icons */
+.card .bg-light .btn:not(.btn-light):not(.btn-outline-secondary),
+.card .bg-light .btn:not(.btn-light):not(.btn-outline-secondary) *,
+.bg-white .bg-light .btn:not(.btn-light):not(.btn-outline-secondary),
+.bg-white .bg-light .btn:not(.btn-light):not(.btn-outline-secondary) *,
+.card .bg-light .btn-navy,
+.card .bg-light .btn-navy * {
+  color: #ffffff !important;
+}
+
+/* Ensure warning and subtle warning badges have readable dark navy text color */
+.badge.text-warning,
+.badge.bg-warning-subtle,
+.badge.bg-warning,
+.badge.text-warning *,
+.badge.bg-warning-subtle *,
+.badge.bg-warning * {
+  color: #0f172a !important;
+}
+
+/* Override card wildcard style conflict to keep table-dark headers white */
+.card:not(.bg-navy):not(.bg-dark):not([style*="gradient"]) .table thead.table-dark th,
+.card:not(.bg-navy):not(.bg-dark):not([style*="gradient"]) .table-dark th,
+.card:not(.bg-navy):not(.bg-dark):not([style*="gradient"]) .table thead.table-dark td,
+.card:not(.bg-navy):not(.bg-dark):not([style*="gradient"]) .table-dark td {
+  color: #ffffff !important;
+}
+
+
+
+
+

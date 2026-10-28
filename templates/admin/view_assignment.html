@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}View Assignment - {{ assignment.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Top Breadcrumb & Navigation -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            <i class="fas fa-arrow-left me-1"></i>Back to Admin Console
+        </a>
+        {% if is_superadmin %}
+            <span class="badge bg-warning text-dark px-3 py-2 fs-6 rounded-pill fw-bold shadow-sm">
+                <i class="fas fa-lock me-1"></i>SuperAdmin Read-Only View
+            </span>
+        {% else %}
+            <a href="{{ url_for('admin.edit_assignment', assignment_id=assignment.id) }}" class="btn btn-warning text-dark fw-bold btn-sm rounded-pill px-3">
+                <i class="fas fa-edit me-1"></i>Edit Assignment
+            </a>
+        {% endif %}
+    </div>
+
+    {% if is_superadmin %}
+        <div class="alert alert-info border-0 shadow-sm rounded-3 mb-4 d-flex align-items-center gap-3">
+            <div class="fs-3 text-info"><i class="fas fa-info-circle"></i></div>
+            <div>
+                <h6 class="fw-bold mb-1">SuperAdmin Read-Only Access</h6>
+                <p class="mb-0 small">You are inspecting assignment details and student submissions in read-only mode. Creating and grading assignments are strictly managed by Department Head Admins.</p>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Assignment Header Card -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden mb-4">
+        <div class="card-header bg-navy text-white p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge bg-warning text-dark font-monospace">{{ assignment.department.code if assignment.department else 'GENERAL' }}</span>
+                        <span class="badge bg-light text-navy fw-semibold">{{ assignment.course.title if assignment.course else 'Unassigned Course' }}</span>
+                    </div>
+                    <h2 class="fw-bold text-white mb-2">{{ assignment.title }}</h2>
+                    <p class="text-light-50 mb-0 small">{{ assignment.description or 'No instructions provided for this task.' }}</p>
+                </div>
+                <div class="text-end text-white">
+                    <div class="bg-white bg-opacity-10 p-3 rounded-3 border border-white border-opacity-25 text-center">
+                        <small class="d-block text-warning font-monospace" style="font-size: 0.75rem;">DUE DATE</small>
+                        <strong class="fs-5 text-white">{{ assignment.due_date.strftime('%b %d, %Y') if assignment.due_date else 'No Due Date' }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Submissions Section -->
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold text-navy mb-0">
+                <i class="fas fa-file-upload text-warning me-2"></i>Student Submissions
+            </h5>
+            <span class="badge bg-navy rounded-pill">{{ submissions|length }} Files</span>
+        </div>
+        <div class="card-body p-0">
+            {% if submissions %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Student Name</th>
+                                <th>Submitted File</th>
+                                <th>Submission Date</th>
+                                <th class="pe-3 text-end">Grade / Feedback</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sub in submissions %}
+                                <tr>
+                                    <td class="ps-3">
+                                        <div class="fw-bold text-navy">{{ sub.student.full_name or sub.student.username }}</div>
+                                        <small class="text-muted d-block" style="font-size: 0.75rem;">{{ sub.student.email }}</small>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('student.download_submission', submission_id=sub.id) }}" class="btn btn-outline-danger btn-sm">
+                                            <i class="fas fa-paperclip me-1"></i>{{ sub.original_filename or 'Attachment' }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ sub.submitted_at.strftime('%b %d, %Y %I:%M %p') if sub.submitted_at else 'N/A' }}</small>
+                                    </td>
+                                    <td class="pe-3 text-end">
+                                        {% if sub.marks is not none %}
+                                            <span class="badge bg-success font-monospace">{{ sub.marks }} / 100</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">Pending Review</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox text-muted fa-3x mb-3"></i>
+                    <p class="text-muted small mb-0">No student has submitted work for this assignment yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

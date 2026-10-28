@@ -1,0 +1,135 @@
+<!-- Extend base HTML layout structure -->
+{% extends "base.html" %}
+
+<!-- Set dynamic title for quiz creator page -->
+{% block title %}Create Quiz & MCQs - Department Admin{% endblock %}
+
+<!-- Main content section -->
+{% block content %}
+<div style="max-width: 850px; margin: 2rem auto;">
+    <!-- Glassmorphic form card container -->
+    <div class="glass-card">
+        <!-- Form Header -->
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div class="brand-icon" style="margin: 0 auto 1rem; width: 50px; height: 50px; background: linear-gradient(135deg, var(--warning-color), var(--primary-color));">
+                <i class="fas fa-question-circle" style="font-size: 1.2rem;"></i>
+            </div>
+            <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Generate Department Quiz</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Create interactive multiple-choice questions for your department course</p>
+        </div>
+
+        <!-- Quiz Creation Form posting to create_quiz endpoint -->
+        <form action="{{ url_for('admin.create_quiz') }}" method="POST">
+            <!-- Quiz Title input -->
+            <div class="form-group">
+                <label class="form-label" for="title">Quiz Title</label>
+                <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Python Fundamentals Quiz or Culinary Safety Test" required autofocus>
+            </div>
+
+            <!-- Quiz Details Grid: Course Selection & Time Limit -->
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label class="form-label" for="course_id">Course Module</label>
+                    <select id="course_id" name="course_id" class="form-control" required>
+                        {% for course in courses %}
+                            <option value="{{ course.id }}" {% if course.id == preselected_course_id %}selected{% endif %}>{{ course.title }} ({{ course.department.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="time_limit_mins">Time Limit (Mins)</label>
+                    <input type="number" id="time_limit_mins" name="time_limit_mins" class="form-control" value="15" min="1" max="180" required>
+                </div>
+            </div>
+
+            <!-- Quiz Description textarea -->
+            <div class="form-group mb-3">
+                <label class="form-label" for="description">Instructions / Overview</label>
+                <textarea id="description" name="description" class="form-control" rows="2" placeholder="Brief overview for students taking this quiz..."></textarea>
+            </div>
+
+            <!-- Quiz Format Select dropdown -->
+            <div class="form-group mb-4">
+                <label class="form-label fw-bold text-navy" for="quiz_format">Quiz Format</label>
+                <select id="quiz_format" name="quiz_format" class="form-select px-3 py-2" onchange="toggleQuizFormat(this.value)" style="border-radius: var(--radius-sm);">
+                    <option value="MCQ">Multiple Choice Questions (MCQs)</option>
+                    <option value="S">Short Answer Questions (Written)</option>
+                </select>
+            </div>
+
+            <hr style="border-color: var(--border-color); margin: 2rem 0;">
+
+            <!-- Questions Header & Add Question button -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold text-navy mb-0" style="font-size: 1.3rem;"><i class="fas fa-list-ol text-danger me-2"></i>Questions Pool</h3>
+                <button type="button" class="btn btn-danger btn-sm px-3 py-2 fw-bold" onclick="addQuestionBlock()" style="border-radius: var(--radius-sm);">
+                    <i class="fas fa-plus me-1"></i>Add Question
+                </button>
+            </div>
+
+            <!-- Questions Container list -->
+            <div id="questions-container">
+                <!-- Initial Question Block 1 -->
+                <div class="card shadow-sm border border-light rounded-3 question-card mb-4">
+                    <!-- Card Header -->
+                    <div class="card-header bg-light py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <h5 class="fw-bold text-navy mb-0"><i class="fas fa-question-circle text-primary me-2"></i>Question <span class="q-number">1</span></h5>
+                        <!-- Un-removable first question -->
+                        <button type="button" class="btn btn-outline-danger btn-sm px-2.5" disabled style="border-radius: var(--radius-sm); opacity: 0.5;">
+                            <i class="fas fa-trash-alt me-1"></i>Remove
+                        </button>
+                    </div>
+                    
+                    <!-- Card Body -->
+                    <div class="card-body p-4">
+                        <!-- Question Text -->
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-semibold text-navy">Question Statement</label>
+                            <input type="text" name="question_1" class="form-control px-3 py-2" placeholder="Enter question statement..." required style="border-radius: var(--radius-sm);">
+                        </div>
+
+                        <!-- MCQ Options Container -->
+                        <div class="mcq-options-container">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small fw-bold">Option A</label>
+                                    <input type="text" name="opt_a_1" class="form-control px-3 py-2 mcq-option-input" placeholder="Choice A" required style="border-radius: var(--radius-sm);">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small fw-bold">Option B</label>
+                                    <input type="text" name="opt_b_1" class="form-control px-3 py-2 mcq-option-input" placeholder="Choice B" required style="border-radius: var(--radius-sm);">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small fw-bold">Option C</label>
+                                    <input type="text" name="opt_c_1" class="form-control px-3 py-2 mcq-option-input" placeholder="Choice C" required style="border-radius: var(--radius-sm);">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small fw-bold">Option D</label>
+                                    <input type="text" name="opt_d_1" class="form-control px-3 py-2 mcq-option-input" placeholder="Choice D" required style="border-radius: var(--radius-sm);">
+                                </div>
+                            </div>
+                            <div class="form-group mb-0">
+                                <label class="form-label fw-semibold text-navy">Correct Option</label>
+                                <select name="correct_1" class="form-select px-3 py-2 mcq-correct-input" data-name="correct_1" style="border-radius: var(--radius-sm);">
+                                    <option value="A">Option A</option>
+                                    <option value="B">Option B</option>
+                                    <option value="C">Option C</option>
+                                    <option value="D">Option D</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit buttons -->
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center; padding: 0.85rem; font-size: 1rem;">
+                    <i class="fas fa-check-circle"></i> Save & Publish Quiz
+                </button>
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary" style="padding: 0.85rem 1.5rem;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

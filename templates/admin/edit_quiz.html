@@ -1,0 +1,168 @@
+<!-- Extend base HTML layout structure -->
+{% extends "base.html" %}
+
+<!-- Set dynamic title for quiz editor page -->
+{% block title %}Edit Quiz & MCQs - Department Admin{% endblock %}
+
+<!-- Main content section -->
+{% block content %}
+<div style="max-width: 850px; margin: 2rem auto;">
+    <!-- Glassmorphic form card container -->
+    <div class="glass-card">
+        <!-- Form Header -->
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div class="brand-icon" style="margin: 0 auto 1rem; width: 50px; height: 50px; background: linear-gradient(135deg, var(--warning-color), var(--primary-color));">
+                <i class="fas fa-edit" style="font-size: 1.2rem;"></i>
+            </div>
+            <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Edit Department Quiz</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Modify quiz settings and questions for your department course</p>
+        </div>
+
+        <!-- Quiz Creation Form posting to edit_quiz endpoint -->
+        <form action="{{ url_for('admin.edit_quiz', quiz_id=quiz.id) }}" method="POST">
+            <!-- Quiz Title input -->
+            <div class="form-group">
+                <label class="form-label" for="title">Quiz Title</label>
+                <input type="text" id="title" name="title" class="form-control" value="{{ quiz.title }}" required autofocus>
+            </div>
+
+            <!-- Quiz Details Grid: Course Selection & Time Limit -->
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label class="form-label" for="course_id">Course Module</label>
+                    <select id="course_id" name="course_id" class="form-control" required>
+                        {% for course in courses %}
+                            <option value="{{ course.id }}" {% if course.id == quiz.course_id %}selected{% endif %}>{{ course.title }} ({{ course.department.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="time_limit_mins">Time Limit (Mins)</label>
+                    <input type="number" id="time_limit_mins" name="time_limit_mins" class="form-control" value="{{ quiz.time_limit_mins }}" min="1" max="180" required>
+                </div>
+            </div>
+
+            <!-- Quiz Description textarea -->
+            <div class="form-group mb-3">
+                <label class="form-label" for="description">Instructions / Overview</label>
+                <textarea id="description" name="description" class="form-control" rows="2" placeholder="Brief overview for students taking this quiz...">{{ quiz.description or '' }}</textarea>
+            </div>
+
+            {% set is_short_answer_quiz = quiz.questions and quiz.questions[0].correct_option == 'S' %}
+            <!-- Quiz Format Select dropdown -->
+            <div class="form-group mb-4">
+                <label class="form-label fw-bold text-navy" for="quiz_format">Quiz Format</label>
+                <select id="quiz_format" name="quiz_format" class="form-select px-3 py-2" onchange="toggleQuizFormat(this.value)" style="border-radius: var(--radius-sm);">
+                    <option value="MCQ" {% if not is_short_answer_quiz %}selected{% endif %}>Multiple Choice Questions (MCQs)</option>
+                    <option value="S" {% if is_short_answer_quiz %}selected{% endif %}>Short Answer Questions (Written)</option>
+                </select>
+            </div>
+
+            <hr style="border-color: var(--border-color); margin: 2rem 0;">
+
+            <!-- Questions Header & Add Question button -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold text-navy mb-0" style="font-size: 1.3rem;"><i class="fas fa-list-ol text-danger me-2"></i>Questions Pool</h3>
+                <button type="button" class="btn btn-danger btn-sm px-3 py-2 fw-bold" onclick="addQuestionBlock()" style="border-radius: var(--radius-sm);">
+                    <i class="fas fa-plus me-1"></i>Add Question
+                </button>
+            </div>
+
+            <!-- Questions Container list -->
+            <div id="questions-container">
+                {% for question in quiz.questions %}
+                <!-- Question Card {{ loop.index }} -->
+                <div class="card shadow-sm border border-light rounded-3 question-card mb-4">
+                    {% if not is_short_answer_quiz %}
+                    <!-- Card Header (MCQ) -->
+                    <div class="card-header bg-light py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <h5 class="fw-bold text-navy mb-0"><i class="fas fa-question-circle text-primary me-2"></i>Question <span class="q-number">{{ loop.index }}</span></h5>
+                        <button type="button" class="btn btn-outline-danger btn-sm px-2.5" onclick="removeQuestionBlock(this)" style="border-radius: var(--radius-sm);">
+                            <i class="fas fa-trash-alt me-1"></i>Remove
+                        </button>
+                    </div>
+                    
+                    <!-- Card Body (MCQ) -->
+                    <div class="card-body p-4">
+                        <!-- Question Text -->
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-semibold text-navy">Question Statement</label>
+                            <input type="text" name="question_{{ loop.index }}" class="form-control px-3 py-2" value="{{ question.question_text }}" required style="border-radius: var(--radius-sm);">
+                        </div>
+
+                        <!-- MCQ Options Container -->
+                        <div class="mcq-options-container">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small fw-bold">Option A</label>
+                                    <input type="text" name="opt_a_{{ loop.index }}" class="form-control px-3 py-2 mcq-option-input" value="{{ question.option_a }}" required style="border-radius: var(--radius-sm);">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small fw-bold">Option B</label>
+                                    <input type="text" name="opt_b_{{ loop.index }}" class="form-control px-3 py-2 mcq-option-input" value="{{ question.option_b }}" required style="border-radius: var(--radius-sm);">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small fw-bold">Option C</label>
+                                    <input type="text" name="opt_c_{{ loop.index }}" class="form-control px-3 py-2 mcq-option-input" value="{{ question.option_c }}" required style="border-radius: var(--radius-sm);">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small fw-bold">Option D</label>
+                                    <input type="text" name="opt_d_{{ loop.index }}" class="form-control px-3 py-2 mcq-option-input" value="{{ question.option_d }}" required style="border-radius: var(--radius-sm);">
+                                </div>
+                            </div>
+                            <div class="form-group mb-0">
+                                <label class="form-label fw-semibold text-navy">Correct Option</label>
+                                <select name="correct_{{ loop.index }}" class="form-select px-3 py-2 mcq-correct-input" style="border-radius: var(--radius-sm);">
+                                    <option value="A" {% if question.correct_option == 'A' %}selected{% endif %}>Option A</option>
+                                    <option value="B" {% if question.correct_option == 'B' %}selected{% endif %}>Option B</option>
+                                    <option value="C" {% if question.correct_option == 'C' %}selected{% endif %}>Option C</option>
+                                    <option value="D" {% if question.correct_option == 'D' %}selected{% endif %}>Option D</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <!-- Card Header (Short Answer) -->
+                    <div class="card-header bg-light py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <h5 class="fw-bold text-navy mb-0"><i class="fas fa-keyboard text-primary me-2"></i>Question <span class="q-number">{{ loop.index }}</span></h5>
+                        <button type="button" class="btn btn-outline-danger btn-sm px-2.5" onclick="removeQuestionBlock(this)" style="border-radius: var(--radius-sm);">
+                            <i class="fas fa-trash-alt me-1"></i>Remove
+                        </button>
+                    </div>
+                    
+                    <!-- Card Body (Short Answer) -->
+                    <div class="card-body p-4">
+                        <!-- Question Text -->
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-semibold text-navy">Question Statement</label>
+                            <input type="text" name="question_{{ loop.index }}" class="form-control px-3 py-2" value="{{ question.question_text }}" required style="border-radius: var(--radius-sm);">
+                        </div>
+
+                        <!-- Correct Answer Text -->
+                        <div class="form-group mb-0">
+                            <label class="form-label fw-semibold text-navy">Correct Answer Text</label>
+                            <input type="text" name="opt_a_{{ loop.index }}" class="form-control px-3 py-2" value="{{ question.option_a }}" placeholder="e.g. python or print()" required style="border-radius: var(--radius-sm);">
+                            
+                            <!-- Hidden values to satisfy database constraints -->
+                            <input type="hidden" name="opt_b_{{ loop.index }}" value="">
+                            <input type="hidden" name="opt_c_{{ loop.index }}" value="">
+                            <input type="hidden" name="opt_d_{{ loop.index }}" value="">
+                            <input type="hidden" name="correct_{{ loop.index }}" value="S">
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Submit buttons -->
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center; padding: 0.85rem; font-size: 1rem;">
+                    <i class="fas fa-check-circle"></i> Save & Publish Changes
+                </button>
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary" style="padding: 0.85rem 1.5rem;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

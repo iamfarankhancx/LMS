@@ -1,0 +1,86 @@
+<!-- Extend base HTML layout structure -->
+{% extends "base.html" %}
+
+<!-- Set dynamic title for create course page -->
+{% block title %}Create Course - Department Admin{% endblock %}
+
+<!-- Main content section -->
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto;">
+    <!-- Glassmorphic card container -->
+    <div class="glass-card">
+        <!-- Form Header -->
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div class="brand-icon" style="margin: 0 auto 1rem; width: 50px; height: 50px;">
+                <i class="fas fa-book-medical" style="font-size: 1.2rem;"></i>
+            </div>
+            <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Create New Course</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Add a new course under your institute department field</p>
+        </div>
+
+        <!-- Course Creation Form posting to admin.create_course endpoint -->
+        <form action="{{ url_for('admin.create_course', next=request.args.get('next')) }}" method="POST">
+            <!-- Course Title input field -->
+            <div class="form-group">
+                <label class="form-label" for="title">Course Title</label>
+                <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Python Programming Masterclass or Culinary Baking" required autofocus>
+            </div>
+
+            <!-- Department selection dropdown (for SuperAdmin or pre-selected for Field Admin) -->
+            {% if current_user.role == 'superadmin' %}
+                <div class="form-group">
+                    <label class="form-label" for="department_id">Select Target Department Field</label>
+                    <select id="department_id" name="department_id" class="form-control" required>
+                        {% for dept in departments %}
+                            <option value="{{ dept.id }}">{{ dept.name }} ({{ dept.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% else %}
+                <div class="form-group">
+                    <label class="form-label">Department Field</label>
+                    <input type="text" class="form-control" value="{{ assigned_dept.name if assigned_dept else 'Assigned Field' }}" disabled>
+                </div>
+            {% endif %}
+
+            <!-- Course Description textarea -->
+            <div class="form-group">
+                <label class="form-label" for="description">Course Description & Overview</label>
+                <textarea id="description" name="description" class="form-control" rows="3" placeholder="Describe the topics covered in this course module..."></textarea>
+            </div>
+
+            <!-- Tuition Fee -->
+            <div class="form-group">
+                <label class="form-label" for="fee">Tuition Fee (PKR)</label>
+                <input type="number" id="fee" name="fee" class="form-control" placeholder="e.g. 15000" default="15000" min="0">
+            </div>
+
+            <!-- Registration Fee -->
+            <div class="form-group">
+                <label class="form-label" for="registration_fee">Registration Fee (PKR)</label>
+                <input type="number" id="registration_fee" name="registration_fee" class="form-control" placeholder="e.g. 2000" default="2000" min="0">
+            </div>
+
+            <!-- Duration -->
+            <div class="form-group">
+                <label class="form-label" for="duration">Course Duration</label>
+                <input type="text" id="duration" name="duration" class="form-control" placeholder="e.g. 3 Months or 6 Months (2 Semesters)" default="3 Months">
+            </div>
+
+            <!-- Syllabus / Outline -->
+            <div class="form-group">
+                <label class="form-label" for="outline">Syllabus Outline (Pipe-separated or structured text)</label>
+                <textarea id="outline" name="outline" class="form-control" rows="4" placeholder="e.g. HTML | CSS | Bootstrap | JavaScript | Projects..."></textarea>
+            </div>
+
+            <!-- Action buttons -->
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center; padding: 0.85rem;">
+                    <i class="fas fa-save"></i> Save Course
+                </button>
+                <a href="{{ request.args.get('next') or url_for('admin.dashboard') }}" class="btn btn-secondary" style="padding: 0.85rem 1.5rem;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

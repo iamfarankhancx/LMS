@@ -1,0 +1,687 @@
+{% extends "base.html" %}
+
+{% block title %}Online Course Registration - IVT Institute{% endblock %}
+
+{% block content %}
+<div class="registration-bg-wrapper" style="background-image: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.8)), url('{{ url_for('static', filename='login_bg.png') }}'); background-size: cover; background-position: center; background-attachment: fixed; min-height: 100vh; padding: 60px 0; display: flex; align-items: center;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <!-- Registration Form Card -->
+                <div class="card shadow-lg border-0 position-relative" style="overflow: hidden; border-radius: 16px; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); animation: slideUp 0.6s ease-out;">
+                    <!-- Transparent Watermark Background Logo -->
+                    <div class="watermark-bg" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 25rem; color: rgba(225, 29, 72, 0.015); pointer-events: none; z-index: 0; user-select: none;">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+
+                    <div class="card-body p-4 p-md-5 position-relative" style="z-index: 1;">
+                        <!-- Registration Header with Logo & Institute Name -->
+                        <div class="text-center mb-4 pb-4 border-bottom">
+                            <img src="{{ url_for('static', filename='logo.png') }}" alt="IVT Institute Logo" style="height: 75px; width: auto; margin-bottom: 12px;">
+                            <h3 class="fw-bold text-navy mb-1" style="font-size: 1.6rem;">Islamabad Vocational & Technical Institute</h3>
+                            <p class="text-muted small uppercase fw-bold tracking-wider mb-0 text-danger" style="font-size: 0.75rem; letter-spacing: 1px;">Registered with Government of Pakistan</p>
+                        </div>
+                        
+                        <p class="text-muted text-center mb-4 small">Please fill out all required details. Our admissions department will review your application and contact you within 24-48 hours.</p>
+                        
+                        <form action="{{ url_for('student.online_registration') }}" method="POST" id="registrationForm" enctype="multipart/form-data">
+                        <div class="row g-4">
+                            <!-- Full Name -->
+                            <div class="col-md-6">
+                                <label for="full_name" class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-user text-muted"></i></span>
+                                    <input type="text" class="form-control" id="full_name" name="full_name" placeholder="e.g. Muhammad Ali" value="{{ full_name or '' }}" required>
+                                </div>
+                            </div>
+
+                            <!-- Father's / Husband's Name -->
+                            <div class="col-md-6">
+                                <label for="father_name" class="form-label fw-semibold">Father's or Husband's Name <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-user-friends text-muted"></i></span>
+                                    <input type="text" class="form-control" id="father_name" name="father_name" placeholder="e.g. Muhammad Khan" value="{{ father_name or '' }}" required>
+                                </div>
+                            </div>
+
+                            <!-- Passport-Size Photo Upload -->
+                            <div class="col-md-6">
+                                <label for="student_photo" class="form-label fw-semibold">Your Passport Photo <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-camera text-muted"></i></span>
+                                    <input type="file" class="form-control" id="student_photo" name="student_photo" accept="image/*" required>
+                                </div>
+                                <div class="form-text">Attach a formal profile picture (JPG, JPEG, PNG).</div>
+                            </div>
+
+                            <!-- Date of Birth -->
+                            <div class="col-md-6">
+                                <label for="dob" class="form-label fw-semibold">Date of Birth <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-calendar-alt text-muted"></i></span>
+                                    <input type="date" class="form-control" id="dob" name="dob" value="{{ dob or '' }}" required>
+                                </div>
+                            </div>
+
+                            <!-- CNIC / B-Form -->
+                            <div class="col-md-6">
+                                <label for="cnic" class="form-label fw-semibold">CNIC or B-Form Number <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-id-card text-muted"></i></span>
+                                    <input type="text" class="form-control" id="cnic" name="cnic" placeholder="e.g. 37405-1234567-1" value="{{ cnic or '' }}" required>
+                                </div>
+                            </div>
+
+                            <!-- Email Address -->
+                            <div class="col-md-6">
+                                <label for="email" class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-envelope text-muted"></i></span>
+                                    <input type="email" class="form-control" id="email" name="email" placeholder="e.g. ali@example.com" value="{{ email or '' }}" required>
+                                </div>
+                            </div>
+
+                            <!-- Phone Number -->
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label fw-semibold">Phone / WhatsApp Number <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-phone-alt text-muted"></i></span>
+                                    <input type="text" class="form-control" id="phone" name="phone" placeholder="e.g. 03001234567" value="{{ phone or '' }}" required>
+                                </div>
+                            </div>
+
+                            <!-- Emergency Contact Number -->
+                            <div class="col-md-6">
+                                <label for="emergency_no" class="form-label fw-semibold">Emergency Contact Number <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-phone-square-alt text-muted"></i></span>
+                                    <input type="text" class="form-control" id="emergency_no" name="emergency_no" placeholder="e.g. 03007654321" value="{{ emergency_no or '' }}" required>
+                                </div>
+                            </div>
+
+                            <!-- Academic Qualification -->
+                            <div class="col-md-6">
+                                <label for="qualification" class="form-label fw-semibold">Highest Education Level <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-graduation-cap text-muted"></i></span>
+                                    <input type="text" class="form-control" id="qualification" name="qualification" placeholder="e.g. Matric / Intermediate / Bachelor" value="{{ qualification or '' }}" required>
+                                </div>
+                            </div>
+
+                            <!-- Job / Occupation -->
+                            <div class="col-md-6">
+                                <label for="job" class="form-label fw-semibold">Your Current Job (Optional)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-briefcase text-muted"></i></span>
+                                    <input type="text" class="form-control" id="job" name="job" placeholder="e.g. Student / Business / Jobholder" value="{{ job or '' }}">
+                                </div>
+                            </div>
+
+                            <!-- Department Selection -->
+                            <div class="col-md-6">
+                                <label for="department_id" class="form-label fw-semibold">Select Course Category <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-university text-muted"></i></span>
+                                    <select class="form-select" id="department_id" name="department_id" required>
+                                        <option value="" disabled {% if not selected_dept_id %}selected{% endif %}>-- Choose Category --</option>
+                                        {% for dept in departments %}
+                                            <option value="{{ dept.id }}" {% if selected_dept_id and selected_dept_id == dept.id %}selected{% endif %}>{{ dept.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                             <!-- Course Selection -->
+                             <div class="col-md-6">
+                                 <label for="course_id" class="form-label fw-semibold">Select Course</label>
+                                 <div class="input-group">
+                                     <span class="input-group-text"><i class="fas fa-book text-muted"></i></span>
+                                     <select class="form-select" id="course_id" name="course_id">
+                                         <option value="" data-fee="0" {% if not selected_course_id %}selected{% endif %}>-- Choose Course (Optional) --</option>
+                                         {% for course in courses %}
+                                             <option value="{{ course.id }}" data-department="{{ course.department_id }}" data-fee="{{ course.fee }}" data-duration="{{ course.duration }}" {% if selected_course_id and selected_course_id == course.id %}selected{% endif %}>{{ course.title }} ({{ course.duration }}) (Rs. {{ "{:,}".format(course.fee) }})</option>
+                                         {% endfor %}
+                                     </select>
+                                 </div>
+                             </div>
+ 
+                             <!-- Preferred Shift -->
+                             <div class="col-md-6">
+                                 <label for="preferred_shift" class="form-label fw-semibold">Preferred Shift</label>
+                                 <div class="input-group">
+                                     <span class="input-group-text"><i class="fas fa-clock text-muted"></i></span>
+                                     <select class="form-select" id="preferred_shift" name="preferred_shift">
+                                         <option value="Morning" {% if preferred_shift == 'Morning' %}selected{% endif %}>Morning</option>
+                                         <option value="Afternoon" {% if preferred_shift == 'Afternoon' %}selected{% endif %}>Afternoon</option>
+                                         <option value="Evening" {% if preferred_shift == 'Evening' %}selected{% endif %}>Evening</option>
+                                         <option value="Weekend" {% if preferred_shift == 'Weekend' %}selected{% endif %}>Weekend</option>
+                                     </select>
+                                 </div>
+                             </div>
+ 
+                             <!-- Payment Mode Selection -->
+                             <div class="{% if payment_mode == 'Installment' %}col-md-6{% else %}col-12{% endif %}" id="payment_mode_wrapper">
+                                 <label for="payment_mode_select" class="form-label fw-semibold">Payment Mode <span class="text-danger">*</span></label>
+                                 <div class="input-group">
+                                     <span class="input-group-text"><i class="fas fa-wallet text-muted"></i></span>
+                                     <select class="form-select" id="payment_mode_select" name="payment_mode_select" required>
+                                         <option value="Full" {% if payment_mode == 'Full' %}selected{% endif %}>Full Payment (One-Time)</option>
+                                         <option value="Installment" {% if payment_mode == 'Installment' %}selected{% endif %}>Installment Plan</option>
+                                     </select>
+                                 </div>
+                                 <div id="short_course_installment_note" class="text-danger small mt-1 fw-bold" style="display: none;">
+                                     <i class="fas fa-exclamation-circle me-1"></i>Installments are not allowed for short courses (2 or 3 months duration).
+                                 </div>
+                             </div>
+ 
+                             <!-- Installment Counts Selection -->
+                             <div class="col-md-6" id="installments_count_wrapper" style="{% if payment_mode == 'Installment' %}display: block;{% else %}display: none;{% endif %}">
+                                 <label for="installments_count_select" class="form-label fw-semibold">Number of Installments <span class="text-danger">*</span></label>
+                                 <div class="input-group">
+                                     <span class="input-group-text"><i class="fas fa-divide text-muted"></i></span>
+                                      <select class="form-select" id="installments_count_select" name="installments_count_select">
+                                          {% for i in range(2, (max_installments or 3) + 1) %}
+                                              <option value="{{ i }}" {% if installments_count == i %}selected{% endif %}>{{ i }} Installments</option>
+                                          {% endfor %}
+                                      </select>
+                                 </div>
+                             </div>
+
+                             <!-- Fee Summary Calculation Display Card -->
+                             <div class="col-12" id="fee_summary_card" style="display: none;">
+                                 <div class="card border border-warning rounded-3 bg-warning bg-opacity-10">
+                                     <div class="card-body p-4">
+                                         <h5 class="fw-bold text-navy mb-3"><i class="fas fa-calculator text-danger me-2"></i>Admission Fee & Payment Plan Summary</h5>
+                                         <div class="row g-3">
+                                             <div class="col-sm-4 text-center border-end border-dark border-opacity-10">
+                                                 <div class="text-muted small">Admission Fee</div>
+                                                 <div class="h5 fw-bold text-navy mt-1">Rs. {{ "{:,}".format(admission_fee) }}</div>
+                                             </div>
+                                             <div class="col-sm-4 text-center border-end border-dark border-opacity-10">
+                                                 <div class="text-muted small">Course Tuition Fee</div>
+                                                 <div class="h5 fw-bold text-navy mt-1" id="summary_course_fee">Rs. 0</div>
+                                             </div>
+                                             <div class="col-sm-4 text-center">
+                                                 <div class="text-muted small">Total Fee</div>
+                                                 <div class="h5 fw-bold text-navy mt-1" id="summary_total_fee">Rs. {{ "{:,}".format(admission_fee) }}</div>
+                                             </div>
+                                         </div>
+                                         <hr class="my-3 border-dark border-opacity-20">
+                                         <div class="row align-items-start">
+                                             <div class="col-md-7">
+                                                 <div class="fw-bold text-navy mb-1" id="summary_payment_plan">Payment Plan: Full Payment</div>
+                                                 <div class="text-muted small" id="summary_payment_desc">Total fee is payable today to finalize registration.</div>
+                                                 
+                                                 <!-- Installment comparison scenarios list -->
+                                                 <div id="installment_comparison_scenarios" style="display: none;" class="mt-3 p-3 bg-white rounded border border-light">
+                                                     <div class="fw-bold text-navy mb-2 small"><i class="fas fa-info-circle me-1 text-info"></i>Installment Plan Details:</div>
+                                                      <ul class="list-unstyled mb-0 small text-secondary">
+                                                          {% for i in range(2, (max_installments or 3) + 1) %}
+                                                              <li class="mb-1" id="scen_li_{{ i }}"><i class="fas fa-check-circle text-success me-1"></i><strong>{{ i }} Installments:</strong> Rs. <span id="scen_{{ i }}" class="fw-bold">0</span> per installment</li>
+                                                          {% endfor %}
+                                                      </ul>
+                                                 </div>
+                                             </div>
+                                             <div class="col-md-5 text-end mt-2 mt-md-0">
+                                                 <div class="h6 text-muted mb-0">Amount to Pay Today (Advance / Down Payment):</div>
+                                                 <div class="h3 fw-bold text-success" id="summary_advance_fee">Rs. {{ "{:,}".format(admission_fee) }}</div>
+                                                 <div class="small text-danger fw-bold d-block" id="summary_balance_fee">Remaining Balance: Rs. 0</div>
+                                                 <small class="text-muted d-block mt-1 font-monospace" style="font-size: 0.75rem;" id="downpayment_req_text">Includes fixed admission fee.</small>
+                                             </div>
+                                         </div>
+                                     </div>
+                                 </div>
+                             </div>
+
+                             <!-- Hidden inputs for calculated values to pass to Backend -->
+                             <input type="hidden" name="admission_fee" id="hidden_admission_fee" value="2500">
+                             <input type="hidden" name="course_fee" id="hidden_course_fee" value="0">
+                             <input type="hidden" name="advance_fee" id="hidden_advance_fee" value="2500">
+                             <input type="hidden" name="balance_fee" id="hidden_balance_fee" value="0">
+                             <input type="hidden" name="payment_mode" id="hidden_payment_mode" value="Full">
+                             <input type="hidden" name="installments_count" id="hidden_installments_count" value="1">
+
+                            <!-- Address -->
+                             <div class="col-12">
+                                 <label for="address" class="form-label fw-semibold">Current Mailing Address <span class="text-danger">*</span></label>
+                                 <div class="input-group">
+                                     <span class="input-group-text"><i class="fas fa-map-marker-alt text-muted"></i></span>
+                                     <textarea class="form-control" id="address" name="address" rows="3" placeholder="Enter your full postal address" required>{{ address or '' }}</textarea>
+                                 </div>
+                             </div>
+
+                             <!-- Payment screenshot upload (Optional) - Moved below Mailing Address -->
+                             <div class="col-12 mt-3">
+                                 <label for="payment_screenshot" class="form-label fw-semibold">Upload Payment Receipt / Screenshot (Optional)</label>
+                                 <div class="input-group">
+                                     <span class="input-group-text"><i class="fas fa-file-invoice-dollar text-muted"></i></span>
+                                     <input type="file" class="form-control" id="payment_screenshot" name="payment_screenshot" accept="image/*">
+                                 </div>
+                                 <div class="form-text small text-danger fw-semibold mt-1" style="line-height: 1.4;">
+                                     <i class="fas fa-exclamation-circle me-1"></i><strong>Important Notice:</strong> Until you pay your fee and upload your payment receipt screenshot, access to course details, quizzes, assignments, and PDF study materials will NOT be granted. If you have already paid, attach your screenshot here; otherwise, you can upload it later.
+                                 </div>
+                             </div>
+                        </div>
+
+                        <!-- Rules & Regulations in English (Converted from Urdu image) -->
+                        <div class="mt-5 border-top pt-4">
+                            <h4 class="fw-bold text-navy mb-3">
+                                 <i class="fas fa-gavel text-danger me-2"></i>Rules & Regulations
+                             </h4>
+                            
+                            <div class="card bg-light border border-light rounded-3 mb-4" style="z-index: 2; position: relative;">
+                                <div class="card-body p-4" style="font-size: 0.88rem; max-height: 350px; overflow-y: auto;">
+                                    <ol class="ps-3 mb-4 text-secondary" style="line-height: 1.8;">
+                                        <li><strong>Adherence to Rules:</strong> All students must strictly follow the rules and regulations of the institute. Any violation will result in immediate cancellation of admission.</li>
+                                        <li><strong>Document Submission:</strong> Students must submit two passport-size photographs and a copy of their CNIC/B-Form at the time of admission or within three days.</li>
+                                        <li><strong>Mobile Phone Policy:</strong> Use of mobile phones during classroom hours is strictly prohibited.</li>
+                                        <li><strong>Course Completion:</strong> Courses must be completed within the designated time duration. Extended durations will attract additional charges.</li>
+                                        <li><strong>Attendance & Exit:</strong> Leaving the class early before the scheduled time is not allowed. In case of emergency, contact the administration office.</li>
+                                        <li><strong>Valuables Responsibility:</strong> Students are responsible for their own personal belongings. The institute will not be held responsible for any loss or theft.</li>
+                                        <li><strong>Fee Refund Policy:</strong> The admission fee is completely non-refundable and non-transferable under any circumstances, regardless of class attendance or course completion.</li>
+                                        <li><strong>Course Re-enrollment:</strong> In case of leaving a course incomplete, the student must pay half (50%) of the total fee to re-enroll in the same course.</li>
+                                        <li><strong>Designated Timings:</strong> No student will be allocated extra time beyond their scheduled class batch timings.</li>
+                                        <li><strong>Leave Notification:</strong> Students must notify the office prior to taking leave. Unannounced absences will result in a fine.</li>
+                                        <li><strong>Prolonged Absence:</strong> Absence of more than one week without prior notice will lead to automatic removal from the register. Re-admission will be required in this case.</li>
+                                        <li><strong>Multi-Course Discount:</strong> A 10% loyalty discount is offered on enrolling in a second course after completing the first one.</li>
+                                        <li><strong>Late Fee Fine:</strong> All fees must be cleared on or before the due date. A late fee fine of Rs. 50 per day will be charged for delayed payments.</li>
+                                    </ol>
+
+                                    <div class="row g-3 border-top pt-3">
+                                        <div class="col-md-7">
+                                            <h6 class="fw-bold text-navy mb-2"><i class="fas fa-info-circle me-1"></i>Important Notice</h6>
+                                            <ul class="ps-3 text-secondary mb-0 small" style="line-height: 1.6;">
+                                                <li>Clearance of the certificate/diploma examination is mandatory to graduate. A separate examination fee applies.</li>
+                                                <li>Official certificates/diplomas will be issued 15 days after successfully passing the evaluation test.</li>
+                                                <li>A minimum of 90% attendance is mandatory to be eligible for certificate issuance.</li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <h6 class="fw-bold text-navy mb-2"><i class="fas fa-file-invoice-dollar me-1"></i>Certificate & Exam Fees</h6>
+                                            <table class="table table-sm table-bordered mb-0 small" id="rules_exam_fee_table" style="color: #000000 !important; border-color: #cbd5e1 !important;">
+                                                <tbody>
+                                                     <tr style="color: #000000 !important;"><td style="color: #000000 !important; background-color: #f8fafc !important;">3 Months Course</td><td class="fw-bold" style="color: #000000 !important; background-color: #f8fafc !important;">Rs. 2,500</td></tr>
+                                                     <tr style="color: #000000 !important;"><td style="color: #000000 !important; background-color: #f8fafc !important;">6 Months Course</td><td class="fw-bold" style="color: #000000 !important; background-color: #f8fafc !important;">Rs. 4,500</td></tr>
+                                                     <tr style="color: #000000 !important;"><td style="color: #000000 !important; background-color: #f8fafc !important;">Diploma</td><td class="fw-bold" style="color: #000000 !important; background-color: #f8fafc !important;">Rs. 6,500</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Declaration Checklist / Agreement Checkbox -->
+                            <div class="form-check mb-4 position-relative" style="z-index: 2;">
+                                <input class="form-check-input border-secondary" type="checkbox" id="agree_rules" required>
+                                <label class="form-check-label small fw-semibold text-navy" for="agree_rules" style="cursor: pointer;">
+                                    I read, understood, and agree to all the Rules & Regulations of IVT Institute mentioned above.
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Submission Area -->
+                        <div class="text-center mt-4 position-relative" style="z-index: 2;">
+                            <button type="submit" class="btn btn-danger btn-lg px-5 py-3 fw-bold shadow-sm">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Application
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- JavaScript to filter Course selection dynamically, calculate fee plans, and validate inputs -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const deptSelect = document.getElementById('department_id');
+    const courseSelect = document.getElementById('course_id');
+    const courseOptions = Array.from(courseSelect.options);
+    
+    const paymentModeSelect = document.getElementById('payment_mode_select');
+    const installmentsWrapper = document.getElementById('installments_count_wrapper');
+    const installmentsSelect = document.getElementById('installments_count_select');
+    
+    const feeSummaryCard = document.getElementById('fee_summary_card');
+    const summaryCourseFee = document.getElementById('summary_course_fee');
+    const summaryTotalFee = document.getElementById('summary_total_fee');
+    const summaryPaymentPlan = document.getElementById('summary_payment_plan');
+    const summaryPaymentDesc = document.getElementById('summary_payment_desc');
+    const summaryAdvanceFee = document.getElementById('summary_advance_fee');
+    const summaryBalanceFee = document.getElementById('summary_balance_fee');
+    
+    // Hidden inputs
+    const hiddenCourseFee = document.getElementById('hidden_course_fee');
+    const hiddenAdvanceFee = document.getElementById('hidden_advance_fee');
+    const hiddenBalanceFee = document.getElementById('hidden_balance_fee');
+    const hiddenPaymentMode = document.getElementById('hidden_payment_mode');
+    const hiddenInstallmentsCount = document.getElementById('hidden_installments_count');
+
+    // Run initial filtering if department is preselected on validation reload
+    if (deptSelect.value) {
+        const selectedDeptId = deptSelect.value;
+        courseOptions.forEach(option => {
+            if (option.value === "") {
+                option.style.display = "block";
+            } else {
+                const deptId = option.getAttribute('data-department');
+                if (deptId === selectedDeptId) {
+                    option.style.display = "block";
+                } else {
+                    option.style.display = "none";
+                }
+            }
+        });
+    }
+
+    // Run initial fee summary calculations on validation reload
+    calculateFees();
+
+    // 1. Filter Courses based on Department
+    deptSelect.addEventListener('change', function() {
+        const selectedDeptId = this.value;
+        courseSelect.value = "";
+        
+        courseOptions.forEach(option => {
+            if (option.value === "") {
+                option.style.display = "block";
+            } else {
+                const deptId = option.getAttribute('data-department');
+                if (deptId === selectedDeptId) {
+                    option.style.display = "block";
+                } else {
+                    option.style.display = "none";
+                }
+            }
+        });
+        calculateFees();
+    });
+
+    // 2. Toggle Installments Selector based on Payment Mode
+    paymentModeSelect.addEventListener('change', function() {
+        if (this.value === 'Installment') {
+            installmentsWrapper.style.display = 'block';
+            installmentsSelect.setAttribute('required', 'required');
+        } else {
+            installmentsWrapper.style.display = 'none';
+            installmentsSelect.removeAttribute('required');
+        }
+        calculateFees();
+    });
+
+    // 3. Trigger recalculation on Course or Installment change
+    courseSelect.addEventListener('change', calculateFees);
+    installmentsSelect.addEventListener('change', calculateFees);
+
+    function calculateFees() {
+        const selectedOption = courseSelect.options[courseSelect.selectedIndex];
+        let courseFee = parseInt(selectedOption.getAttribute('data-fee') || '0');
+        const admissionFee = {{ admission_fee }};
+        const surchargePercent = {{ surcharge_percent }};
+        
+        if (courseFee > 0) {
+            feeSummaryCard.style.display = 'block';
+        } else {
+            feeSummaryCard.style.display = 'none';
+            // Reset hidden fields
+            hiddenCourseFee.value = "0";
+            hiddenAdvanceFee.value = admissionFee.toString();
+            hiddenBalanceFee.value = "0";
+            hiddenPaymentMode.value = "Full";
+            hiddenInstallmentsCount.value = "1";
+            return;
+        }
+
+        // Determine course duration and limit installments count options
+        const durationAttr = (selectedOption.getAttribute('data-duration') || '').toLowerCase();
+        let allowedMaxInstallments = 1;
+        let isShortCourse = true; // Default to no installments for short courses (< 6 months)
+
+        if (durationAttr.includes('6 month')) {
+            isShortCourse = false;
+            allowedMaxInstallments = 2;
+        } else if (durationAttr.includes('1 year') || durationAttr.includes('12 month')) {
+            isShortCourse = false;
+            allowedMaxInstallments = 3;
+        }
+
+        const installmentOption = paymentModeSelect.querySelector('option[value="Installment"]');
+        const shortCourseNote = document.getElementById('short_course_installment_note');
+
+        if (isShortCourse) {
+            if (installmentOption) installmentOption.disabled = true;
+            if (shortCourseNote) shortCourseNote.style.display = 'block';
+            paymentModeSelect.value = 'Full';
+            installmentsWrapper.style.display = 'none';
+            installmentsSelect.removeAttribute('required');
+        } else {
+            if (installmentOption) installmentOption.disabled = false;
+            if (shortCourseNote) shortCourseNote.style.display = 'none';
+            
+            // Rebuild installments counts select dropdown options
+            const currentInstallmentSelectVal = installmentsSelect.value;
+            let optionsHtml = '';
+            for (let i = 2; i <= allowedMaxInstallments; i++) {
+                optionsHtml += `<option value="${i}">${i} Installments</option>`;
+            }
+            installmentsSelect.innerHTML = optionsHtml;
+
+            // Try to restore previous selection if it is still within range, else default to 2
+            if (currentInstallmentSelectVal && parseInt(currentInstallmentSelectVal) <= allowedMaxInstallments) {
+                installmentsSelect.value = currentInstallmentSelectVal;
+            } else {
+                installmentsSelect.value = "2";
+            }
+            
+            if (paymentModeSelect.value === 'Installment') {
+                installmentsWrapper.style.display = 'block';
+                installmentsSelect.setAttribute('required', 'required');
+            } else {
+                installmentsWrapper.style.display = 'none';
+                installmentsSelect.removeAttribute('required');
+            }
+        }
+
+        const mode = paymentModeSelect.value;
+        let actualCourseFee = courseFee;
+        let surchargeAmount = 0;
+        if (mode === 'Installment' && surchargePercent > 0) {
+            surchargeAmount = Math.round(courseFee * (surchargePercent / 100));
+            actualCourseFee = courseFee + surchargeAmount;
+        }
+
+        const totalFee = admissionFee + actualCourseFee;
+        const scenarioContainer = document.getElementById('installment_comparison_scenarios');
+        
+        let advanceFee = 0;
+        let balanceFee = 0;
+        let installmentsCount = 1;
+
+        const paymentModeWrapper = document.getElementById('payment_mode_wrapper');
+        if (mode === 'Full') {
+            if (paymentModeWrapper) paymentModeWrapper.className = 'col-12';
+            advanceFee = totalFee;
+            balanceFee = 0;
+            scenarioContainer.style.display = 'none';
+            summaryPaymentPlan.innerText = "Payment Plan: Full Payment (One-Time)";
+            summaryPaymentDesc.innerText = "Complete fee (Admission + Tuition) is payable today to finalize registration.";
+        } else {
+            if (paymentModeWrapper) paymentModeWrapper.className = 'col-md-6';
+            // Require 20% of total fee as down payment today
+            advanceFee = Math.round(totalFee * 0.20);
+            // Ensure downpayment covers at least the admission fee
+            if (advanceFee < admissionFee) {
+                advanceFee = admissionFee;
+            }
+            balanceFee = totalFee - advanceFee;
+            installmentsCount = parseInt(installmentsSelect.value || '2');
+            
+            // Calculate dynamic kist scenarios
+            for (let i = 2; i <= {{ max_installments or 3 }}; i++) {
+                const scenVal = Math.round(balanceFee / i);
+                const el = document.getElementById('scen_' + i);
+                const li = document.getElementById('scen_li_' + i);
+                if (el) {
+                    el.innerText = scenVal.toLocaleString();
+                }
+                if (li) {
+                    if (i <= allowedMaxInstallments) {
+                        li.style.display = 'block';
+                    } else {
+                        li.style.display = 'none';
+                    }
+                }
+            }
+            scenarioContainer.style.display = 'block';
+            
+            const currentInstallmentAmount = Math.round(balanceFee / installmentsCount);
+            summaryPaymentPlan.innerText = `Payment Plan: Installments (${installmentsCount} Parts)` + (surchargeAmount > 0 ? ` (Includes ${surchargePercent}% Surcharge)` : '');
+            summaryPaymentDesc.innerText = `Must pay at least 20% of total fee today as down payment (Rs. ${advanceFee.toLocaleString()}). Remaining balance of Rs. ${balanceFee.toLocaleString()} divided into ${installmentsCount} payments of Rs. ${currentInstallmentAmount.toLocaleString()} each.`;
+        }
+
+        // Update UI Summary Elements
+        summaryCourseFee.innerText = `Rs. ${actualCourseFee.toLocaleString()}`;
+        summaryTotalFee.innerText = `Rs. ${totalFee.toLocaleString()}`;
+        summaryAdvanceFee.innerText = `Rs. ${advanceFee.toLocaleString()}`;
+        summaryBalanceFee.innerText = `Remaining Balance: Rs. ${balanceFee.toLocaleString()}`;
+
+        // Populate hidden inputs for form submission
+        hiddenCourseFee.value = actualCourseFee.toString();
+        hiddenAdvanceFee.value = advanceFee.toString();
+        hiddenBalanceFee.value = balanceFee.toString();
+        hiddenPaymentMode.value = mode;
+        hiddenInstallmentsCount.value = installmentsCount.toString();
+    }
+
+    // 5. Scroll and focus on validation error field if passed from backend
+    const errorFieldId = "{{ error_field or '' }}";
+    if (errorFieldId) {
+        const errorInput = document.getElementById(errorFieldId);
+        if (errorInput) {
+            // Scroll element into center of screen
+            errorInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            // Highlight and focus the field
+            errorInput.focus();
+            errorInput.classList.add('is-invalid');
+            
+            // Remove highlight once the student modifies the value
+            const removeHighlight = () => {
+                errorInput.classList.remove('is-invalid');
+                errorInput.removeEventListener('input', removeHighlight);
+                errorInput.removeEventListener('change', removeHighlight);
+            };
+            errorInput.addEventListener('input', removeHighlight);
+            errorInput.addEventListener('change', removeHighlight);
+        }
+    }
+
+    // 6. CNIC Formatter: XXXXX-XXXXXXX-X (13 digits total)
+    const cnicInput = document.getElementById('cnic');
+    if (cnicInput) {
+        cnicInput.maxLength = 15;
+        cnicInput.addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, ''); // Remove non-digits
+            if (value.length > 13) {
+                value = value.substring(0, 13);
+            }
+            let formatted = '';
+            if (value.length > 0) {
+                formatted += value.substring(0, 5);
+            }
+            if (value.length > 5) {
+                formatted += '-' + value.substring(5, 12);
+            }
+            if (value.length > 12) {
+                formatted += '-' + value.substring(12, 13);
+            }
+            e.target.value = formatted;
+        });
+    }
+
+    // 7. Phone & Emergency Formatter: +92-XXX-XXXXXXX (11 digits total starting with +92)
+    const phoneInputs = [document.getElementById('phone'), document.getElementById('emergency_no')];
+    phoneInputs.forEach(function (input) {
+        if (!input) return;
+        input.maxLength = 15;
+        
+        input.addEventListener('focus', function (e) {
+            if (!e.target.value.startsWith('+92-')) {
+                e.target.value = '+92-';
+            }
+        });
+        
+        input.addEventListener('input', function (e) {
+            let val = e.target.value;
+            if (!val.startsWith('+92-')) {
+                let digitsOnly = val.replace(/\D/g, '');
+                if (digitsOnly.startsWith('92')) {
+                    digitsOnly = digitsOnly.substring(2);
+                } else if (digitsOnly.startsWith('0')) {
+                    digitsOnly = digitsOnly.substring(1);
+                }
+                val = '+92-' + digitsOnly;
+            }
+            
+            let digits = val.substring(4).replace(/\D/g, '');
+            if (digits.length > 10) {
+                digits = digits.substring(0, 10);
+            }
+            
+            let formatted = '+92-';
+            if (digits.length > 0) {
+                formatted += digits.substring(0, 3);
+            }
+            if (digits.length > 3) {
+                formatted += '-' + digits.substring(3, 10);
+            }
+            e.target.value = formatted;
+        });
+    });
+
+    // 8. Submit Validation Check
+    const regForm = document.getElementById('registrationForm');
+    if (regForm) {
+        regForm.addEventListener('submit', function (e) {
+            if (cnicInput && cnicInput.value.length !== 15) {
+                cnicInput.classList.add('is-invalid');
+                alert('Please enter a valid 13-digit CNIC/B-Form in the format: XXXXX-XXXXXXX-X');
+                cnicInput.focus();
+                e.preventDefault();
+                return false;
+            }
+            
+            for (let input of phoneInputs) {
+                if (input && input.value.length !== 15) {
+                    input.classList.add('is-invalid');
+                    alert('Please enter a valid 11-digit phone number in the format: +92-XXX-XXXXXXX');
+                    input.focus();
+                    e.preventDefault();
+                    return false;
+                }
+            }
+        });
+    }
+});
+</script>
+
+<style>
+#rules_exam_fee_table,
+#rules_exam_fee_table td,
+#rules_exam_fee_table th {
+    color: #ffffff !important;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+{% endblock %}

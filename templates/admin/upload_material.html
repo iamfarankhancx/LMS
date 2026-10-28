@@ -1,0 +1,66 @@
+<!-- Extend base HTML layout structure -->
+{% extends "base.html" %}
+
+<!-- Set dynamic title for attachment upload page -->
+{% block title %}Upload PDF/PPT Attachment - Department Admin{% endblock %}
+
+<!-- Main content section -->
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto;">
+    <!-- Glassmorphic form card container -->
+    <div class="glass-card">
+        <!-- Form Header -->
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div class="brand-icon" style="margin: 0 auto 1rem; width: 50px; height: 50px; background: linear-gradient(135deg, var(--accent-color), var(--primary-color));">
+                <i class="fas fa-file-upload" style="font-size: 1.2rem;"></i>
+            </div>
+            <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Upload Study Attachment</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Upload PDF lectures, PowerPoint PPT presentations, or assignment materials for students to download</p>
+        </div>
+
+        <!-- Attachment Upload Form with enctype="multipart/form-data" posting to upload_material endpoint -->
+        <form action="{{ url_for('admin.upload_material') }}" method="POST" enctype="multipart/form-data">
+            <!-- Material Title input -->
+            <div class="form-group">
+                <label class="form-label" for="title">Material Title</label>
+                <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Chapter 1: Introduction to Python PDF" required autofocus>
+            </div>
+
+            <!-- Course dropdown selection -->
+            <div class="form-group">
+                <label class="form-label" for="course_id">Select Course Module</label>
+                <select id="course_id" name="course_id" class="form-control" required>
+                    {% if courses %}
+                        {% for course in courses %}
+                            <option value="{{ course.id }}" {% if preselected_course_id == course.id %}selected{% endif %}>{{ course.title }} ({{ course.department.code }})</option>
+                        {% endfor %}
+                    {% else %}
+                        <option value="">No courses available. Please create a course first.</option>
+                    {% endif %}
+                </select>
+            </div>
+
+            <!-- Material Description textarea -->
+            <div class="form-group">
+                <label class="form-label" for="description">File Description</label>
+                <textarea id="description" name="description" class="form-control" rows="3" placeholder="Provide notes or instructions regarding this attachment..."></textarea>
+            </div>
+
+            <!-- File Upload input control -->
+            <div class="form-group">
+                <label class="form-label" for="file">Select File (PDF, PPT, PPTX, DOC, DOCX)</label>
+                <input type="file" id="file" name="file" class="form-control" accept=".pdf,.ppt,.pptx,.doc,.docx" required style="padding: 0.5rem;">
+                <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; display: block;">Maximum file size limit: 32MB</span>
+            </div>
+
+            <!-- Action buttons -->
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center; padding: 0.85rem;">
+                    <i class="fas fa-upload"></i> Upload Attachment
+                </button>
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary" style="padding: 0.85rem 1.5rem;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

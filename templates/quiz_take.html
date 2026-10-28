@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Attempt Quiz: {{ quiz.title }} - IVT LMS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <!-- Quiz Info Card -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4 text-white" 
+                 style="background: linear-gradient(135deg, var(--primary-navy), var(--primary-blue));">
+                <div class="card-body p-4 p-md-5 d-flex justify-content-between align-items-center flex-wrap gap-4">
+                    <div>
+                        <span class="badge bg-warning text-dark uppercase fw-bold mb-2 font-monospace">{{ quiz.department.code }}</span>
+                        <h2 class="fw-bold mb-1">{{ quiz.title }}</h2>
+                        <p class="text-light-50 mb-0 small">{{ quiz.description }}</p>
+                    </div>
+                    <div class="bg-white bg-opacity-10 px-4 py-3 rounded-3 border border-white border-opacity-15 text-center">
+                        <div class="small text-white-50 text-uppercase fw-semibold mb-1" style="font-size: 0.75rem;">Time Limit</div>
+                        <h3 class="fw-bold text-warning mb-0"><i class="fas fa-stopwatch me-1"></i>{{ quiz.time_limit_mins }} Mins</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Questions Form -->
+            <form action="{{ url_for('student.take_quiz', quiz_id=quiz.id) }}" method="POST">
+                {% for q in questions %}
+                    <div class="card shadow-sm border border-light rounded-3 mb-4 overflow-hidden">
+                        <div class="card-header bg-light py-3 ps-4">
+                            <h5 class="fw-bold text-navy mb-0">Question {{ loop.index }}</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <p class="fs-5 text-navy fw-semibold mb-4">{{ q.question_text }}</p>
+
+                            {% if q.correct_option in ['A', 'B', 'C', 'D'] %}
+                            <!-- Option Choices Grid (MCQ) -->
+                            <div class="row g-3">
+                                <!-- Option A -->
+                                <div class="col-md-6">
+                                    <label class="option-container d-block p-3 border rounded-3 cursor-pointer">
+                                        <input type="radio" name="question_{{ q.id }}" value="A" required class="form-check-input me-2">
+                                        <span class="option-text"><strong class="text-danger me-1">A.</strong> {{ q.option_a }}</span>
+                                    </label>
+                                </div>
+                                <!-- Option B -->
+                                <div class="col-md-6">
+                                    <label class="option-container d-block p-3 border rounded-3 cursor-pointer">
+                                        <input type="radio" name="question_{{ q.id }}" value="B" required class="form-check-input me-2">
+                                        <span class="option-text"><strong class="text-danger me-1">B.</strong> {{ q.option_b }}</span>
+                                    </label>
+                                </div>
+                                <!-- Option C -->
+                                <div class="col-md-6">
+                                    <label class="option-container d-block p-3 border rounded-3 cursor-pointer">
+                                        <input type="radio" name="question_{{ q.id }}" value="C" required class="form-check-input me-2">
+                                        <span class="option-text"><strong class="text-danger me-1">C.</strong> {{ q.option_c }}</span>
+                                    </label>
+                                </div>
+                                <!-- Option D -->
+                                <div class="col-md-6">
+                                    <label class="option-container d-block p-3 border rounded-3 cursor-pointer">
+                                        <input type="radio" name="question_{{ q.id }}" value="D" required class="form-check-input me-2">
+                                        <span class="option-text"><strong class="text-danger me-1">D.</strong> {{ q.option_d }}</span>
+                                    </label>
+                                </div>
+                            </div>
+                            {% elif q.correct_option == 'S' %}
+                            <!-- Short Answer Text Input -->
+                            <div class="form-group mb-0">
+                                <label class="form-label text-navy fw-semibold small mb-2"><i class="fas fa-keyboard text-danger me-1"></i>Type Your Written Answer:</label>
+                                <input type="text" name="question_{{ q.id }}" required class="form-control px-3 py-2.5 border rounded-3 shadow-sm" placeholder="Enter your answer text here...">
+                            </div>
+                            {% elif q.correct_option == 'F' %}
+                            <!-- Fill in the Blank Text Input -->
+                            <div class="form-group mb-0">
+                                <label class="form-label text-navy fw-semibold small mb-2"><i class="fas fa-pen-nib text-danger me-1"></i>Fill in the Missing Word:</label>
+                                <input type="text" name="question_{{ q.id }}" required class="form-control px-3 py-2.5 border rounded-3 shadow-sm" placeholder="Enter missing text...">
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <!-- Submission Area -->
+                <div class="text-end mt-4">
+                    <button type="submit" class="btn btn-danger btn-lg px-5 py-3 fw-bold shadow-sm">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Quiz Answers
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.option-container {
+    background-color: var(--bg-light);
+    transition: var(--transition);
+    border-color: var(--border-light) !important;
+}
+.option-container:hover {
+    background-color: white;
+    border-color: var(--accent-red) !important;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+.option-container input[type="radio"]:checked + .option-text {
+    font-weight: 600;
+}
+.option-container input[type="radio"]:checked {
+    background-color: var(--accent-red);
+    border-color: var(--accent-red);
+}
+.cursor-pointer {
+    cursor: pointer;
+}
+</style>
+{% endblock %}

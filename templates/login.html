@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block title %}User & Admin Login - Institute LMS{% endblock %}
+
+{% block content %}
+<style>
+    .login-wrapper {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 1rem;
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(30, 58, 138, 0.8)),
+        url("{{ url_for('static', filename='login_bg.png') }}") no-repeat center center;
+        background-size: cover;
+    }
+
+    .enhanced-login-card {
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        width: 100%;
+        max-width: 480px;
+        padding: 2.5rem;
+        position: relative;
+        overflow: hidden;
+        transition: var(--transition);
+    }
+
+    .enhanced-login-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.15);
+    }
+
+    .card-accent-line {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, var(--accent-red), var(--primary-blue), var(--accent-gold));
+    }
+
+    .logo-container {
+        width: 110px;
+        height: 110px;
+        margin: 0 auto 1.5rem;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: var(--shadow-md), 0 0 0 6px rgba(225, 29, 72, 0.05);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border: 2px solid var(--border-light);
+        transition: var(--transition);
+    }
+
+    .logo-container:hover {
+        transform: scale(1.05) rotate(5deg);
+        box-shadow: var(--shadow-lg), 0 0 0 10px rgba(30, 58, 138, 0.08);
+    }
+
+    .logo-img {
+        width: 90%;
+        height: 90%;
+        object-fit: contain;
+    }
+
+    .login-header-title {
+        color: var(--primary-navy);
+        font-weight: 700;
+        font-size: 1.75rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .input-group-enhanced {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+    .input-group-enhanced .form-control {
+        padding-left: 2.75rem;
+        padding-right: 2.75rem;
+        height: 50px;
+        border-radius: var(--radius-md);
+        border: 1.5px solid var(--border-light);
+        transition: var(--transition);
+        font-weight: 500;
+    }
+
+    .input-group-enhanced .form-control:focus {
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1);
+        background-color: #fff;
+    }
+
+    .input-icon-left {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        pointer-events: none;
+        transition: var(--transition);
+    }
+
+    .input-icon-right-btn {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        border: none;
+        background: none;
+        cursor: pointer;
+        padding: 0;
+        font-size: 1.1rem;
+        transition: var(--transition);
+        z-index: 10;
+    }
+
+    .input-icon-right-btn:hover {
+        color: var(--accent-red);
+    }
+
+    .input-group-enhanced:focus-within .input-icon-left {
+        color: var(--primary-blue);
+    }
+
+    .btn-login-submit {
+        background: linear-gradient(135deg, var(--primary-blue), #172554);
+        color: white;
+        border: none;
+        height: 50px;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: var(--transition);
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(30, 58, 138, 0.2);
+    }
+
+    .btn-login-submit:hover {
+        background: linear-gradient(135deg, var(--accent-red), #be123c);
+        box-shadow: 0 4px 15px rgba(225, 29, 72, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .btn-login-submit:active {
+        transform: translateY(0);
+    }
+
+    .demo-credentials-box {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.05), rgba(225, 29, 72, 0.05));
+        border: 1px dashed rgba(245, 158, 11, 0.4);
+        border-radius: var(--radius-md);
+        padding: 1.25rem;
+        margin-top: 1.75rem;
+        font-size: 0.85rem;
+    }
+
+    .demo-credential-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 4px 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+    }
+
+    .demo-credential-item:last-child {
+        border-bottom: none;
+    }
+</style>
+
+<div class="login-wrapper">
+    <div class="enhanced-login-card">
+        <div class="card-accent-line"></div>
+
+        <!-- Login Card Header -->
+        <div class="text-center mb-4">
+            <!-- IVT Institute Logo Container -->
+            <div class="logo-container">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="IVT Institute Logo" class="logo-img">
+            </div>
+
+            <!-- Title headline -->
+            <h2 class="login-header-title">Institute Portal</h2>
+            <!-- Subtitle info -->
+            <p class="text-muted small mb-0">Sign in to access your student portal or admin dashboard</p>
+        </div>
+
+        <!-- Unified Login HTML Form posting to auth.login endpoint -->
+        <form action="{{ url_for('auth.login') }}" method="POST" id="loginForm">
+
+            <!-- Username / Name input field -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-navy small" for="username">Username / Name</label>
+                <div class="input-group-enhanced">
+                    <span class="input-icon-left"><i class="fas fa-user"></i></span>
+                    <input type="text" id="username" name="username" class="form-control"
+                        placeholder="Enter your username or full name" required autofocus>
+                </div>
+            </div>
+
+            <!-- CNIC / B-Form Number input field -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-navy small" for="cnic">CNIC / B-Form Number (For
+                    Students)</label>
+                <div class="input-group-enhanced">
+                    <span class="input-icon-left"><i class="fas fa-id-card"></i></span>
+                    <input type="text" id="cnic" name="cnic" class="form-control" placeholder="e.g. 37405-1234567-1">
+                </div>
+            </div>
+
+            <!-- Password input field -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-navy small" for="password">Password</label>
+                <div class="input-group-enhanced">
+                    <span class="input-icon-left"><i class="fas fa-lock"></i></span>
+                    <input type="password" id="password" name="password" class="form-control"
+                        placeholder="Enter your password" required>
+                    <button type="button" class="input-icon-right-btn" id="togglePasswordBtn"
+                        title="Toggle password visibility">
+                        <i class="fas fa-eye" id="togglePasswordIcon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Remember me checkbox row -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="remember" id="remember"
+                        style="cursor: pointer; accent-color: var(--primary-blue);">
+                    <label class="form-check-label text-muted small" for="remember"
+                        style="cursor: pointer; user-select: none;">
+                        Remember me
+                    </label>
+                </div>
+                <a href="{{ url_for('auth.forgot_password') }}"
+                    class="text-navy small fw-semibold text-decoration-none hover-underline">Forgot Password?</a>
+            </div>
+
+            <!-- Login submit button -->
+            <button type="submit" class="btn btn-login-submit w-100">
+                <i class="fas fa-sign-in-alt"></i> Sign In to Portal
+            </button>
+        </form>
+
+        <!-- Divider line & register link -->
+        <div class="mt-4 pt-3 border-top text-center text-muted small">
+            Don't have a student account? <a href="{{ url_for('student.online_registration') }}"
+                class="text-danger fw-bold text-decoration-none">Register Here</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+        const passwordInput = document.getElementById('password');
+        const togglePasswordIcon = document.getElementById('togglePasswordIcon');
+
+        if (togglePasswordBtn && passwordInput && togglePasswordIcon) {
+            togglePasswordBtn.addEventListener('click', function () {
+                // Toggle the type attribute
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+
+                // Toggle the eye icon class
+                togglePasswordIcon.classList.toggle('fa-eye');
+                togglePasswordIcon.classList.toggle('fa-eye-slash');
+            });
+        }
+
+        // CNIC Formatter: XXXXX-XXXXXXX-X
+        const cnicInput = document.getElementById('cnic');
+        if (cnicInput) {
+            cnicInput.maxLength = 15;
+            cnicInput.addEventListener('input', function (e) {
+                let value = e.target.value.replace(/\D/g, ''); // Remove non-digits
+                if (value.length > 13) {
+                    value = value.substring(0, 13);
+                }
+                let formatted = '';
+                if (value.length > 0) {
+                    formatted += value.substring(0, 5);
+                }
+                if (value.length > 5) {
+                    formatted += '-' + value.substring(5, 12);
+                }
+                if (value.length > 12) {
+                    formatted += '-' + value.substring(12, 13);
+                }
+                e.target.value = formatted;
+            });
+        }
+
+        // AJAX Login submission handler
+        const loginForm = document.getElementById('loginForm');
+        if (loginForm) {
+            loginForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                // Clear previous errors
+                document.querySelectorAll('.invalid-feedback-inline').forEach(el => el.remove());
+                document.querySelectorAll('.form-control').forEach(el => {
+                    el.classList.remove('is-invalid');
+                    el.style.borderColor = '';
+                });
+
+                const formData = new FormData(loginForm);
+                fetch(loginForm.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                })
+                    .then(response => {
+                        return response.json().then(data => {
+                            if (!response.ok) {
+                                throw data;
+                            }
+                            return data;
+                        });
+                    })
+                    .then(data => {
+                        if (data.success && data.redirect_url) {
+                            window.location.href = data.redirect_url;
+                        }
+                    })
+                    .catch(err => {
+                        if (err && err.error_field) {
+                            const targetInput = document.getElementById(err.error_field);
+                            if (targetInput) {
+                                targetInput.classList.add('is-invalid');
+                                targetInput.style.borderColor = '#dc3545';
+
+                                // Clear only the incorrect field if it is password or cnic
+                                if (err.error_field === 'password' || err.error_field === 'cnic') {
+                                    targetInput.value = '';
+                                }
+
+                                // Insert error message underneath
+                                const errorDiv = document.createElement('div');
+                                errorDiv.className = 'invalid-feedback-inline text-danger mt-1 small fw-semibold';
+                                errorDiv.textContent = err.message;
+                                targetInput.closest('.input-group-enhanced').after(errorDiv);
+
+                                targetInput.focus();
+                            }
+                        } else {
+                            console.error('Login error:', err);
+                        }
+                    });
+            });
+        }
+    });
+</script>
+{% endblock %}

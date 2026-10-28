@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Approve Certificate - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-navy mb-0"><i class="fas fa-check-circle text-danger me-2"></i>Review & Approve Certificate</h2>
+        <a href="{{ url_for('admin.manage_certificates') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back to Certificates</a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Student Request Details (Read-only) -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border rounded-3 h-100">
+                <div class="card-header bg-navy text-white py-3">
+                    <h5 class="fw-bold mb-0 text-white"><i class="fas fa-user-graduate me-2"></i>Student Registration Details</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-4 mb-4">
+                        <!-- Student Photo -->
+                        <div class="student-photo-wrapper">
+                            {% if certificate.photo_filename %}
+                                <img src="{{ url_for('static', filename='uploads/' + certificate.photo_filename) }}" alt="Passport Photo" class="img-thumbnail" style="width: 110px; height: 125px; object-fit: cover;">
+                            {% else %}
+                                <div class="no-photo bg-light text-muted border text-center p-3 small" style="width: 110px; height: 125px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                    <i class="fas fa-user fa-2x mb-1"></i>
+                                    <span>No Photo</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <span class="badge bg-warning text-dark px-3 py-1.5 fw-bold font-monospace">{{ certificate.roll_number }}</span>
+                            <h4 class="fw-bold text-navy mt-2 mb-1">{{ certificate.student_name }}</h4>
+                            <small class="text-muted">Verification Code: {{ certificate.certificate_code }}</small>
+                        </div>
+                    </div>
+
+                    <!-- Details Table -->
+                    <table class="table table-bordered mb-0">
+                        <tbody>
+                            <tr>
+                                <th class="bg-light w-40 text-navy">S/D/W Name</th>
+                                <td>{{ certificate.sdw_name }}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light text-navy">CNIC / B-Form</th>
+                                <td>{{ certificate.cnic_no }}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light text-navy">WhatsApp / Mobile</th>
+                                <td>{{ certificate.whatsapp_no }}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light text-navy">Course Applied</th>
+                                <td><strong>{{ certificate.course_name }}</strong></td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light text-navy">Department</th>
+                                <td>{{ certificate.department_name }}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light text-navy">Duration</th>
+                                <td>{{ certificate.duration }}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light text-navy">Status</th>
+                                <td>
+                                    <span class="badge bg-danger-subtle text-danger border"><i class="fas fa-clock me-1"></i>{{ certificate.status }}</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Grading & Verification Input -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border rounded-3 h-100">
+                <div class="card-header bg-navy text-white py-3">
+                    <h5 class="fw-bold mb-0 text-white"><i class="fas fa-edit me-2"></i>Grading & Fee Verification Form</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form action="{{ url_for('admin.approve_certificate', cert_id=certificate.id) }}" method="POST">
+                        
+                        <div class="mb-3">
+                            <label for="percentage" class="form-label fw-semibold">Percentage Score: <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="percentage" name="percentage" value="85%" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="obtain_marks" class="form-label fw-semibold">Obtained Marks: <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="obtain_marks" name="obtain_marks" value="850" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="grade" class="form-label fw-semibold">Overall Grade: <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="grade" name="grade" value="Grade A" required>
+                        </div>
+
+                        <hr class="my-4">
+                        <h6 class="fw-bold text-navy mb-3"><i class="fas fa-hand-holding-usd me-1 text-danger"></i>Fee Verification:</h6>
+
+                        <div class="mb-3">
+                            <label for="fees_ready" class="form-label fw-semibold">Fees Ready Status/Amount: <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="fees_ready" name="fees_ready" value="Ready" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="fees_received" class="form-label fw-semibold">Fees Received Status/Amount: <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="fees_received" name="fees_received" value="Received" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 py-3 fw-bold mt-4 fs-5">
+                            <i class="fas fa-check-circle me-2"></i>Approve & Issue Certificate
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,393 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - IVT LMS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Welcome Header Banner -->
+    <div class="card border-0 shadow-lg rounded-4 mb-4 overflow-hidden" 
+         style="background: linear-gradient(135deg, #0f172a, #1e3a8a); border: 1px solid rgba(255, 255, 255, 0.08) !important;">
+        <div class="card-body p-4 p-md-5 position-relative">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <span class="badge bg-warning text-dark px-3 py-2 fw-bold text-uppercase mb-3">Student Portal</span>
+                    <h1 class="display-6 fw-bold mb-2 text-white">
+                        <i class="fas fa-graduation-cap me-2 text-warning"></i>Welcome Back, {{ current_user.full_name }}!
+                        {% if roll_number %}
+                            <span class="badge bg-danger ms-lg-2 font-monospace" style="font-size: 0.95rem; vertical-align: middle;">Roll No: {{ roll_number }}</span>
+                        {% endif %}
+                    </h1>
+                    <p class="text-light-50 mb-0">Manage your learning journey, access study materials, and track your online test results here.</p>
+                    {% if certificates %}
+                        <div class="mt-3">
+                            {% for cert in certificates %}
+                                <div class="d-inline-flex align-items-center gap-2 bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-1.5 rounded-pill me-2 mb-2" style="font-size: 0.85rem;">
+                                    <i class="fas fa-award"></i>
+                                    <span><strong>{{ cert.certificate_type }}:</strong> Code: <code class="text-warning fw-bold bg-dark bg-opacity-25 px-1.5 py-0.5 rounded">{{ cert.certificate_code }}</code> (<span class="text-capitalize">{{ cert.status }}</span>)</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        {% for cert in certificates %}
+                            {% if cert.status == 'VALID' %}
+                                <div class="alert alert-success bg-success bg-opacity-10 border border-success border-opacity-25 text-success small d-flex align-items-center gap-2 mt-3 mb-0 py-2.5" role="alert" style="border-radius: 8px;">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span><strong>Congratulations!</strong> Your certificate request for <u>{{ cert.course_name }}</u> has been approved (Code: <code>{{ cert.certificate_code }}</code>). Please visit the institute within <strong>15 working days</strong> to receive your physical certificate.</span>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="col-md-4 text-md-end mt-4 mt-md-0">
+                    <div class="d-inline-flex gap-3 bg-white bg-opacity-10 p-3 rounded-3 border border-white border-opacity-10">
+                        <div class="text-center px-2">
+                            <h3 class="fw-bold mb-0 text-white" style="color: #ffffff !important;">{{ quiz_results|length }}</h3>
+                            <small class="text-light-50 d-block mt-1">Quizzes Taken</small>
+                        </div>
+                        <div class="vr bg-white opacity-25"></div>
+                        <div class="text-center px-2">
+                            <h3 class="fw-bold mb-0 text-white" style="color: #ffffff !important;">{{ departments|length }}</h3>
+                            <small class="text-light-50 d-block mt-1">Departments</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Body -->
+    <div class="row g-4">
+        <!-- Left Side: Fields & Courses -->
+        <div class="col-lg-8">
+            {% if not current_user.is_fees_paid %}
+                <!-- Fees Payment Alert and Upload Card -->
+                <div class="card border border-warning border-opacity-25 rounded-4 p-4 mb-4" 
+                     style="background: rgba(245, 158, 11, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 193, 7, 0.15) !important;">
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="bg-warning bg-opacity-10 text-warning rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; font-size: 1.5rem; flex-shrink: 0;">
+                            <i class="fas fa-wallet text-warning"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="fw-bold text-white mb-1">Fees Payment Required</h5>
+                            <p class="text-light-50 small mb-3">Your admission is approved, but your fees are currently marked as unpaid. Please pay your admission/course fees to unlock your classes, quizzes, and resources.</p>
+                            
+                            {% set app_with_screenshot = approved_apps|selectattr('payment_screenshot')|first %}
+                            {% if app_with_screenshot %}
+                                <div class="alert alert-info bg-info bg-opacity-10 border border-info border-opacity-25 text-info small d-flex align-items-center gap-2 mb-0 py-2.5">
+                                    <i class="fas fa-clock text-info"></i>
+                                    <span><strong>Verification Pending:</strong> You have uploaded a payment screenshot. Please wait while the superadmin reviews and verifies your payment.</span>
+                                </div>
+                            {% else %}
+                                <form action="{{ url_for('student.upload_payment_screenshot') }}" method="POST" enctype="multipart/form-data" class="bg-dark bg-opacity-25 p-3 rounded border border-secondary border-opacity-25">
+                                    <label class="form-label text-light-50 small fw-semibold mb-2">Upload Fee Payment Screenshot / Slip:</label>
+                                    <div class="input-group">
+                                        <input type="file" name="payment_screenshot" class="form-control form-control-sm" accept="image/*" required>
+                                        <button type="submit" class="btn btn-warning btn-sm fw-bold px-3">
+                                            <i class="fas fa-upload me-1"></i>Upload Receipt
+                                        </button>
+                                    </div>
+                                    <small class="text-muted d-block mt-2" style="font-size: 0.75rem;">Accepted formats: JPG, PNG, WEBP (Max 2MB)</small>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold text-white mb-0"><i class="fas fa-university text-danger me-2"></i>Academic Departments</h4>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('student.online_registration') }}" class="btn btn-danger btn-sm rounded-pill px-3">
+                        <i class="fas fa-user-plus me-1"></i>Apply for Admission
+                    </a>
+                    <a href="{{ url_for('student.our_courses') }}" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                        <i class="fas fa-search me-1"></i>Browse All Courses
+                    </a>
+                </div>
+            </div>
+
+            <!-- Departments Cards Grid -->
+            <div class="row g-4">
+                {% for dept in departments %}
+                    <div class="col-md-6">
+                        <div class="card h-100 border border-light shadow-sm rounded-3 transition-hover" style="transition: transform 0.2s, box-shadow 0.2s;">
+                            <div class="card-body p-4 d-flex flex-column">
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div class="p-3 bg-danger bg-opacity-10 text-danger rounded-3" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                                        <i class="fas {{ dept.icon | default('fa-graduation-cap') }}"></i>
+                                    </div>
+                                    <div>
+                                        <span class="badge bg-light text-secondary border font-monospace">{{ dept.code }}</span>
+                                        <h5 class="fw-bold text-navy mb-0 mt-1">{{ dept.name }}</h5>
+                                    </div>
+                                </div>
+                                <p class="text-muted small mb-2">{{ dept.description | truncate(100) }}</p>
+                                
+                                <div class="mt-2 flex-grow-1">
+                                    <h6 class="fw-bold text-navy mb-2 small"><i class="fas fa-book text-danger me-1"></i>Enrolled Courses & Roll Nos:</h6>
+                                    <div class="d-flex flex-column gap-2">
+                                        {% for app in approved_apps %}
+                                            {% if app.department_id == dept.id %}
+                                                <div class="p-2 rounded bg-light border border-light d-flex justify-content-between align-items-center">
+                                                    <span class="fw-bold text-navy small" style="font-size: 0.8rem;">{{ app.course.title }}</span>
+                                                    <span class="badge bg-danger font-monospace" style="font-size: 0.75rem;">{{ app.roll_number }}</span>
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <div class="pt-3 border-top mt-3">
+                                    <a href="{{ url_for('student.view_department', dept_id=dept.id) }}" class="btn btn-danger btn-sm w-100">
+                                        Open Department <i class="fas fa-arrow-right ms-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="col-12">
+                        {% if pending_app %}
+                            <div class="card border border-info border-opacity-25 rounded-4 text-center p-5 mb-0" 
+                                 style="background: rgba(13, 202, 240, 0.05); backdrop-filter: blur(10px);">
+                                <div class="mx-auto bg-info bg-opacity-10 text-info rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px; font-size: 2rem;">
+                                    <i class="fas fa-hourglass-half animate__animated animate__pulse animate__infinite"></i>
+                                </div>
+                                <h4 class="fw-bold text-white mb-2">Admission Review Pending</h4>
+                                <p class="text-light-50 small mx-auto mb-4" style="max-width: 500px;">You have submitted a registration application for the <strong>{{ pending_app.department.name }}</strong> department. Our team is currently reviewing it. Once approved, your portal will unlock.</p>
+                                <div>
+                                    <a href="{{ url_for('student.registration_preview', app_id=pending_app.id) }}" class="btn btn-info btn-md rounded-pill px-4 fw-bold text-dark">
+                                        <i class="fas fa-eye me-2"></i>View Program Preview
+                                    </a>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="card border border-warning border-opacity-25 rounded-4 text-center p-5 mb-0" 
+                                 style="background: rgba(255, 193, 7, 0.05); backdrop-filter: blur(10px);">
+                                <div class="mx-auto bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px; font-size: 2rem;">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <h4 class="fw-bold text-white mb-2">You are not enrolled in any department yet</h4>
+                                <p class="text-light-50 small mx-auto mb-4" style="max-width: 500px;">To view study materials and attempt online quizzes, you need to apply for admission in a department.</p>
+                                <div>
+                                    <a href="{{ url_for('student.online_registration') }}" class="btn btn-danger btn-md rounded-pill px-5 fw-bold shadow-sm">
+                                        <i class="fas fa-user-plus me-2"></i>Apply for Admission Now
+                                    </a>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if current_user.department_id %}
+            <!-- Active Department Quizzes -->
+            <div class="mt-5">
+                <h4 class="fw-bold text-white mb-4"><i class="fas fa-laptop-code text-danger me-2"></i>Active Quizzes</h4>
+                <div class="row g-3">
+                    {% if quizzes %}
+                        {% for quiz in quizzes %}
+                            <div class="col-md-6">
+                                <div class="card shadow-sm border border-light rounded-3 transition-hover h-100" style="transition: transform 0.2s, box-shadow 0.2s;">
+                                    <div class="card-body p-4 d-flex flex-column">
+                                        <h5 class="fw-bold text-navy mb-1">{{ quiz.title }}</h5>
+                                        <p class="text-muted small flex-grow-1">{{ quiz.description }}</p>
+                                        <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                                            <span class="badge bg-light text-navy border"><i class="fas fa-clock text-danger me-1"></i>{{ quiz.time_limit_mins }} Mins</span>
+                                            <a href="{{ url_for('student.take_quiz', quiz_id=quiz.id) }}" class="btn btn-danger btn-sm fw-bold">
+                                                Take Quiz
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12">
+                            <div class="alert alert-light border py-4 text-center rounded-3">
+                                <p class="text-muted mb-0 small">No active quizzes are available in your department at this time.</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if current_user.department_id %}
+            <!-- Active Department Assignments -->
+            <div class="mt-5">
+                <h4 class="fw-bold text-white mb-4"><i class="fas fa-tasks text-danger me-2"></i>Active Assignments</h4>
+                <div class="row g-3">
+                    {% if assignments %}
+                        {% for assg in assignments %}
+                            <div class="col-12">
+                                <div class="card shadow-sm border border-light rounded-3">
+                                    <div class="card-body p-4">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h5 class="fw-bold text-navy mb-1">{{ assg.title }}</h5>
+                                            <span class="text-danger small fw-semibold">
+                                                <i class="far fa-calendar-alt me-1"></i>Due: {{ assg.due_date.strftime('%b %d, %Y') if assg.due_date else 'No Due Date' }}
+                                            </span>
+                                        </div>
+                                        <p class="text-muted small mb-3">{{ assg.description }}</p>
+
+                                        <!-- Submission Form Toggle / Details -->
+                                        <div class="border-top pt-3 mt-3">
+                                            <button class="btn btn-outline-danger btn-sm fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#submitForm_{{ assg.id }}" aria-expanded="false" aria-controls="submitForm_{{ assg.id }}">
+                                                <i class="fas fa-edit me-1"></i>Submit Assignment Response
+                                            </button>
+
+                                            <!-- Collapsible Form -->
+                                            <div class="collapse mt-3" id="submitForm_{{ assg.id }}">
+                                                <form action="{{ url_for('student.submit_assignment', assignment_id=assg.id) }}" method="POST">
+                                                    <div class="mb-3">
+                                                        <label for="submission_text_{{ assg.id }}" class="form-label fw-semibold small text-navy">Type your answer or paste your submission link below:</label>
+                                                        <textarea class="form-control" id="submission_text_{{ assg.id }}" name="submission_text" rows="4" placeholder="Enter assignment solution, code answers, or resource drive links..." required></textarea>
+                                                    </div>
+                                                    <button type="submit" class="btn btn-danger btn-sm px-4">Submit Now</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12">
+                            <div class="alert alert-light border py-4 text-center rounded-3">
+                                <p class="text-muted mb-0 small">No active assignments are currently assigned in your department.</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Side: Quiz Performance & Quick Tools -->
+        <div class="col-lg-4">
+            <!-- Quiz History Card -->
+            <div class="card shadow-sm border border-light rounded-3 mb-4">
+                <div class="card-header bg-navy text-white py-3">
+                    <h5 class="fw-bold mb-0 text-white"><i class="fas fa-chart-line text-warning me-2"></i>My Quiz Results</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if quiz_results %}
+                        <div class="list-group list-group-flush">
+                            {% for res in quiz_results %}
+                                <div class="list-group-item p-3 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="fw-bold text-navy mb-1">{{ res.quiz.title }}</h6>
+                                        <small class="text-muted"><i class="far fa-calendar-alt me-1"></i>{{ res.attempted_at.strftime('%b %d, %Y') }}</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="fw-bold {% if res.status == 'PASSED' %}text-success{% else %}text-danger{% endif %}">
+                                            {{ res.score }}/{{ res.total_marks }}
+                                        </div>
+                                        <span class="badge {% if res.status == 'PASSED' %}bg-success{% else %}bg-danger{% endif %} text-uppercase" style="font-size: 0.65rem;">
+                                            {{ res.status }}
+                                        </span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 px-3">
+                            <div class="text-muted mb-3" style="font-size: 2.5rem;">
+                                <i class="fas fa-clipboard-list text-muted"></i>
+                            </div>
+                            <p class="text-muted small mb-0">No quiz attempts recorded yet. Attempt quizzes inside course portals to see results here.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Navigation Shortcuts -->
+            <div class="card shadow-sm border border-light rounded-3 bg-white">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-navy mb-3">Quick Actions</h5>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('student.certificate_form') }}" class="btn btn-outline-navy btn-sm text-start py-2">
+                            <i class="fas fa-file-signature text-danger me-2"></i>Apply for Certificate / Diploma
+                        </a>
+                        <a href="{{ url_for('student.print_admission_form') }}" class="btn btn-outline-navy btn-sm text-start py-2">
+                            <i class="fas fa-print text-danger me-2"></i>Print Official Admission Form
+                        </a>
+                        <a href="{{ url_for('student.online_registration') }}" class="btn btn-outline-navy btn-sm text-start py-2">
+                            <i class="fas fa-user-plus text-danger me-2"></i>Apply for Online Admission
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if session.get('show_congrats_popup') %}
+<!-- Congratulations Modal -->
+<div class="modal fade" id="congratsModal" tabindex="-1" aria-labelledby="congratsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: var(--radius-md); overflow: hidden;">
+            <div class="modal-header border-0 text-white py-4 d-flex flex-column align-items-center position-relative" style="background: linear-gradient(135deg, var(--primary-navy), var(--primary-blue));">
+                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                <i class="fas fa-trophy text-warning fa-3x mb-2 animate__animated animate__bounceIn"></i>
+                <h5 class="modal-title fw-bold text-center w-100" id="congratsModalLabel">
+                    Congratulations!
+                </h5>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <h4 class="fw-bold text-navy mb-3">Admission Approved!</h4>
+                <p class="text-muted mb-3">You have successfully registered and been enrolled in the <strong>{{ session.get('registered_dept_name') }}</strong> department.</p>
+                
+
+
+                <div class="p-3 bg-success bg-opacity-10 text-success rounded-3 mb-4 d-inline-flex align-items-center gap-2">
+                    <i class="fas fa-unlock-alt fa-lg"></i>
+                    <span class="fw-semibold small">All course materials, quizzes, and assignments are now unlocked!</span>
+                </div>
+                <div class="d-grid">
+                    <button type="button" class="btn btn-danger py-2.5 fw-bold" data-bs-dismiss="modal" style="border-radius: var(--radius-sm);">
+                        Get Started <i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var myModal = new bootstrap.Modal(document.getElementById('congratsModal'));
+    myModal.show();
+});
+</script>
+{% endblock %}
+
+{# Clear session variables so it doesn't pop up again #}
+{% set _ = session.pop('show_congrats_popup', None) %}
+{% set _ = session.pop('registered_dept_name', None) %}
+{% set _ = session.pop('registered_roll_number', None) %}
+{% endif %}
+
+<style>
+.transition-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg) !important;
+}
+.btn-outline-navy {
+    color: var(--primary-navy);
+    border-color: var(--border-light);
+    background-color: white;
+}
+.btn-outline-navy:hover {
+    background-color: var(--primary-navy);
+    color: white;
+    border-color: var(--primary-navy);
+}
+.bg-navy {
+    background-color: var(--primary-navy);
+}
+</style>
+{% endblock %}

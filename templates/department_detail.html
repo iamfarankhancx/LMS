@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}{{ department.name }} - IVT LMS{% endblock %}
+
+{% block content %}
+<!-- Page Header Banner -->
+<div class="about-hero py-5" style="background: linear-gradient(135deg, var(--primary-navy), var(--primary-blue)); color: white; position: relative;">
+    <div class="container">
+        <div class="d-flex align-items-center gap-4 flex-wrap">
+            <div class="bg-white bg-opacity-10 p-3 rounded-3 border border-white border-opacity-15 text-white" 
+                 style="width: 70px; height: 70px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem;">
+                <i class="fas {{ department.icon | default('fa-graduation-cap') }}"></i>
+            </div>
+            <div>
+                <span class="badge bg-warning text-dark uppercase fw-bold mb-1 font-monospace">{{ department.code }}</span>
+                <h1 class="display-6 fw-bold mb-1">{{ department.name }}</h1>
+                <p class="text-light-50 mb-0 max-w-700">{{ department.description }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-5">
+        <!-- Left Side: PDF & PPT Resource Center -->
+        <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                <h4 class="fw-bold text-white mb-0">
+                    <i class="fas fa-file-pdf text-danger me-2"></i>Download Resource Center
+                </h4>
+                <span class="badge bg-light text-secondary border">{{ materials|length }} Files</span>
+            </div>
+
+            <!-- Resource Center List -->
+            <div class="card shadow-sm border border-light rounded-3">
+                <div class="card-body p-4">
+                    {% if materials %}
+                        <div class="list-group list-group-flush">
+                            {% for item in materials %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                                    <div class="d-flex gap-3 align-items-start">
+                                        <div class="p-2 bg-danger bg-opacity-10 text-danger rounded-2 font-monospace fw-bold" 
+                                             style="font-size: 0.75rem; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; text-transform: uppercase;">
+                                            {{ item.file_type }}
+                                        </div>
+                                        <div>
+                                            <h6 class="fw-bold text-navy mb-1">{{ item.title }}</h6>
+                                            <p class="text-muted mb-0 small">{{ item.original_filename }}</p>
+                                            <small class="text-muted" style="font-size: 0.75rem;">
+                                                <i class="far fa-calendar-alt me-1"></i>{{ item.uploaded_at.strftime('%b %d, %Y') }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <a href="{{ url_for('student.download_material', material_id=item.id) }}" class="btn btn-danger btn-sm px-3">
+                                        <i class="fas fa-download me-1"></i>Download
+                                    </a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="text-muted mb-3" style="font-size: 3rem;">
+                                <i class="fas fa-folder-open"></i>
+                            </div>
+                            <h5 class="fw-bold text-muted">No Resources Found</h5>
+                            <p class="text-muted small mb-0">No lecture files or prospectus PDFs are posted under this department yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Online Assessment Quizzes -->
+        <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                <h4 class="fw-bold text-white mb-0">
+                    <i class="fas fa-laptop-code text-danger me-2"></i>Interactive Assessment Quizzes
+                </h4>
+                <span class="badge bg-light text-secondary border">{{ quizzes|length }} Quizzes</span>
+            </div>
+
+            <!-- Quiz List -->
+            {% if quizzes %}
+                <div class="d-flex flex-column gap-3">
+                    {% for quiz in quizzes %}
+                        <div class="card shadow-sm border border-light rounded-3 transition-hover" style="transition: transform 0.2s, box-shadow 0.2s;">
+                            <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                <div style="flex: 1; min-width: 250px;">
+                                    <h5 class="fw-bold text-navy mb-1">{{ quiz.title }}</h5>
+                                    <p class="text-muted small mb-3">{{ quiz.description }}</p>
+                                    <span class="badge bg-light text-navy border px-2.5 py-1.5 fw-semibold">
+                                        <i class="fas fa-clock text-danger me-1"></i>{{ quiz.time_limit_mins }} Mins Limit
+                                    </span>
+                                </div>
+                                <a href="{{ url_for('student.take_quiz', quiz_id=quiz.id) }}" class="btn btn-danger px-4 py-2 fw-bold">
+                                    <i class="fas fa-play me-1"></i>Take Quiz
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card shadow-sm border border-light rounded-3">
+                    <div class="card-body p-5 text-center">
+                        <div class="text-muted mb-3" style="font-size: 3rem;">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <h5 class="fw-bold text-muted">No Quizzes Available</h5>
+                        <p class="text-muted small mb-0">Assessments for this department will be posted here as they become active.</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.transition-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg) !important;
+}
+</style>
+{% endblock %}

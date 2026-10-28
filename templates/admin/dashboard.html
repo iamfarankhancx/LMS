@@ -1,0 +1,1319 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - IVT LMS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Welcome Header Banner -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden" 
+         style="background: linear-gradient(135deg, var(--primary-navy), var(--primary-blue)); color: white;">
+        <div class="card-body p-4 p-md-5 position-relative">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    {% if is_superadmin %}
+                        <span class="badge bg-danger text-white px-3 py-2 fw-bold text-uppercase mb-3">Super Admin Control</span>
+                        <h1 class="display-6 fw-bold mb-2 text-white"><i class="fas fa-user-shield text-warning me-2"></i>Institute Master Console</h1>
+                        <p class="text-light-50 mb-0">Oversee all institute departments, manage fees configuration, enrollment payments, and verify certificate requests.</p>
+                    {% else %}
+                        <span class="badge bg-warning text-dark px-3 py-2 fw-bold text-uppercase mb-3">{{ active_department.code if active_department else 'Field Admin' }}</span>
+                        <h1 class="display-6 fw-bold mb-2 text-white"><i class="fas fa-university text-warning me-2"></i>{{ active_department.name if active_department else 'Department' }} Management</h1>
+                        <p class="text-light-50 mb-0">Manage courses, upload files, generate quizzes, and view student performance in your department.</p>
+                    {% endif %}
+                </div>
+                <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                    <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                        {% if is_superadmin %}
+                        <a href="{{ url_for('admin.create_department') }}" class="btn btn-primary text-white btn-sm fw-bold">
+                            <i class="fas fa-plus me-1"></i>Add Department
+                        </a>
+                        <a href="{{ url_for('admin.create_course') }}" class="btn btn-warning text-dark btn-sm fw-bold">
+                            <i class="fas fa-plus me-1"></i>Add Course
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('admin.upload_material') }}" class="btn btn-info text-dark btn-sm fw-bold">
+                            <i class="fas fa-upload me-1"></i>Upload PDF/PPT
+                        </a>
+                        <a href="{{ url_for('admin.create_quiz') }}" class="btn btn-light text-navy btn-sm fw-bold">
+                            <i class="fas fa-question-circle me-1"></i>Create Quiz
+                        </a>
+                        <a href="{{ url_for('admin.create_assignment') }}" class="btn btn-danger text-white btn-sm fw-bold">
+                            <i class="fas fa-tasks me-1"></i>Assign Assignment
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Statistics Row -->
+    <div class="row g-4 mb-4">
+        {% if is_superadmin %}
+            {% set new_apps = applications | selectattr("status", "equalto", "pending") | list %}
+            {% set approved_apps = applications | selectattr("status", "equalto", "approved") | list %}
+            {% set pending_certs = certificates | selectattr("status", "equalto", "PENDING") | list %}
+            <div class="col-6 col-md-3">
+                <div class="card border border-light shadow-sm rounded-3 text-center p-3 h-100">
+                    <h3 class="fw-bold text-navy mb-1">{{ approved_apps|length }}</h3>
+                    <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem;">Enrolled Students</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border border-light shadow-sm rounded-3 text-center p-3 h-100">
+                    <h3 class="fw-bold text-danger mb-1">{{ new_apps|length }}</h3>
+                    <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem;">New Applications</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border border-light shadow-sm rounded-3 text-center p-3 h-100">
+                    <h3 class="fw-bold text-primary mb-1">{{ pending_certs|length }}</h3>
+                    <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem;">Pending Certificates</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border border-light shadow-sm rounded-3 text-center p-3 h-100">
+                    {% set total_revenue = 0 %}
+                    {% for app in applications %}
+                        {% set total_revenue = total_revenue + (app.advance_fee or 0) %}
+                    {% endfor %}
+                    <h3 class="fw-bold text-success mb-1">Rs. {{ "{:,}".format(total_revenue) }}</h3>
+                    <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem;">Fees Collected</small>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-6 col-md-3">
+                <div class="card border border-light shadow-sm rounded-3 text-center p-3 h-100">
+                    <h3 class="fw-bold text-navy mb-1">{{ courses|length }}</h3>
+                    <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem;">Courses</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border border-light shadow-sm rounded-3 text-center p-3 h-100">
+                    <h3 class="fw-bold text-danger mb-1">{{ materials|length }}</h3>
+                    <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem;">Materials</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border border-light shadow-sm rounded-3 text-center p-3 h-100">
+                    <h3 class="fw-bold text-primary mb-1">{{ quizzes|length }}</h3>
+                    <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem;">Quizzes</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border border-light shadow-sm rounded-3 text-center p-3 h-100">
+                    <h3 class="fw-bold text-success mb-1">{{ assignments|length if assignments else 0 }}</h3>
+                    <small class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem;">Assignments</small>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if is_superadmin %}
+    <!-- ==================== SUPERADMIN TABS PANEL ==================== -->
+    <div class="card shadow-sm border border-light rounded-4 mb-4">
+        <div class="card-header bg-navy text-white py-3">
+            <ul class="nav nav-pills card-header-pills" id="adminConsoleTabs" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active text-white fw-bold" id="new-registrations-tab" data-bs-toggle="tab" data-bs-target="#new-registrations" type="button" role="tab"><i class="fas fa-user-plus me-1 text-warning"></i> New Registrations ({{ (new_apps|length) + (pending_students|length) }})</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link text-white fw-bold" id="active-students-tab" data-bs-toggle="tab" data-bs-target="#active-students" type="button" role="tab"><i class="fas fa-user-graduate me-1 text-warning"></i> Enrolled Students</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link text-white fw-bold" id="fees-installment-tab" data-bs-toggle="tab" data-bs-target="#fees-installment" type="button" role="tab"><i class="fas fa-file-invoice-dollar me-1 text-warning"></i> Fees Configuration</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link text-white fw-bold" id="certificates-tab" data-bs-toggle="tab" data-bs-target="#certificates" type="button" role="tab"><i class="fas fa-certificate me-1 text-warning"></i> Certificates Hub ({{ pending_certs|length }})</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link text-white fw-bold" id="portal-credentials-tab" data-bs-toggle="tab" data-bs-target="#portal-credentials" type="button" role="tab"><i class="fas fa-key me-1 text-warning"></i> Admins & Users</button>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body p-4">
+            <div class="tab-content" id="adminConsoleTabsContent">
+                
+                <!-- 1. New Registrations -->
+                <div class="tab-pane fade show active" id="new-registrations" role="tabpanel">
+                    <!-- A. Registration Applications (from Online Admission form) -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-navy mb-0">Online Admission Applications</h5>
+                        <a href="{{ url_for('admin.view_applications') }}" class="btn btn-sm btn-outline-primary fw-bold"><i class="fas fa-expand me-1"></i>Open Dedicated Applications Desk</a>
+                    </div>
+                    {% if new_apps %}
+                        <div class="table-responsive mb-4">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Student Details</th>
+                                        <th>Contact Info</th>
+                                        <th>Desired Course</th>
+                                        <th>Shift & Plan</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for app in new_apps %}
+                                        <tr>
+                                            <td>
+                                                <div class="fw-bold text-navy">{{ app.full_name }}</div>
+                                                <small class="text-muted">F/H: {{ app.father_name }} | CNIC: {{ app.cnic or 'N/A' }}</small>
+                                            </td>
+                                            <td>
+                                                <div class="small"><i class="fas fa-phone me-1 text-secondary"></i>{{ app.phone }}</div>
+                                                <div class="small text-muted"><i class="fas fa-envelope me-1 text-secondary"></i>{{ app.email }}</div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-light text-navy border fw-semibold">
+                                                    {{ app.course.title if app.course else 'Unassigned' }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="small text-capitalize"><i class="far fa-clock me-1 text-secondary"></i>{{ app.preferred_shift }}</div>
+                                                <span class="badge {{ 'bg-success' if app.payment_mode == 'Full' else 'bg-warning text-dark' }} font-monospace" style="font-size: 0.7rem;">
+                                                    {{ app.payment_mode }} ({{ app.installments_count }} Installments)
+                                                </span>
+                                                <div class="mt-1">
+                                                    {% set total_due = (app.admission_fee or 0) + (app.course_fee or 0) %}
+                                                    {% set paid_fee = app.advance_fee or 0 %}
+                                                    {% if app.balance_fee == 0 or (total_due > 0 and paid_fee >= total_due) or app.payment_status == 'paid' %}
+                                                        <span class="badge bg-success-subtle text-success border fw-bold"><i class="fas fa-check-circle me-1"></i>PAID</span>
+                                                    {% elif paid_fee > 0 %}
+                                                        <span class="badge bg-warning-subtle text-warning border fw-bold"><i class="fas fa-adjust me-1"></i>PARTIALLY PAID</span>
+                                                    {% else %}
+                                                        <span class="badge bg-danger-subtle text-danger border fw-bold"><i class="fas fa-times-circle me-1"></i>UNPAID</span>
+                                                    {% endif %}
+
+                                                    {% if app.payment_screenshot %}
+                                                        <a href="{{ url_for('static', filename='uploads/' + app.payment_screenshot) }}" target="_blank" class="btn btn-link p-0 text-success fw-bold font-monospace d-block text-start mt-1" style="font-size: 0.75rem;"><i class="fas fa-eye me-1"></i>View Slip</a>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                            <td class="text-end">
+                                                <div class="d-flex justify-content-end gap-1">
+                                                    <a href="{{ url_for('admin.approve_application', app_id=app.id) }}" class="btn btn-sm btn-success fw-bold"><i class="fas fa-check me-1"></i>Approve</a>
+                                                    <a href="{{ url_for('admin.update_application_status', app_id=app.id, new_status='rejected') }}" class="btn btn-sm btn-danger fw-bold" onclick="return confirm('Reject this student?');"><i class="fas fa-times"></i></a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4 text-muted border rounded-3 bg-light bg-opacity-50 mb-4">
+                            <p class="mb-0 small"><i class="fas fa-info-circle me-1"></i>No online admission applications pending review.</p>
+                        </div>
+                    {% endif %}
+
+                    <!-- B. Pending User Account Registrations (from /register sign up) -->
+                    <div class="d-flex justify-content-between align-items-center mb-3 mt-5">
+                        <h5 class="fw-bold text-navy mb-0">Pending Portal Sign-Up Accounts</h5>
+                        <a href="{{ url_for('admin.view_students') }}" class="btn btn-sm btn-outline-primary fw-bold"><i class="fas fa-expand me-1"></i>Open Account / Program Manager</a>
+                    </div>
+                    {% if pending_students %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Student Details</th>
+                                        <th>Email</th>
+                                        <th>CNIC</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in pending_students %}
+                                        <tr>
+                                            <td>
+                                                <div class="fw-bold text-navy">{{ student.full_name }}</div>
+                                                <small class="text-muted font-monospace">@{{ student.username }}</small>
+                                            </td>
+                                            <td>
+                                                <i class="fas fa-envelope text-muted me-1"></i>{{ student.email }}
+                                            </td>
+                                            <td class="font-monospace">{{ student.cnic or 'N/A' }}</td>
+                                            <td class="text-end">
+                                                <form action="{{ url_for('admin.approve_student', student_id=student.id) }}" method="POST" class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-success fw-bold">
+                                                        <i class="fas fa-check-circle me-1"></i>Approve Account
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4 text-muted border rounded-3 bg-light bg-opacity-50">
+                            <p class="mb-0 small"><i class="fas fa-info-circle me-1"></i>No new user portal sign-up accounts pending approval.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- 2. Enrolled Students -->
+                <div class="tab-pane fade" id="active-students" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-navy mb-0">Enrolled Active Students</h5>
+                        <a href="{{ url_for('admin.view_students') }}" class="btn btn-sm btn-outline-primary fw-bold"><i class="fas fa-expand me-1"></i>Open Account / Program Manager</a>
+                    </div>
+                    {% if approved_apps %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Roll Number</th>
+                                        <th>Student Name</th>
+                                        <th>Course Program</th>
+                                        <th>Payment Settings</th>
+                                        <th>Outstanding Balance</th>
+                                        <th class="text-end">Record Payment</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for app in approved_apps %}
+                                        <tr>
+                                            <td class="fw-bold text-danger font-monospace">{{ app.roll_number or 'Not Assigned' }}</td>
+                                            <td>
+                                                <div class="fw-bold text-navy">{{ app.full_name }}</div>
+                                                <small class="text-muted">CNIC: {{ app.cnic or 'N/A' }}</small>
+                                            </td>
+                                            <td>
+                                                <div class="small fw-semibold text-navy">{{ app.course.title if app.course else 'General' }}</div>
+                                                <small class="text-muted">Duration: {{ app.course.duration if app.course else 'N/A' }}</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge {{ 'bg-success' if app.payment_mode == 'Full' else 'bg-warning text-dark' }} mb-1">
+                                                    {{ app.payment_mode }} ({{ app.installments_count }} Installments)
+                                                </span>
+                                                <div class="small text-muted" id="paid-text-{{ app.id }}">Paid: Rs. {{ "{:,}".format(app.advance_fee or 0) }} / Rs. {{ "{:,}".format((app.admission_fee or 0) + (app.course_fee or 0)) }}</div>
+                                                <div class="mt-1" id="status-badge-container-{{ app.id }}">
+                                                    {% set is_paid = user_fee_status.get(app.email.lower(), False) %}
+                                                    {% if is_paid %}
+                                                        <span class="badge bg-success-subtle text-success border fw-bold"><i class="fas fa-check-circle me-1"></i>PAID & UNLOCKED</span>
+                                                    {% else %}
+                                                        {% set paid_fee = app.advance_fee or 0 %}
+                                                        {% if paid_fee > 0 %}
+                                                            <span class="badge bg-warning-subtle text-warning border fw-bold"><i class="fas fa-adjust me-1"></i>PARTIALLY PAID</span>
+                                                        {% else %}
+                                                            <span class="badge bg-danger-subtle text-danger border fw-bold"><i class="fas fa-times-circle me-1"></i>UNPAID</span>
+                                                        {% endif %}
+                                                    {% endif %}
+
+                                                    {% if app.payment_screenshot %}
+                                                        <a href="{{ url_for('static', filename='uploads/' + app.payment_screenshot) }}" target="_blank" class="btn btn-link p-0 text-success fw-bold font-monospace d-block text-start mt-1" style="font-size: 0.75rem;"><i class="fas fa-eye me-1"></i>View Slip</a>
+                                                        {% if not is_paid %}
+                                                            <form action="{{ url_for('admin.verify_receipt', app_id=app.id) }}" method="POST" class="d-block mt-1">
+                                                                <button type="submit" class="btn btn-xs btn-success fw-bold py-0.5 px-2" style="font-size: 0.7rem;"><i class="fas fa-check-double me-1"></i>Verify Payment</button>
+                                                            </form>
+                                                        {% endif %}
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                            <td id="balance-container-{{ app.id }}">
+                                                {% if app.balance_fee and app.balance_fee > 0 %}
+                                                    <span class="fw-bold text-danger" id="balance-text-{{ app.id }}">Rs. {{ "{:,}".format(app.balance_fee) }}</span>
+                                                {% else %}
+                                                    <span class="badge bg-success-subtle text-success border fw-bold">Fully Paid</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-end" id="pay-action-cell-{{ app.id }}">
+                                                {% if app.balance_fee and app.balance_fee > 0 %}
+                                                    <form action="{{ url_for('admin.record_student_payment', app_id=app.id) }}" method="POST" class="d-inline-flex gap-1 justify-content-end align-items-center mb-0" onsubmit="recordPaymentAjax(event, {{ app.id }})">
+                                                        <input type="number" id="pay-input-{{ app.id }}" name="pay_amount" class="form-control form-control-sm" style="width: 100px;" placeholder="Amount" max="{{ app.balance_fee }}" required min="1">
+                                                        <button type="submit" id="pay-btn-{{ app.id }}" class="btn btn-success btn-sm py-1 px-2.5" title="Record Payment">
+                                                            <i class="fas fa-coins me-1"></i>Pay
+                                                        </button>
+                                                    </form>
+                                                {% else %}
+                                                    <span class="text-muted small">No payment due</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="fas fa-users-slash fa-3x mb-3 text-secondary"></i>
+                            <p class="mb-0 small">No active students registered under database applications.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- 3. Fees Configuration -->
+                <div class="tab-pane fade" id="fees-installment" role="tabpanel">
+                    <div class="row g-4">
+                        <!-- Global Config -->
+                        <div class="col-md-5">
+                            <div class="card border shadow-sm rounded-3">
+                                <div class="card-header bg-navy text-white py-2">
+                                    <h6 class="fw-bold mb-0 text-white" style="color: #ffffff !important;">Global Surcharges & Settings</h6>
+                                </div>
+                                <div class="card-body p-3">
+                                    <form action="{{ url_for('admin.update_settings') }}" method="POST">
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold text-navy" for="admission_fee">Default Admission Fee (Rs.)</label>
+                                            <input type="number" id="admission_fee" name="admission_fee" class="form-control" value="{{ fee_config.base_admission_fee if fee_config else 2000 }}" required min="0">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold text-navy" for="institute_certificate_fee">Institute Certificate Fee (Rs.)</label>
+                                            <input type="number" id="institute_certificate_fee" name="institute_certificate_fee" class="form-control" value="{{ fee_config.institute_certificate_fee if fee_config else 1500 }}" required min="0">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold text-navy" for="government_certificate_fee">Government Certificate Fee (Rs.)</label>
+                                            <input type="number" id="government_certificate_fee" name="government_certificate_fee" class="form-control" value="{{ fee_config.government_certificate_fee if fee_config else 2500 }}" required min="0">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold text-navy" for="international_certificate_fee">International Certificate Fee (Rs.)</label>
+                                            <input type="number" id="international_certificate_fee" name="international_certificate_fee" class="form-control" value="{{ fee_config.international_certificate_fee if fee_config else 5000 }}" required min="0">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold text-navy" for="max_installments">Max Installments Allowed</label>
+                                            <input type="number" id="max_installments" name="max_installments" class="form-control" value="{{ fee_config.max_installments if fee_config else 3 }}" required min="1">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold text-navy" for="installment_surcharge_percent">Installment Plan Surcharge (%)</label>
+                                            <input type="number" id="installment_surcharge_percent" name="installment_surcharge_percent" class="form-control" value="{{ fee_config.installment_surcharge_percent if fee_config else 10 }}" required min="0">
+                                        </div>
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input border-secondary" type="checkbox" id="apply_surcharge" name="apply_surcharge" {% if not fee_config or fee_config.apply_surcharge %}checked{% endif %}>
+                                            <label class="form-check-label fw-semibold text-navy" for="apply_surcharge">
+                                                Apply Surcharge Extra to Installments Choice
+                                            </label>
+                                        </div>
+                                        <button type="submit" class="btn btn-danger btn-sm w-100 fw-bold">
+                                            <i class="fas fa-save me-1"></i>Save Surcharges & Fees
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Tuition Fees updates per course -->
+                        <div class="col-md-7">
+                            <div class="card border shadow-sm rounded-3">
+                                <div class="card-header bg-navy text-white py-2">
+                                    <h6 class="fw-bold mb-0 text-white" style="color: #ffffff !important;">Course-Specific Tuition Fee Overrides</h6>
+                                </div>
+                                <div class="card-body p-3" style="max-height: 400px; overflow-y: auto;">
+                                    {% if courses %}
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-hover align-middle mb-0">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Course Program</th>
+                                                        <th>Tuition Fee</th>
+                                                        <th class="text-end">Save Overrides</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for crs in courses %}
+                                                        <tr>
+                                                            <td class="fw-semibold text-navy small">{{ crs.title }}</td>
+                                                            <td class="small fw-bold">Rs. {{ "{:,}".format(crs.fee) }}</td>
+                                                            <td class="text-end">
+                                                                <form action="{{ url_for('admin.update_course_fee', course_id=crs.id) }}" method="POST" class="d-inline-flex gap-1 justify-content-end align-items-center mb-0">
+                                                                    <input type="number" name="fee" class="form-control form-control-sm" style="width: 100px;" value="{{ crs.fee }}" required min="0">
+                                                                    <button type="submit" class="btn btn-warning btn-sm py-1 px-2" title="Update">
+                                                                        <i class="fas fa-save"></i>
+                                                                    </button>
+                                                                </form>
+                                                            </td>
+                                                        </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    {% else %}
+                                        <p class="text-muted small mb-0">No courses catalog found.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Certificates Hub -->
+                <div class="tab-pane fade" id="certificates" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-navy mb-0">Certificate & Diploma Submissions</h5>
+                        <a href="{{ url_for('admin.manage_certificates') }}" class="btn btn-sm btn-outline-primary fw-bold"><i class="fas fa-expand me-1"></i>Open Certificate Creator Desk</a>
+                    </div>
+                    {% if certificates %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Roll Number</th>
+                                        <th>Student Details</th>
+                                        <th>Course Track</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for cert in certificates %}
+                                        <tr>
+                                            <td class="fw-bold font-monospace text-navy">{{ cert.roll_number }}</td>
+                                            <td>
+                                                <div class="fw-bold text-navy">{{ cert.student_name }}</div>
+                                                <small class="text-muted">CNIC: {{ cert.cnic_no or 'N/A' }} | Phone: {{ cert.whatsapp_no or 'N/A' }}</small>
+                                            </td>
+                                            <td>
+                                                <div class="small fw-semibold text-navy">{{ cert.course_name }}</div>
+                                                <span class="badge bg-light text-navy border" style="font-size: 0.75rem;">{{ cert.certificate_type or 'General' }}</span>
+                                            </td>
+                                            <td>
+                                                {% if cert.status == 'VALID' %}
+                                                    <span class="badge bg-success-subtle text-success border">ISSUED</span>
+                                                {% elif cert.status == 'PENDING' %}
+                                                    <span class="badge bg-warning-subtle text-warning border">PENDING APPROVAL</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger-subtle text-danger border">{{ cert.status }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-end">
+                                                {% if cert.status == 'PENDING' %}
+                                                    <a href="{{ url_for('admin.approve_certificate', cert_id=cert.id) }}" class="btn btn-sm btn-success fw-bold"><i class="fas fa-check-double me-1"></i>Approve & Issue</a>
+                                                {% else %}
+                                                    <span class="text-muted small">Issued on {{ cert.issue_date.strftime('%d-%b-%Y') }}</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="fas fa-certificate fa-3x mb-3 text-secondary"></i>
+                            <p class="mb-0 small">No certificate requests found in database.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- 5. Admins & Users Credentials Reset -->
+                <div class="tab-pane fade" id="portal-credentials" role="tabpanel">
+                    <ul class="nav nav-tabs mb-3" id="userManagementTabs" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active fw-bold text-navy" id="superadmins-tab" data-bs-toggle="tab" data-bs-target="#superadmins-pane" type="button" role="tab">Super Admins</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link fw-bold text-navy" id="admins-tab" data-bs-toggle="tab" data-bs-target="#admins-pane" type="button" role="tab">Department Admins</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link fw-bold text-navy" id="students-tab" data-bs-toggle="tab" data-bs-target="#students-pane" type="button" role="tab">Students</button>
+                        </li>
+                    </ul>
+                    <div class="tab-content" id="userManagementTabsContent">
+                        <!-- Super Admins Pane -->
+                        <div class="tab-pane fade show active" id="superadmins-pane" role="tabpanel">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Username</th>
+                                            <th>Full Name</th>
+                                            <th>Email</th>
+                                            <th>Password</th>
+                                            <th style="width: 250px;">Reset Password</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% set superadmins_list = all_users | selectattr("role", "equalto", "superadmin") | list %}
+                                        {% for u in superadmins_list %}
+                                            <tr>
+                                                <td class="fw-bold text-navy">{{ u.username }}</td>
+                                                <td>{{ u.full_name }}</td>
+                                                <td class="text-muted">{{ u.email }}</td>
+                                                <td><code>{{ u.plain_password or 'N/A' }}</code></td>
+                                                <td>
+                                                    <form action="{{ url_for('admin.reset_user_password', user_id=u.id) }}" method="POST" class="d-flex gap-2">
+                                                        <input type="text" name="new_password" class="form-control form-control-sm" placeholder="New" required style="width: 130px;">
+                                                        <button type="submit" class="btn btn-warning btn-sm fw-bold"><i class="fas fa-sync-alt"></i></button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Department Admins Pane -->
+                        <div class="tab-pane fade" id="admins-pane" role="tabpanel">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Username</th>
+                                            <th>Full Name</th>
+                                            <th>Department</th>
+                                            <th>Email</th>
+                                            <th>Password</th>
+                                            <th style="width: 250px;">Reset Password</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% set admins_list = all_users | selectattr("role", "equalto", "admin") | list %}
+                                        {% for u in admins_list %}
+                                            <tr>
+                                                <td class="fw-bold text-navy">{{ u.username }}</td>
+                                                <td>{{ u.full_name }}</td>
+                                                <td><span class="badge bg-light text-navy border">{{ u.assigned_department.name if u.assigned_department else 'Unassigned' }}</span></td>
+                                                <td class="text-muted">{{ u.email }}</td>
+                                                <td><code>{{ u.plain_password or 'N/A' }}</code></td>
+                                                <td>
+                                                    <form action="{{ url_for('admin.reset_user_password', user_id=u.id) }}" method="POST" class="d-flex gap-2">
+                                                        <input type="text" name="new_password" class="form-control form-control-sm" placeholder="New" required style="width: 130px;">
+                                                        <button type="submit" class="btn btn-warning btn-sm fw-bold"><i class="fas fa-sync-alt"></i></button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Students Pane -->
+                        <div class="tab-pane fade" id="students-pane" role="tabpanel">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Username</th>
+                                            <th>Full Name</th>
+                                            <th>Email</th>
+                                            <th>Password</th>
+                                            <th style="width: 250px;">Reset Password</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% set students_list = all_users | selectattr("role", "equalto", "student") | list %}
+                                        {% for u in students_list %}
+                                            <tr>
+                                                <td class="fw-bold text-navy">{{ u.username }}</td>
+                                                <td>{{ u.full_name }}</td>
+                                                <td class="text-muted">{{ u.email }}</td>
+                                                <td><code>{{ u.plain_password or 'N/A' }}</code></td>
+                                                <td>
+                                                    <form action="{{ url_for('admin.reset_user_password', user_id=u.id) }}" method="POST" class="d-flex gap-2">
+                                                        <input type="text" name="new_password" class="form-control form-control-sm" placeholder="New" required style="width: 130px;">
+                                                        <button type="submit" class="btn btn-warning btn-sm fw-bold"><i class="fas fa-sync-alt"></i></button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 1. Assignments & Quizzes Section (Moved Up) -->
+    <div class="row g-4 mb-4">
+        <!-- Active Assignments -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border border-light rounded-3 h-100">
+                <div class="card-header bg-navy text-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0 text-white"><i class="fas fa-tasks text-warning me-2"></i>Active Assignments</h5>
+                    <span class="badge bg-warning text-dark rounded-pill">{{ assignments|length if assignments else 0 }}</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if assignments %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">Assignment Title</th>
+                                        <th>Course</th>
+                                        <th>Due Date</th>
+                                        <th class="pe-3 text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for assg in assignments %}
+                                        <tr>
+                                            <td class="ps-3 fw-bold text-navy">
+                                                {{ assg.title }}
+                                                <div class="small text-muted font-monospace mt-1" style="font-weight: normal; font-size: 0.75rem;">
+                                                    {{ assg.description | truncate(70) }}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-light text-navy border" style="font-size: 0.7rem;">
+                                                    {{ assg.course.title | truncate(20) if assg.course else 'General' }}
+                                                </span>
+                                            </td>
+                                            <td class="text-danger fw-semibold" style="font-size: 0.85rem;">
+                                                {{ assg.due_date.strftime('%b %d, %Y') if assg.due_date else 'No Due Date' }}
+                                            </td>
+                                            <td class="pe-3 text-end">
+                                                <div class="d-inline-flex gap-2">
+                                                    <a href="{{ url_for('admin.view_assignment', assignment_id=assg.id) }}" class="btn btn-sm btn-outline-info px-2 py-1" style="font-size: 0.8rem;" title="View Submissions & Details">
+                                                        <i class="fas fa-eye me-1"></i>View
+                                                    </a>
+                                                    {% if not is_superadmin %}
+                                                        <a href="{{ url_for('admin.edit_assignment', assignment_id=assg.id) }}" class="btn btn-sm btn-outline-primary px-2.5 py-1" style="font-size: 0.8rem;">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        <form action="{{ url_for('admin.delete_assignment', assignment_id=assg.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this assignment?');" style="display: inline;">
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger px-2.5 py-1" style="font-size: 0.8rem;">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="text-muted mb-3" style="font-size: 2rem;"><i class="fas fa-tasks text-muted"></i></div>
+                            <p class="text-muted small mb-0">No assignments created yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quizzes Management -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border border-light rounded-3 h-100">
+                <div class="card-header bg-navy text-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0 text-white"><i class="fas fa-question-circle text-warning me-2"></i>Active Quizzes</h5>
+                    <span class="badge bg-warning text-dark rounded-pill">{{ quizzes|length if quizzes else 0 }}</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if quizzes %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">Quiz Title</th>
+                                        <th>Course</th>
+                                        <th>Questions</th>
+                                        <th class="pe-3 text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for quiz in quizzes %}
+                                        <tr>
+                                            <td class="ps-3 fw-bold text-navy">
+                                                {{ quiz.title }}
+                                                <div class="small text-muted mt-1" style="font-weight: normal; font-size: 0.75rem;">
+                                                    Time: {{ quiz.time_limit_mins }} mins
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-light text-navy border" style="font-size: 0.7rem;">
+                                                    {{ quiz.course.title | truncate(20) if quiz.course else 'General' }}
+                                                </span>
+                                            </td>
+                                            <td class="fw-semibold text-center">
+                                                {{ quiz.questions|length }}
+                                            </td>
+                                            <td class="pe-3 text-end">
+                                                <div class="d-flex gap-1 justify-content-end">
+                                                    <a href="{{ url_for('admin.view_quiz', quiz_id=quiz.id) }}" class="btn btn-outline-info btn-sm px-2 py-1" title="View Quiz Questions & Results">
+                                                        <i class="fas fa-eye me-1"></i>View
+                                                    </a>
+                                                    {% if not is_superadmin %}
+                                                        <a href="{{ url_for('admin.edit_quiz', quiz_id=quiz.id) }}" class="btn btn-outline-primary btn-sm px-2 py-1" title="Edit Quiz">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        <form action="{{ url_for('admin.delete_quiz', quiz_id=quiz.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this quiz? All student attempts will be deleted as well.');">
+                                                            <button type="submit" class="btn btn-outline-danger btn-sm px-2 py-1" title="Delete Quiz">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="text-muted mb-3" style="font-size: 2rem;"><i class="fas fa-question-circle text-muted"></i></div>
+                            <p class="text-muted small mb-0">No quizzes created yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Uploaded Resources & Materials -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm border border-light rounded-3">
+                <div class="card-header bg-navy text-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0 text-white"><i class="fas fa-file-pdf text-danger me-2"></i>Uploaded Study Materials & Resources</h5>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-danger rounded-pill">{{ materials|length }} Files</span>
+                        <a href="{{ url_for('admin.upload_material') }}" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                            <i class="fas fa-file-upload me-1"></i>Upload New PDF/PPT
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    {% if materials %}
+                        <div class="row g-3">
+                            {% for mat in materials %}
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="p-3 border rounded-3 bg-light d-flex justify-content-between align-items-center h-100">
+                                        <div class="me-2 overflow-hidden">
+                                            <h6 class="fw-bold text-navy mb-1 text-truncate"><i class="far fa-file-pdf text-danger me-1"></i>{{ mat.title }}</h6>
+                                            <small class="text-muted d-block text-truncate" style="font-size: 0.75rem;"><i class="fas fa-paperclip me-1"></i>{{ mat.original_filename }}</small>
+                                            <span class="badge bg-white text-navy border mt-1" style="font-size: 0.7rem;">{{ mat.course.title if mat.course else 'General' }}</span>
+                                        </div>
+                                        <div class="d-flex gap-1 flex-shrink-0">
+                                            <a href="{{ url_for('student.download_material', material_id=mat.id) }}" class="btn btn-outline-danger btn-sm px-2 py-1" title="Download Material">
+                                                <i class="fas fa-download"></i>
+                                            </a>
+                                            {% if not is_superadmin %}
+                                                <form action="{{ url_for('admin.delete_material', material_id=mat.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this resource file?');" style="display: inline;">
+                                                    <button type="submit" class="btn btn-outline-secondary btn-sm px-2 py-1" title="Delete Material">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <div class="text-muted mb-2" style="font-size: 2rem;"><i class="fas fa-folder-open"></i></div>
+                            <p class="text-muted small mb-0">No study material attachments uploaded yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Student Performance & Quiz Attempts -->
+    <div class="row g-4 mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm border border-light rounded-3">
+                <div class="card-header bg-navy text-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0 text-white"><i class="fas fa-chart-line text-warning me-2"></i>Student Performance & Quiz Attempts</h5>
+                    <span class="badge bg-warning text-dark rounded-pill">{{ quiz_results|length if quiz_results else 0 }} Attempts</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if quiz_results %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4">Student Name</th>
+                                        <th>Quiz Title</th>
+                                        <th>Score</th>
+                                        <th>Status</th>
+                                        <th class="pe-4">Attempted At</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for result in quiz_results %}
+                                        <tr>
+                                            <td class="ps-4">
+                                                <div class="fw-bold text-navy">{{ result.student.full_name if result.student else 'Unknown Student' }}</div>
+                                                <small class="text-muted">@{{ result.student.username if result.student else 'N/A' }}</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-light text-navy border">
+                                                    {{ result.quiz.title if result.quiz else 'Deleted Quiz' }}
+                                                </span>
+                                            </td>
+                                            <td class="fw-bold">
+                                                {{ result.score }} / {{ result.total_marks }}
+                                            </td>
+                                            <td>
+                                                {% if result.status == 'PASSED' %}
+                                                    <span class="badge bg-success-subtle text-success border">PASSED</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger-subtle text-danger border">FAILED</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="pe-4 text-muted small">
+                                                {{ result.attempted_at.strftime('%Y-%m-%d %H:%M') if result.attempted_at else 'N/A' }}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="text-muted mb-3" style="font-size: 2.5rem;"><i class="fas fa-poll text-muted"></i></div>
+                            <p class="text-muted small mb-0">No quiz attempts recorded yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Dedicated Course Catalog & Academic Programs Hub (Placed at the VERY LAST) -->
+    <div class="row g-4 mb-4" id="courseCatalogSection">
+        <div class="col-12">
+            <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+                <!-- Top Header Bar -->
+                <div class="card-header bg-navy text-white py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <h4 class="fw-bold mb-1 d-flex align-items-center gap-2 text-white">
+                            <i class="fas fa-graduation-cap text-warning"></i>
+                            Academic Programs & Courses Catalog Hub
+                        </h4>
+                        <p class="text-light-50 small mb-0">Complete department-wise organized catalog with instant filtering, fee specs, outlines, and quick course management.</p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <span class="badge bg-warning text-dark fs-6 px-3 py-2 rounded-pill fw-bold">
+                            <i class="fas fa-book-open me-1"></i>{{ courses|length }} Active Courses
+                        </span>
+                        <a href="{{ url_for('admin.create_course') }}" class="btn btn-warning text-dark fw-bold btn-sm rounded-pill px-3 shadow-sm">
+                            <i class="fas fa-plus-circle me-1"></i>Add New Course
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Department Filter Tabs & Search Bar Toolbar -->
+                <div class="card-body bg-light border-bottom p-3">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-7">
+                            <div class="d-flex flex-wrap gap-1" id="deptFilterGroup">
+                                <button type="button" class="btn btn-sm btn-navy dept-filter-btn active" data-dept="all">
+                                    <i class="fas fa-th-large me-1"></i>All Departments
+                                </button>
+                                {% set dept_codes = [] %}
+                                {% for crs in courses %}
+                                    {% if crs.department and crs.department.code not in dept_codes %}
+                                        {% set _ = dept_codes.append(crs.department.code) %}
+                                        <button type="button" class="btn btn-sm btn-outline-secondary dept-filter-btn" data-dept="{{ crs.department.code }}">
+                                            {% if crs.department.code == 'IT' %}<i class="fas fa-laptop-code text-info me-1"></i>{% elif crs.department.code == 'COMP' %}<i class="fas fa-desktop text-primary me-1"></i>{% elif crs.department.code == 'VOC' %}<i class="fas fa-tools text-warning me-1"></i>{% elif crs.department.code == 'LANG' %}<i class="fas fa-language text-success me-1"></i>{% elif crs.department.code == 'MGMT' %}<i class="fas fa-chart-line text-danger me-1"></i>{% else %}<i class="fas fa-building me-1"></i>{% endif %}
+                                            {{ crs.department.name }}
+                                        </button>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+                                <input type="text" id="courseSearchInput" class="form-control" placeholder="Search course by title, code, or outline topics..." onkeyup="filterAdminCourses()">
+                                <button class="btn btn-outline-secondary" type="button" onclick="document.getElementById('courseSearchInput').value=''; filterAdminCourses();">Clear</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Department-wise Grouped Courses Container -->
+                <div class="card-body p-4 bg-white" id="adminCoursesGrid">
+                    {% if courses %}
+                        {% for dept in departments %}
+                            {% set dept_courses = [] %}
+                            {% for c in courses if c.department_id == dept.id %}
+                                {% set _ = dept_courses.append(c) %}
+                            {% endfor %}
+                            {% if dept_courses %}
+                                <div class="admin-dept-group mb-5" data-dept="{{ dept.code }}">
+                                    <!-- Department Section Banner -->
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center p-3 rounded-3 mb-3 border shadow-sm" style="background: linear-gradient(135deg, #090d16, #1e293b); border-left: 5px solid var(--accent-red) !important;">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="fs-5 text-warning"><i class="fas {{ dept.icon or 'fa-graduation-cap' }}"></i></span>
+                                            <h5 class="fw-bold text-white mb-0">{{ dept.name }}</h5>
+                                            <span class="badge bg-danger font-monospace ms-2">{{ dept.code }}</span>
+                                        </div>
+                                        <span class="badge bg-light text-navy fw-bold px-3 py-1.5 rounded-pill">{{ dept_courses|length }} Courses Available</span>
+                                    </div>
+
+                                    <!-- Courses Grid for this department -->
+                                    <div class="row g-4">
+                                        {% for course in dept_courses %}
+                                            <div class="col-lg-6 col-xl-4 admin-course-item" data-dept="{{ dept.code }}" data-title="{{ course.title | lower }}" data-outline="{{ (course.outline or '') | lower }}">
+                                                <div class="card h-100 border shadow-sm rounded-3 overflow-hidden course-card-hover" style="transition: all 0.25s ease;">
+                                                    <!-- Card Top Header -->
+                                                    <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-light">
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <span class="badge bg-navy text-white p-2 font-monospace">{{ dept.code }}</span>
+                                                            <span class="fw-bold text-dark small">{{ dept.name }}</span>
+                                                        </div>
+                                                        <span class="badge bg-secondary text-white font-monospace" style="font-size: 0.75rem;">ID #{{ course.id }}</span>
+                                                    </div>
+
+                                                    <!-- Card Main Body -->
+                                                    <div class="card-body p-3 d-flex flex-column justify-content-between bg-white">
+                                                        <div>
+                                                            <h5 class="fw-bold text-navy mb-2">{{ course.title }}</h5>
+                                                            <p class="text-muted small mb-3 line-clamp-2" style="font-size: 0.85rem; min-height: 2.4rem;">
+                                                                {{ course.description or 'No detailed description provided yet.' }}
+                                                            </p>
+
+                                                            <!-- Specs Grid -->
+                                                            <div class="row g-2 mb-3 text-center">
+                                                                <div class="col-4">
+                                                                    <div class="p-2 border rounded bg-light">
+                                                                        <small class="text-muted d-block" style="font-size: 0.7rem;">Tuition Fee</small>
+                                                                        <strong class="text-success small">Rs. {{ "{:,}".format(course.fee or 0) }}</strong>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-4">
+                                                                    <div class="p-2 border rounded bg-light">
+                                                                        <small class="text-muted d-block" style="font-size: 0.7rem;">Duration</small>
+                                                                        <strong class="text-dark small">{{ course.duration or '3 Months' }}</strong>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-4">
+                                                                    <div class="p-2 border rounded bg-light">
+                                                                        <small class="text-muted d-block" style="font-size: 0.7rem;">Reg. Fee</small>
+                                                                        <strong class="text-dark small">Rs. {{ "{:,}".format(course.registration_fee or 2000) }}</strong>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <!-- Topics / Syllabus Outline -->
+                                                            {% if course.outline %}
+                                                                <div class="mb-3">
+                                                                    <small class="text-muted fw-semibold d-block mb-1" style="font-size: 0.72rem;"><i class="fas fa-list-ul me-1"></i>Key Topics Covered:</small>
+                                                                    <div class="d-flex flex-wrap gap-1">
+                                                                        {% for topic in course.outline.split('|')[:4] %}
+                                                                            <span class="badge bg-light text-secondary border font-weight-normal" style="font-size: 0.7rem;">{{ topic.strip() }}</span>
+                                                                        {% endfor %}
+                                                                        {% if course.outline.split('|')|length > 4 %}
+                                                                            <span class="badge bg-light text-muted border" style="font-size: 0.7rem;">+{{ course.outline.split('|')|length - 4 }} more</span>
+                                                                        {% endif %}
+                                                                    </div>
+                                                                </div>
+                                                            {% endif %}
+                                                        </div>
+
+                                                        <!-- Action Buttons -->
+                                                        <div class="border-top pt-3 mt-2">
+                                                            <div class="d-flex flex-wrap gap-1 justify-content-between align-items-center">
+                                                                <div class="btn-group btn-group-sm w-100 mb-2">
+                                                                    <a href="{{ url_for('admin.edit_course', course_id=course.id) }}" class="btn btn-outline-primary" title="Edit Course Details">
+                                                                        <i class="fas fa-edit me-1"></i>Edit
+                                                                    </a>
+                                                                    <a href="{{ url_for('student.view_course', course_id=course.id) }}" class="btn btn-outline-secondary" target="_blank" title="View Public Page">
+                                                                        <i class="fas fa-external-link-alt me-1"></i>View
+                                                                    </a>
+                                                                    <a href="{{ url_for('admin.upload_material', course_id=course.id) }}" class="btn btn-outline-danger" title="Upload PDF/PPT Files">
+                                                                        <i class="fas fa-file-upload me-1"></i>PDF
+                                                                    </a>
+                                                                </div>
+                                                                
+                                                                <div class="d-flex w-100 justify-content-between align-items-center">
+                                                                    <div class="d-flex gap-1">
+                                                                        {% if not is_superadmin %}
+                                                                            <a href="{{ url_for('admin.create_quiz', course_id=course.id) }}" class="btn btn-outline-success btn-sm px-2 py-0" style="font-size: 0.75rem;" title="Create Quiz">
+                                                                                <i class="fas fa-question-circle me-1"></i>Quiz
+                                                                            </a>
+                                                                            <a href="{{ url_for('admin.create_assignment', course_id=course.id) }}" class="btn btn-outline-warning btn-sm px-2 py-0 text-dark" style="font-size: 0.75rem;" title="Create Assignment">
+                                                                                <i class="fas fa-tasks me-1"></i>Assign
+                                                                            </a>
+                                                                        {% endif %}
+                                                                    </div>
+                                                                    <form action="{{ url_for('admin.delete_course', course_id=course.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete course {{ course.title }}? This action removes associated materials.');" class="d-inline">
+                                                                        <button type="submit" class="btn btn-link text-danger p-0 ms-2" title="Delete Course" style="font-size: 0.85rem;">
+                                                                            <i class="fas fa-trash-alt"></i> Delete
+                                                                        </button>
+                                                                    </form>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="text-muted mb-3" style="font-size: 3rem;"><i class="fas fa-folder-open"></i></div>
+                            <h5 class="fw-bold text-navy">No Courses Catalog Found</h5>
+                            <p class="text-muted small">Get started by creating your first academic program or course.</p>
+                            <a href="{{ url_for('admin.create_course') }}" class="btn btn-warning text-dark fw-bold btn-sm">
+                                <i class="fas fa-plus-circle me-1"></i>Create Course
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-navy {
+    background-color: var(--primary-navy);
+}
+.btn-outline-navy {
+    color: var(--primary-navy);
+    border-color: var(--border-light);
+    background-color: white;
+}
+.btn-outline-navy:hover {
+    background-color: var(--primary-navy);
+    color: white;
+    border-color: var(--primary-navy);
+}
+
+#adminConsoleTabs .nav-link {
+    color: rgba(255, 255, 255, 0.8) !important;
+    transition: all 0.2s ease-in-out;
+    padding: 10px 16px;
+    border-radius: 8px;
+    margin-right: 5px;
+}
+
+#adminConsoleTabs .nav-link:hover {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+#adminConsoleTabs .nav-link.active {
+    color: #ffffff !important;
+    background-color: var(--primary-blue) !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15) !important;
+}
+
+.card-header.bg-navy,
+.card-header.bg-navy h1, .card-header.bg-navy h2, .card-header.bg-navy h3, .card-header.bg-navy h4, .card-header.bg-navy h5, .card-header.bg-navy h6,
+.card-header.bg-navy p, .card-header.bg-navy span:not(.badge),
+.admin-dept-group [style*="background: linear-gradient"],
+.admin-dept-group [style*="background: linear-gradient"] *,
+.admin-dept-group [style*="background: linear-gradient"] h5 {
+    color: #ffffff !important;
+}
+
+.admin-dept-group [style*="background: linear-gradient"] .badge.bg-light {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+
+.admin-dept-group [style*="background: linear-gradient"] .text-warning {
+    color: #fbbf24 !important;
+}
+
+.btn-navy {
+    background-color: var(--primary-navy) !important;
+    color: #ffffff !important;
+    border-color: var(--primary-navy) !important;
+}
+.course-card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+}
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+</style>
+
+<script>
+function filterAdminCourses() {
+    const searchVal = (document.getElementById('courseSearchInput')?.value || '').toLowerCase().trim();
+    const activeDeptBtn = document.querySelector('.dept-filter-btn.active');
+    const selectedDept = activeDeptBtn ? activeDeptBtn.getAttribute('data-dept') : 'all';
+    
+    const deptGroups = document.querySelectorAll('.admin-dept-group');
+    deptGroups.forEach(group => {
+        const groupDept = group.getAttribute('data-dept');
+        const items = group.querySelectorAll('.admin-course-item');
+        let visibleCountInGroup = 0;
+        
+        const groupMatchesDept = (selectedDept === 'all' || groupDept === selectedDept);
+        
+        if (!groupMatchesDept) {
+            group.style.display = 'none';
+            return;
+        }
+        
+        items.forEach(item => {
+            const itemTitle = item.getAttribute('data-title') || '';
+            const itemOutline = item.getAttribute('data-outline') || '';
+            const matchesSearch = !searchVal || itemTitle.includes(searchVal) || itemOutline.includes(searchVal);
+            
+            if (matchesSearch) {
+                item.style.display = 'block';
+                visibleCountInGroup++;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+        
+        if (visibleCountInGroup > 0) {
+            group.style.display = 'block';
+        } else {
+            group.style.display = 'none';
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const filterBtns = document.querySelectorAll('.dept-filter-btn');
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            filterBtns.forEach(b => {
+                b.classList.remove('active', 'btn-navy');
+                b.classList.add('btn-outline-secondary');
+            });
+            this.classList.remove('btn-outline-secondary');
+            this.classList.add('active', 'btn-navy');
+            filterAdminCourses();
+        });
+    });
+});
+
+function showToastAlert(title, message, type = 'success') {
+    let container = document.getElementById('toastNotificationContainer');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toastNotificationContainer';
+        container.style.position = 'fixed';
+        container.style.bottom = '20px';
+        container.style.right = '20px';
+        container.style.zIndex = '9999';
+        container.style.display = 'flex';
+        container.style.flexDirection = 'column';
+        container.style.gap = '10px';
+        document.body.appendChild(container);
+    }
+    
+    const toast = document.createElement('div');
+    const bgClass = type === 'success' ? 'bg-success text-white' : 'bg-danger text-white';
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle';
+    
+    toast.className = `p-3 rounded-3 shadow-lg ${bgClass} d-flex align-items-center gap-3`;
+    toast.style.minWidth = '300px';
+    toast.style.maxWidth = '420px';
+    toast.style.transition = 'all 0.3s ease';
+    
+    toast.innerHTML = `
+        <div class="fs-4"><i class="fas ${icon}"></i></div>
+        <div class="flex-grow-1">
+            <strong class="d-block mb-1" style="font-size: 0.95rem;">${title}</strong>
+            <small style="font-size: 0.85rem;">${message}</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white ms-auto" onclick="this.parentElement.remove()"></button>
+    `;
+    
+    container.appendChild(toast);
+    
+    setTimeout(() => {
+        if (toast.parentElement) {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 400);
+        }
+    }, 4000);
+}
+
+function recordPaymentAjax(event, appId) {
+    event.preventDefault();
+    const form = event.target;
+    const input = document.getElementById('pay-input-' + appId);
+    const btn = document.getElementById('pay-btn-' + appId);
+    const payAmount = parseInt(input ? input.value : '0');
+
+    if (!payAmount || payAmount <= 0) return;
+
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Saving...';
+    }
+
+    const formData = new FormData(form);
+
+    fetch(form.action, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-coins me-1"></i>Pay';
+        }
+
+        if (data.success) {
+            // 1. Update Paid: Rs. X / Rs. Y text
+            const paidTextEl = document.getElementById('paid-text-' + appId);
+            if (paidTextEl) {
+                paidTextEl.innerText = `Paid: Rs. ${data.advance_fee.toLocaleString()} / Rs. ${data.total_fee.toLocaleString()}`;
+            }
+
+            // 2. Update Payment Status Badge
+            const statusBadgeContainer = document.getElementById('status-badge-container-' + appId);
+            if (statusBadgeContainer) {
+                let slipHtml = '';
+                const existingSlip = statusBadgeContainer.querySelector('a');
+                if (existingSlip) {
+                    slipHtml = existingSlip.outerHTML;
+                }
+                
+                let iconClass = 'fa-check-circle';
+                if (data.status_text === 'PARTIALLY PAID') iconClass = 'fa-adjust';
+                if (data.status_text === 'UNPAID') iconClass = 'fa-times-circle';
+
+                statusBadgeContainer.innerHTML = `<span class="badge ${data.status_class} border fw-bold"><i class="fas ${iconClass} me-1"></i>${data.status_text}</span>` + (slipHtml ? '<div class="mt-1">' + slipHtml + '</div>' : '');
+            }
+
+            // 3. Update Balance Column & Payment Form Action Cell
+            const balanceContainer = document.getElementById('balance-container-' + appId);
+            const payActionCell = document.getElementById('pay-action-cell-' + appId);
+
+            if (data.is_fully_paid) {
+                if (balanceContainer) {
+                    balanceContainer.innerHTML = '<span class="badge bg-success-subtle text-success border fw-bold">Fully Paid</span>';
+                }
+                if (payActionCell) {
+                    payActionCell.innerHTML = '<span class="text-muted small">No payment due</span>';
+                }
+            } else {
+                if (balanceContainer) {
+                    balanceContainer.innerHTML = `<span class="fw-bold text-danger">Rs. ${data.balance_fee.toLocaleString()}</span>`;
+                }
+                if (input) {
+                    input.value = '';
+                    input.max = data.balance_fee;
+                }
+            }
+
+            showToastAlert('Fee Updated', data.message, 'success');
+        } else {
+            showToastAlert('Payment Error', data.message || 'Could not record payment.', 'danger');
+        }
+    })
+    .catch(err => {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-coins me-1"></i>Pay';
+        }
+        showToastAlert('Network Error', 'An error occurred while saving fee payment.', 'danger');
+    });
+}
+</script>
+{% endblock %}

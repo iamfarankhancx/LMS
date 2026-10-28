@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Application Submitted - IVT LMS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Success Banner -->
+    <div class="card border-0 shadow-sm rounded-4 mb-5 text-white" 
+         style="background: linear-gradient(135deg, #10b981, #059669);">
+        <div class="card-body p-4 p-md-5 text-center">
+            <div class="mb-3 fs-1"><i class="fas fa-check-circle"></i></div>
+            <h1 class="fw-bold mb-2">Application Submitted Successfully!</h1>
+
+            <p class="lead text-light mb-4">Thank you, <strong>{{ application.full_name }}</strong>. Your registration for the <strong>{{ department.name }}</strong> department is currently pending administrative review.</p>
+            <div class="d-inline-block bg-white bg-opacity-20 px-4 py-2.5 rounded-pill border border-white border-opacity-10 small">
+                <i class="fas fa-info-circle me-1"></i>We will contact you at <strong>{{ application.phone }}</strong> or <strong>{{ application.email }}</strong> once your student portal account is active.
+            </div>
+        </div>
+    </div>
+
+    <!-- Department Header Info -->
+    <div class="text-center mb-5">
+        <span class="badge bg-danger text-white uppercase fw-bold mb-2 px-3 py-2">Department Preview</span>
+        <h2 class="fw-bold text-navy mb-1">{{ department.name }} Program Overview</h2>
+        <p class="text-muted">Review the syllabus, courses, and documents that are part of this department below.</p>
+    </div>
+
+    <!-- Program Courses Catalog -->
+    <div class="card shadow-sm border border-light rounded-3 mb-5">
+        <div class="card-header bg-navy text-white py-3">
+            <h5 class="fw-bold mb-0"><i class="fas fa-book text-warning me-2"></i>Syllabus & Offered Courses</h5>
+        </div>
+        <div class="card-body p-4">
+            <div class="row g-4">
+                {% if courses %}
+                    {% for course in courses %}
+                        <div class="col-md-6">
+                            <div class="p-4 border rounded-3 bg-light bg-opacity-50 h-100">
+                                <h5 class="fw-bold text-navy mb-2">{{ course.title }}</h5>
+                                <p class="text-secondary small mb-0" style="white-space: pre-line;">{{ course.description }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="col-12 text-center py-4 text-muted">
+                        No specific courses listed in this department catalog yet.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Handouts & PDF Download Center -->
+    <div class="card shadow-sm border border-light rounded-3 mb-5">
+        <div class="card-header bg-navy text-white py-3">
+            <h5 class="fw-bold mb-0"><i class="fas fa-file-pdf text-warning me-2"></i>Downloadable Handouts & Program PDFs</h5>
+        </div>
+        <div class="card-body p-4">
+            {% if materials %}
+                <div class="row g-3">
+                    {% for mat in materials %}
+                        <div class="col-md-6 col-lg-4">
+                            <div class="p-3 border rounded-3 d-flex justify-content-between align-items-center bg-light">
+                                <div class="pe-2">
+                                    <h6 class="fw-bold text-navy mb-1" style="font-size: 0.9rem;"><i class="far fa-file-pdf text-danger me-1"></i>{{ mat.title }}</h6>
+                                    <small class="text-muted font-monospace" style="font-size: 0.75rem;">{{ mat.original_filename }}</small>
+                                </div>
+                                <a href="{{ url_for('student.download_material', material_id=mat.id) }}" class="btn btn-danger btn-sm px-3">
+                                    <i class="fas fa-download"></i>
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted text-center mb-0 small">No brochure or course PDFs are currently posted for download.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quizzes and Assignments Previews -->
+    <div class="row g-4">
+        <!-- Quizzes Preview -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border border-light rounded-3 h-100">
+                <div class="card-header bg-navy text-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0"><i class="fas fa-laptop-code text-warning me-2"></i>Online Tests (Locked)</h5>
+                    <span class="badge bg-warning text-dark rounded-pill">{{ quizzes|length }} Quizzes</span>
+                </div>
+                <div class="card-body p-4">
+                    {% if quizzes %}
+                        <div class="d-flex flex-column gap-3">
+                            {% for quiz in quizzes %}
+                                <div class="p-3 border rounded-3 bg-light bg-opacity-50">
+                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                        <h6 class="fw-bold text-navy mb-0" style="font-size: 0.95rem;">{{ quiz.title }}</h6>
+                                        <span class="badge bg-light text-navy border font-monospace"><i class="fas fa-lock me-1"></i>Locked</span>
+                                    </div>
+                                    <p class="text-muted small mb-0">{{ quiz.description }}</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0 small py-4">No online tests are active in this department.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Assignments Preview -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border border-light rounded-3 h-100">
+                <div class="card-header bg-navy text-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0"><i class="fas fa-tasks text-warning me-2"></i>Class Assignments (Locked)</h5>
+                    <span class="badge bg-warning text-dark rounded-pill">{{ assignments|length }} Assignments</span>
+                </div>
+                <div class="card-body p-4">
+                    {% if assignments %}
+                        <div class="d-flex flex-column gap-3">
+                            {% for assg in assignments %}
+                                <div class="p-3 border rounded-3 bg-light bg-opacity-50">
+                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                        <h6 class="fw-bold text-navy mb-0" style="font-size: 0.95rem;">{{ assg.title }}</h6>
+                                        <span class="badge bg-light text-navy border font-monospace"><i class="fas fa-lock me-1"></i>Locked</span>
+                                    </div>
+                                    <p class="text-muted small mb-0">{{ assg.description | truncate(120) }}</p>
+                                    {% if assg.due_date %}
+                                        <div class="text-danger small mt-2 fw-semibold">
+                                            <i class="far fa-calendar-alt me-1"></i>Due: {{ assg.due_date.strftime('%Y-%m-%d') }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0 small py-4">No assignments are active in this department.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Button -->
+    <div class="text-center mt-5">
+        <a href="{{ url_for('student.index') }}" class="btn btn-outline-danger btn-lg px-5 py-3 fw-bold rounded-pill">
+            <i class="fas fa-home me-2"></i>Return to Home Page
+        </a>
+    </div>
+</div>
+
+<style>
+.bg-navy {
+    background-color: var(--primary-navy);
+}
+</style>
+{% endblock %}

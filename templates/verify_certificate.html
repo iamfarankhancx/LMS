@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Certificate & Diploma - IVT Institute{% endblock %}
+
+{% block content %}
+<div class="registration-bg-wrapper" style="background-image: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)), url('{{ url_for('static', filename='login_bg.png') }}'); background-size: cover; background-position: center; background-attachment: fixed; min-height: 100vh; padding: 60px 0; display: flex; align-items: center; justify-content: center;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <!-- Search Card -->
+                <div class="card shadow-lg border-0 mb-4" style="border-radius: 16px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); animation: slideUp 0.5s ease-out;">
+                    <div class="card-body p-4 text-center">
+                        <img src="{{ url_for('static', filename='logo.png') }}" alt="IVT Logo" style="height: 65px; width: auto; margin-bottom: 12px;">
+                        <h4 class="fw-bold text-navy mb-1">IVT Certificate Verification Desk</h4>
+                        <p class="text-muted small mb-4">Verify the authenticity of diplomas and certificates issued by Islamabad Vocational & Technical Institute.</p>
+                        
+                        <form action="{{ url_for('student.verify_certificate') }}" method="GET">
+                            <label for="search_code" class="form-label fw-bold text-navy small d-block text-start mb-2"><i class="fas fa-search me-1 text-danger"></i>Enter Certificate Code or Student Roll Number:</label>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text bg-light"><i class="fas fa-barcode text-muted"></i></span>
+                                <input type="text" class="form-control font-monospace fw-bold text-uppercase" id="search_code" name="query" placeholder="e.g. CERT-XXXX or IVT-2026-XXXX" value="{{ query or '' }}" required>
+                                <button type="submit" class="btn btn-danger fw-bold px-4"><i class="fas fa-shield-alt me-1"></i>Verify</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                {% if query %}
+                    {% if certificate %}
+                        <!-- Attestation Result Card -->
+                        <div class="card shadow-lg border-0 overflow-hidden" style="border-radius: 16px; background: #ffffff; border: 3px double #1b5e20 !important; animation: slideUp 0.6s ease-out;">
+                            <div class="card-header bg-success text-white py-3 text-center fw-bold uppercase tracking-wider" style="font-size: 0.95rem; letter-spacing: 1px;">
+                                <i class="fas fa-check-circle me-1"></i> Certificate Verified & Valid
+                            </div>
+                            <div class="card-body p-4 p-md-5 position-relative" style="background-image: radial-gradient(rgba(27, 94, 32, 0.02) 1.5px, transparent 1.5px); background-size: 20px 20px;">
+                                <!-- Verification Stamp -->
+                                <div class="position-absolute end-0 top-0 mt-4 me-4 d-none d-md-block" style="border: 3px solid #1b5e20; color: #1b5e20; padding: 8px 15px; border-radius: 8px; transform: rotate(12deg); font-weight: 800; font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase;">
+                                    <i class="fas fa-stamp me-1"></i> Official Attested
+                                </div>
+
+                                <div class="row g-4 align-items-center">
+                                    <div class="col-md-3 text-center">
+                                        {% if certificate.photo_filename %}
+                                            <img src="/static/uploads/{{ certificate.photo_filename }}" alt="Student Photo" class="img-fluid rounded border shadow-sm" style="max-width: 110px; height: auto; object-fit: cover;">
+                                        {% else %}
+                                            <div class="bg-light border rounded d-flex align-items-center justify-content-center mx-auto shadow-sm" style="width: 110px; height: 125px; color: #94a3b8;">
+                                                <i class="fas fa-user-circle fa-4x"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-9">
+                                        <h5 class="fw-bold text-navy mb-3 pb-2 border-bottom" style="font-size: 1.25rem;">Credential Details:</h5>
+                                        <table class="table table-borderless table-sm small mb-0">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="fw-bold text-muted" style="width: 35%;">Student Name:</td>
+                                                    <td class="fw-bold text-dark font-uppercase">{{ certificate.student_name }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="fw-bold text-muted">Father / Husband:</td>
+                                                    <td class="text-dark">{{ certificate.sdw_name or 'N/A' }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="fw-bold text-muted">Roll Number:</td>
+                                                    <td class="font-monospace fw-bold text-danger">{{ certificate.roll_number }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="fw-bold text-muted">Verification Code:</td>
+                                                    <td class="font-monospace fw-bold text-success">{{ certificate.certificate_code }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="fw-bold text-muted">Certificate Type:</td>
+                                                    <td class="text-dark">{{ certificate.certificate_type or 'IVT Institute Certificate' }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="fw-bold text-muted">Course Completed:</td>
+                                                    <td class="fw-bold text-dark">{{ certificate.course_name }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="fw-bold text-muted">Department:</td>
+                                                    <td class="text-dark">{{ certificate.department_name }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="fw-bold text-muted">Duration / Grade:</td>
+                                                    <td class="text-dark">{{ certificate.duration }} / <span class="badge bg-success">{{ certificate.grade }}</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="fw-bold text-muted">Issue Date:</td>
+                                                    <td class="text-dark">{{ certificate.issue_date.strftime('%B %d, %Y') if certificate.issue_date else 'N/A' }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <!-- Error Result -->
+                        <div class="card shadow-lg border-0 overflow-hidden" style="border-radius: 16px; background: #ffffff; border: 2px solid #dc3545 !important; animation: slideUp 0.6s ease-out;">
+                            <div class="card-header bg-danger text-white py-3 text-center fw-bold uppercase tracking-wider" style="font-size: 0.95rem; letter-spacing: 1px;">
+                                <i class="fas fa-times-circle me-1"></i> Verification Failed
+                            </div>
+                            <div class="card-body p-4 text-center">
+                                <div class="text-danger mb-3" style="font-size: 3.5rem;">
+                                    <i class="fas fa-file-excel"></i>
+                                </div>
+                                <h5 class="fw-bold text-navy mb-2">No Record Found</h5>
+                                <p class="text-muted small mb-0">We could not find any active verified certificate or student matching the query: <strong class="text-danger">"{{ query }}"</strong>. Please verify the code or contact administration.</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+{% endblock %}

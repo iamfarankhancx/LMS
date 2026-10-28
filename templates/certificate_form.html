@@ -1,0 +1,447 @@
+{% extends "base.html" %}
+
+{% block title %}Apply for Certificate/Diploma - IVT LMS{% endblock %}
+
+{% block content %}
+<div class="certificate-bg-wrapper" style="background-image: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.8)), url('{{ url_for('static', filename='login_bg.png') }}'); background-size: cover; background-position: center; background-attachment: fixed; min-height: 100vh; padding: 60px 0; display: flex; align-items: center;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+            
+            <!-- Alert Info -->
+            <div class="alert alert-info border-info shadow-sm mb-4 d-flex align-items-center gap-3">
+                <i class="fas fa-info-circle fa-2x text-info"></i>
+                <div>
+                    <h5 class="fw-bold text-dark mb-0">Official Certificate Request Desk</h5>
+                    <small class="text-muted">This form is strictly for registered, enrolled students. Select your certification track first, then enter your Roll Number.</small>
+                </div>
+            </div>
+
+            <!-- Certificate Option Selection Panel -->
+            <div id="certificate_option_panel" class="card shadow-lg border-0 p-4 mb-4 text-center" style="border-radius: 16px; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);">
+                <h5 class="fw-bold text-navy mb-2"><i class="fas fa-certificate text-danger me-2"></i>Select Your Certification Track</h5>
+                <p class="text-muted small mb-4">Choose the type of certificate or diploma you wish to apply for to proceed with the application form.</p>
+                
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="card h-100 border border-light rounded-3 p-3 transition-hover cursor-pointer option-card" onclick="selectCertTrack('IVT Institute', this)" style="cursor: pointer; border-width: 2px !important; transition: all 0.2s;">
+                            <div class="d-flex align-items-center justify-content-center mx-auto mb-2 rounded-circle" style="width: 55px; height: 55px; overflow: hidden; background-color: #ffffff; border: 1px solid #e2e8f0; padding: 4px;">
+                                <img src="{{ url_for('static', filename='logo.png') }}" alt="IVT Logo" style="width: 100%; height: 100%; object-fit: contain;">
+                            </div>
+                            <h6 class="fw-bold text-navy mb-1">IVT Institute</h6>
+                            <p class="text-muted small mb-0" style="font-size: 0.75rem;">Official institutional diploma or skill certificate directly issued by IVT Institute.</p>
+                            <div class="fw-bold text-success mt-2" style="font-size: 0.9rem;">Fee: Rs. {{ "{:,}".format(fee_config.institute_certificate_fee if fee_config else 1500) }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 border border-light rounded-3 p-3 transition-hover cursor-pointer option-card" onclick="selectCertTrack('Government', this)" style="cursor: pointer; border-width: 2px !important; transition: all 0.2s;">
+                            <div class="d-flex align-items-center justify-content-center mx-auto mb-2 text-primary bg-primary bg-opacity-10 rounded-circle" style="width: 55px; height: 55px; font-size: 1.5rem;">
+                                <i class="fas fa-landmark"></i>
+                            </div>
+                            <h6 class="fw-bold text-navy mb-1">Government</h6>
+                            <p class="text-muted small mb-0" style="font-size: 0.75rem;">Government-verified and registered certification recognized across national fields.</p>
+                            <div class="fw-bold text-success mt-2" style="font-size: 0.9rem;">Fee: Rs. {{ "{:,}".format(fee_config.government_certificate_fee if fee_config else 2500) }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 border border-light rounded-3 p-3 transition-hover cursor-pointer option-card" onclick="selectCertTrack('International', this)" style="cursor: pointer; border-width: 2px !important; transition: all 0.2s;">
+                            <div class="d-flex align-items-center justify-content-center mx-auto mb-2 text-warning bg-warning bg-opacity-10 rounded-circle" style="width: 55px; height: 55px; font-size: 1.5rem;">
+                                <i class="fas fa-globe"></i>
+                            </div>
+                            <h6 class="fw-bold text-navy mb-1">International</h6>
+                            <p class="text-muted small mb-0" style="font-size: 0.75rem;">Globally recognized attestation suitable for international work and education.</p>
+                            <div class="fw-bold text-success mt-2" style="font-size: 0.9rem;">Fee: Rs. {{ "{:,}".format(fee_config.international_certificate_fee if fee_config else 5000) }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Styled Form Container (Hidden initially) -->
+            <div id="certificate_request_container" style="display: none;">
+                <!-- Notification Alert Container -->
+                <div id="cert_notification_alert" class="mb-4"></div>
+                
+                <div class="physical-document shadow-lg">
+                    
+                    <!-- Header -->
+                    <div class="document-header text-center">
+                        <h2 class="document-council">The Professional Skill Council</h2>
+                        <h5 class="document-gov">Registered With Government of Pakistan</h5>
+                        <div class="document-form-title">CERTIFICATE / DIPLOMA REQUEST FORM</div>
+                    </div>
+
+                    <!-- Selected Track Badge -->
+                    <div class="text-center mb-4">
+                        <span class="badge bg-danger px-4 py-2.5 fw-bold text-uppercase" id="selected_track_badge" style="font-size: 0.95rem; letter-spacing: 1.5px; border-radius: 30px;"></span>
+                    </div>
+
+                    <!-- Roll Number Search Bar -->
+                    <div class="card p-4 border border-light bg-light mb-4" style="border-radius: 12px;">
+                        <label for="search_roll" class="form-label fw-bold text-navy mb-2"><i class="fas fa-search me-1 text-danger"></i>ENTER YOUR ENROLLED ROLL NUMBER: <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="text" class="form-control font-monospace fw-bold text-uppercase py-2.5" id="search_roll" placeholder="e.g. IVT-2026-1001" required>
+                            <button class="btn btn-danger fw-bold px-4" type="button" id="load_details_btn">
+                                <i class="fas fa-sync-alt me-1"></i>Load My Details
+                            </button>
+                        </div>
+                        <div class="form-text text-danger font-semibold mt-2" id="lookup_status" style="display:none;"></div>
+                    </div>
+
+                    <form action="{{ url_for('student.certificate_form') }}" method="POST" id="studentCertificateForm" style="display: none;">
+                        
+                        <!-- Hidden input to submit roll number -->
+                        <input type="hidden" id="roll_number" name="roll_number">
+                        <!-- Hidden input for existing photo filename -->
+                        <input type="hidden" id="existing_photo_filename" name="existing_photo_filename">
+
+                        <!-- Date (Read Only) -->
+                        <div class="lined-row mb-4" style="max-width: 250px;">
+                            <span class="lined-label">DATE:</span>
+                            <span class="lined-value-static font-monospace fw-bold">{{ datetime.utcnow().strftime('%d-%m-%Y') }}</span>
+                        </div>
+
+                        <!-- Certification Category Select Dropdown -->
+                        <div class="mb-4">
+                            <label for="certificate_type" class="form-label fw-bold text-navy"><i class="fas fa-award me-1 text-danger"></i>SELECT CERTIFICATE / DIPLOMA CATEGORY: <span class="text-danger">*</span></label>
+                            <select class="form-select form-control-modern fw-bold" id="certificate_type" name="certificate_type" required>
+                                <option value="" disabled selected>-- Select Type --</option>
+                                <optgroup label="IVT Institute Options">
+                                    <option value="IVT Institute Certificate">IVT Institute Certificate</option>
+                                    <option value="IVT Institute Diploma">IVT Institute Diploma</option>
+                                </optgroup>
+                                <optgroup label="Government Options">
+                                    <option value="Government Certificate">Government Certificate</option>
+                                    <option value="Government Diploma">Government Diploma</option>
+                                </optgroup>
+                                <optgroup label="International Options">
+                                    <option value="International Certificate">International Certificate</option>
+                                    <option value="International Diploma">International Diploma</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <!-- Personal Details Block -->
+                        <div class="section-title mb-4 pb-2 border-bottom">
+                            <i class="fas fa-user-circle me-1 text-danger"></i> Personal Details
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="student_name" class="form-label fw-bold text-navy">NAME (IN BLOCK LETTERS):</label>
+                            <input type="text" class="form-control form-control-modern bg-light" id="student_name" name="student_name" readonly required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="sdw_name" class="form-label fw-bold text-navy">S/D/W (Son/Daughter/Wife of):</label>
+                            <input type="text" class="form-control form-control-modern bg-light" id="sdw_name" name="sdw_name" readonly required>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="cnic_no" class="form-label fw-bold text-navy">CNIC / B-FORM NO:</label>
+                                <input type="text" class="form-control form-control-modern bg-light" id="cnic_no" name="cnic_no" readonly required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="whatsapp_no" class="form-label fw-bold text-navy">WHATSAPP / MOBILE NO:</label>
+                                <input type="text" class="form-control form-control-modern bg-light" id="whatsapp_no" name="whatsapp_no" readonly required>
+                            </div>
+                        </div>
+
+                        <!-- Course Details Block -->
+                        <div class="section-title mb-4 pb-2 border-bottom">
+                            <i class="fas fa-graduation-cap me-1 text-danger"></i> Academic Details
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="course_name_display" class="form-label fw-bold text-navy">COURSE COMPLETED:</label>
+                            <input type="text" class="form-control form-control-modern bg-light" id="course_name_display" readonly required>
+                            <!-- Hidden input to submit select values -->
+                            <select class="form-select d-none" id="course_id" name="course_id">
+                                {% for course in courses %}
+                                    <option value="{{ course.id }}">{{ course.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-4" style="max-width: 300px;">
+                            <label for="duration" class="form-label fw-bold text-navy">DURATION: <span class="text-danger">*</span></label>
+                            <select class="form-select form-control-modern" id="duration" name="duration" required>
+                                <option value="2 Months">2 Months</option>
+                                <option value="3 Months">3 Months</option>
+                                <option value="6 Months">6 Months</option>
+                                <option value="1 Year">1 Year (DIT)</option>
+                            </select>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-danger w-100 py-3 fw-bold fs-5 shadow-sm" id="submit_form_btn" style="border-radius: 10px;">
+                            <i class="fas fa-paper-plane me-2"></i>Submit Certificate Form
+                        </button>
+                    </form>
+                </div>
+            </div>
+    </div>
+</div>
+</div>
+</div>
+
+<style>
+.physical-document {
+    background-color: #ffffff; /* Premium white background */
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 40px;
+    color: var(--text-dark);
+    position: relative;
+    box-shadow: var(--shadow-lg);
+}
+
+.document-header {
+    border-bottom: 2px solid var(--border-light);
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+    width: 100%;
+}
+
+.document-council {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--primary-navy) !important;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+.document-gov {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--accent-red) !important;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+}
+
+.document-form-title {
+    background: linear-gradient(135deg, var(--primary-navy), var(--primary-blue));
+    color: white;
+    font-weight: 700;
+    padding: 8px 20px;
+    border-radius: 30px;
+    display: inline-block;
+    font-size: 0.95rem;
+    letter-spacing: 2px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+
+.section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary-navy);
+    border-bottom: 2px solid var(--border-light);
+    padding-bottom: 8px;
+}
+
+.lined-row {
+    display: flex;
+    align-items: baseline;
+    width: 100%;
+}
+
+.lined-label {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.lined-value-static {
+    border-bottom: 1px solid var(--border-light);
+    flex-grow: 1;
+    color: var(--text-dark);
+    padding-bottom: 2px;
+}
+
+.form-control-modern {
+    background-color: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    padding: 10px 14px !important;
+    font-weight: 500 !important;
+    font-size: 1rem !important;
+    color: var(--text-dark) !important;
+    transition: all 0.2s ease !important;
+}
+
+.form-control-modern:focus {
+    border-color: var(--primary-blue) !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15) !important;
+    outline: none !important;
+}
+
+@media (max-width: 768px) {
+    .document-header {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('load_details_btn').addEventListener('click', function() {
+    var searchRoll = document.getElementById('search_roll').value.trim();
+    var statusDiv = document.getElementById('lookup_status');
+    var formEl = document.getElementById('studentCertificateForm');
+    
+    if (!searchRoll) {
+        statusDiv.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i>Please enter a Roll Number.';
+        statusDiv.className = 'form-text text-danger font-semibold mt-2';
+        statusDiv.style.display = 'block';
+        return;
+    }
+
+    statusDiv.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Fetching details from database...';
+    statusDiv.className = 'form-text text-secondary mt-2';
+    statusDiv.style.display = 'block';
+    
+    // Call student dynamic lookup API
+    fetch('/api/student-lookup/' + encodeURIComponent(searchRoll))
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Roll Number not found or registration application is not approved.');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // Populate form fields
+                document.getElementById('roll_number').value = searchRoll;
+                document.getElementById('student_name').value = data.full_name;
+                document.getElementById('sdw_name').value = data.father_name || '';
+                document.getElementById('cnic_no').value = data.cnic || '';
+                document.getElementById('whatsapp_no').value = data.phone || '';
+                
+                // Set Course
+                document.getElementById('course_name_display').value = data.course_title;
+                document.getElementById('course_id').value = data.course_id;
+                
+                // Image preview & file requirements (if present)
+                var previewContainer = document.getElementById('photo_preview_container');
+                var photoFilenameInput = document.getElementById('existing_photo_filename');
+                var fileInput = document.getElementById('student_photo');
+                
+                if (photoFilenameInput) {
+                    if (data.photo_filename) {
+                        if (previewContainer) previewContainer.innerHTML = '<img src="/static/uploads/' + data.photo_filename + '" alt="Passport Photo">';
+                        photoFilenameInput.value = data.photo_filename;
+                        if (fileInput) {
+                            fileInput.removeAttribute('required');
+                            var uploadLabel = document.getElementById('upload_label');
+                            if (uploadLabel) uploadLabel.innerText = 'Attach Passport Size Photo (Optional - existing loaded):';
+                        }
+                    } else {
+                        if (previewContainer) previewContainer.innerHTML = '<i class="fas fa-user-circle fa-3x mb-2 text-muted"></i><span>Passport Photo</span>';
+                        photoFilenameInput.value = '';
+                        if (fileInput) {
+                            fileInput.setAttribute('required', 'required');
+                            var uploadLabel = document.getElementById('upload_label');
+                            if (uploadLabel) uploadLabel.innerText = 'Attach Passport Size Photo (Required): *';
+                        }
+                    }
+                }
+                
+                // Show alerts based on certificate status
+                var alertContainer = document.getElementById('cert_notification_alert');
+                var submitBtn = document.getElementById('submit_form_btn');
+                if (data.cert_status === 'VALID') {
+                    alertContainer.innerHTML = '<div class="alert alert-success border-success shadow-sm d-flex align-items-center gap-3"><i class="fas fa-check-double fa-2x text-success"></i><div><h6 class="fw-bold text-success mb-1">Certificate Officially Approved & Issued!</h6><p class="mb-0 small text-dark">' + data.cert_message + '</p></div></div>';
+                    alertContainer.style.display = 'block';
+                    submitBtn.style.display = 'none'; // Hide submit button
+                } else if (data.cert_status === 'PENDING') {
+                    alertContainer.innerHTML = '<div class="alert alert-warning border-warning shadow-sm d-flex align-items-center gap-3"><i class="fas fa-clock fa-2x text-warning"></i><div><h6 class="fw-bold text-warning mb-1">Application Under Review</h6><p class="mb-0 small text-dark">' + data.cert_message + '</p></div></div>';
+                    alertContainer.style.display = 'block';
+                    submitBtn.style.display = 'none'; // Hide submit button
+                } else {
+                    alertContainer.style.display = 'none';
+                    submitBtn.style.display = 'block';
+                }
+                
+                // Show form with animation
+                formEl.style.display = 'block';
+                formEl.scrollIntoView({ behavior: 'smooth' });
+                
+                statusDiv.innerHTML = '<i class="fas fa-check-circle me-1"></i>Enrolled record found and loaded successfully!';
+                statusDiv.className = 'form-text text-success font-semibold mt-2';
+            }
+        })
+        .catch(error => {
+            formEl.style.display = 'none';
+            statusDiv.innerHTML = '<i class="fas fa-times-circle me-1"></i>' + error.message;
+            statusDiv.className = 'form-text text-danger font-semibold mt-2';
+        });
+});
+
+// Function called when a student selects their certification track
+function selectCertTrack(track, cardEl) {
+    // Show the certificate request form container
+    document.getElementById('certificate_request_container').style.display = 'block';
+    
+    // Smooth scroll down to form
+    document.getElementById('certificate_request_container').scrollIntoView({ behavior: 'smooth' });
+
+    // Select and configure the certificate type dropdown element
+    const selectEl = document.getElementById('certificate_type');
+    selectEl.value = ""; // Reset current value
+    
+    // Filter optgroups to show only groups matching the selected track
+    const groups = selectEl.querySelectorAll('optgroup');
+    groups.forEach(group => {
+        if (group.label.toLowerCase().includes(track.toLowerCase()) || (track === 'ivt' && group.label.includes('IVT'))) {
+            group.style.display = '';
+            // Auto select the first option in this group
+            const firstOpt = group.querySelector('option');
+            if (firstOpt && selectEl.value === "") {
+                selectEl.value = firstOpt.value;
+            }
+        } else {
+            group.style.display = 'none';
+        }
+    });
+
+    // Update selected track badge
+    const badge = document.getElementById('selected_track_badge');
+    badge.innerText = track + " Track Selected";
+    badge.className = "badge px-3 py-2 fw-bold text-uppercase " + 
+        (track === 'Government' ? 'bg-primary' : (track === 'International' ? 'bg-warning text-dark' : 'bg-danger'));
+
+    // Highlight the selected option card
+    document.querySelectorAll('.option-card').forEach(card => {
+        card.style.borderColor = 'var(--border-light)';
+        card.style.boxShadow = 'none';
+    });
+    // Style active card
+    if (cardEl) {
+        cardEl.style.borderColor = (track === 'Government' ? '#0d6efd' : (track === 'International' ? '#ffc107' : '#dc3545'));
+        cardEl.style.boxShadow = '0 5px 15px rgba(0,0,0,0.1)';
+    }
+}
+
+// Front-end File size validation check (Max 1MB)
+document.getElementById('studentCertificateForm').addEventListener('submit', function(e) {
+    var photoInput = document.getElementById('student_photo');
+    var errorDiv = document.getElementById('photo_error');
+    if (photoInput && photoInput.files && photoInput.files.length > 0) {
+        var fileSize = photoInput.files[0].size; // in bytes
+        if (fileSize > 1024 * 1024) { // 1MB
+            e.preventDefault();
+            if (errorDiv) errorDiv.style.display = 'block';
+            alert('Error: The passport photo file size must not exceed 1MB.');
+            photoInput.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            if (errorDiv) errorDiv.style.display = 'none';
+        }
+    }
+});
+</script>
+{% endblock %}

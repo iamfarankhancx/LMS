@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Track Admission Application - IVT Institute{% endblock %}
+
+{% block content %}
+<div class="registration-bg-wrapper" style="background-image: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)), url('{{ url_for('static', filename='login_bg.png') }}'); background-size: cover; background-position: center; background-attachment: fixed; min-height: 100vh; padding: 60px 0; display: flex; align-items: center; justify-content: center;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <!-- Search Card -->
+                <div class="card shadow-lg border-0 mb-4" style="border-radius: 16px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); animation: slideUp 0.5s ease-out;">
+                    <div class="card-body p-4 text-center">
+                        <img src="{{ url_for('static', filename='logo.png') }}" alt="IVT Logo" style="height: 65px; width: auto; margin-bottom: 12px;">
+                        <h4 class="fw-bold text-navy mb-1">IVT Admission Status Desk</h4>
+                        <p class="text-muted small mb-4">Enter your National Identity Card (CNIC) or B-Form number to track your online registration application status.</p>
+                        
+                        <form action="{{ url_for('student.track_admission') }}" method="GET">
+                            <label for="search_cnic" class="form-label fw-bold text-navy small d-block text-start mb-2"><i class="fas fa-search me-1 text-danger"></i>Enter CNIC / B-Form Number:</label>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text bg-light"><i class="fas fa-id-card text-muted"></i></span>
+                                <input type="text" class="form-control font-monospace fw-bold" id="search_cnic" name="query" placeholder="e.g. 37405-1234567-1" value="{{ query or '' }}" required>
+                                <button type="submit" class="btn btn-danger fw-bold px-4"><i class="fas fa-search me-1"></i>Track</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                {% if query %}
+                    {% if application %}
+                        <!-- Status Timeline Card -->
+                        <div class="card shadow-lg border-0 overflow-hidden" style="border-radius: 16px; background: #ffffff; animation: slideUp 0.6s ease-out;">
+                            <div class="card-header bg-navy text-white py-3 text-center fw-bold uppercase tracking-wider" style="font-size: 0.95rem; letter-spacing: 1px;">
+                                <i class="fas fa-route me-1"></i> Application Processing Timeline
+                            </div>
+                            <div class="card-body p-4 p-md-5">
+                                <!-- Timeline steps -->
+                                <div class="d-flex justify-content-between align-items-center mb-5 position-relative flex-wrap gap-4">
+                                    <div class="text-center position-relative z-2" style="flex: 1;">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 {{ 'bg-success text-white' if application.status in ['pending', 'approved', 'rejected'] else 'bg-light text-muted' }}" style="width: 45px; height: 45px; border: 2px solid #198754;">
+                                            <i class="fas fa-file-upload"></i>
+                                        </div>
+                                        <div class="fw-bold text-navy small">Submitted</div>
+                                        <div class="text-muted" style="font-size: 0.7rem;">{{ application.created_at.strftime('%d-%m-%Y') }}</div>
+                                    </div>
+                                    
+                                    <div class="text-center position-relative z-2" style="flex: 1;">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 {{ 'bg-warning text-dark' if application.status == 'pending' else ('bg-success text-white' if application.status in ['approved', 'rejected'] else 'bg-light text-muted') }}" style="width: 45px; height: 45px; border: 2px solid #ffc107;">
+                                            <i class="fas fa-sync-alt fa-spin"></i>
+                                        </div>
+                                        <div class="fw-bold text-navy small">Under Review</div>
+                                        <div class="text-muted" style="font-size: 0.7rem;">Admissions Office</div>
+                                    </div>
+
+                                    <div class="text-center position-relative z-2" style="flex: 1;">
+                                        {% if application.status == 'approved' %}
+                                            <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 bg-success text-white" style="width: 45px; height: 45px; border: 2px solid #198754;">
+                                                <i class="fas fa-check-double"></i>
+                                            </div>
+                                            <div class="fw-bold text-success small">Approved</div>
+                                        {% elif application.status == 'rejected' %}
+                                            <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 bg-danger text-white" style="width: 45px; height: 45px; border: 2px solid #dc3545;">
+                                                <i class="fas fa-times-circle"></i>
+                                            </div>
+                                            <div class="fw-bold text-danger small">Declined</div>
+                                        {% else %}
+                                            <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 bg-light text-muted" style="width: 45px; height: 45px; border: 2px solid #dee2e6;">
+                                                <i class="fas fa-id-card-clip"></i>
+                                            </div>
+                                            <div class="fw-bold text-muted small">Registered</div>
+                                        {% endif %}
+                                        <div class="text-muted" style="font-size: 0.7rem;">Final Decision</div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-light p-3 rounded border mb-0">
+                                    <h6 class="fw-bold text-navy border-bottom pb-2 mb-2"><i class="fas fa-info-circle text-danger me-1"></i>Application Details:</h6>
+                                    <table class="table table-borderless table-sm small mb-0">
+                                        <tbody>
+                                            <tr>
+                                                <td class="fw-bold text-muted" style="width: 35%;">Applicant Name:</td>
+                                                <td class="fw-bold text-dark font-uppercase">{{ application.full_name }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold text-muted">Course Applied:</td>
+                                                <td class="text-dark">{{ application.course.title }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold text-muted">Department:</td>
+                                                <td class="text-dark">{{ application.department.name }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold text-muted">Current Status:</td>
+                                                <td>
+                                                    {% if application.status == 'approved' %}
+                                                        <span class="badge bg-success">Approved / Registered</span>
+                                                    {% elif application.status == 'rejected' %}
+                                                        <span class="badge bg-danger">Declined</span>
+                                                    {% else %}
+                                                        <span class="badge bg-warning text-dark">Pending Office Review</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            {% if application.status == 'approved' %}
+                                                {% if application.roll_number %}
+                                                <tr class="table-success">
+                                                    <td class="fw-bold text-success"><i class="fas fa-id-card me-1"></i>Roll Number Assigned:</td>
+                                                    <td class="font-monospace fw-bold text-danger">{{ application.roll_number }}</td>
+                                                </tr>
+                                                {% endif %}
+                                                {% if user %}
+                                                <tr class="table-success">
+                                                    <td class="fw-bold text-success"><i class="fas fa-user-circle me-1"></i>Portal Username:</td>
+                                                    <td class="font-monospace fw-bold text-navy" style="color: #0b1d33 !important;">{{ user.username }}</td>
+                                                </tr>
+                                                <tr class="table-success">
+                                                    <td class="fw-bold text-success"><i class="fas fa-key me-1"></i>Portal Password:</td>
+                                                    <td class="font-monospace fw-bold text-navy" style="color: #0b1d33 !important;">{{ user.plain_password or '********' }}</td>
+                                                </tr>
+                                                {% endif %}
+                                                <tr class="table-success">
+                                                    <td class="fw-bold text-success"><i class="fas fa-info-circle me-1"></i>LMS Portal Account:</td>
+                                                    <td class="text-dark font-semibold">Your account has been created. Please use the credentials above to log in to the student dashboard.</td>
+                                                </tr>
+                                            {% elif application.status == 'pending' %}
+                                                <tr class="table-warning">
+                                                    <td class="fw-bold text-warning" style="color: #856404 !important;"><i class="fas fa-hourglass-half me-1"></i>Approval Notice:</td>
+                                                    <td class="text-dark font-semibold">Apki application abhi pending hai, kindly admin ke approval ka wait karein (Please wait for admin approval).</td>
+                                                </tr>
+                                            {% endif %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <!-- Error Result -->
+                        <div class="card shadow-lg border-0 overflow-hidden" style="border-radius: 16px; background: #ffffff; border: 2px solid #dc3545 !important; animation: slideUp 0.6s ease-out;">
+                            <div class="card-header bg-danger text-white py-3 text-center fw-bold uppercase tracking-wider" style="font-size: 0.95rem; letter-spacing: 1px;">
+                                <i class="fas fa-times-circle me-1"></i> Track Failed
+                            </div>
+                            <div class="card-body p-4 text-center">
+                                <div class="text-danger mb-3" style="font-size: 3.5rem;">
+                                    <i class="fas fa-file-excel"></i>
+                                </div>
+                                <h5 class="fw-bold text-navy mb-2">No Application Found</h5>
+                                <p class="text-muted small mb-0">We could not find any submitted online registration application matching CNIC: <strong class="text-danger">"{{ query }}"</strong>. Please verify the value or submit a new form.</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cnicInput = document.getElementById('search_cnic');
+    if (cnicInput) {
+        cnicInput.maxLength = 15;
+        cnicInput.addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, ''); // Remove non-digits
+            let formattedValue = '';
+            if (value.length > 0) {
+                formattedValue += value.substring(0, 5);
+            }
+            if (value.length > 5) {
+                formattedValue += '-' + value.substring(5, 12);
+            }
+            if (value.length > 12) {
+                formattedValue += '-' + value.substring(12, 13);
+            }
+            e.target.value = formattedValue;
+        });
+    }
+});
+</script>
+{% endblock %}

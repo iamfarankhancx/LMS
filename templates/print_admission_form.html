@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admission Form - {{ application.full_name }}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-green: #1b5e20;
+            --accent-green: #2e7d32;
+            --border-dark: #333333;
+            --primary-navy: #090d16;
+            --primary-blue: #0d9488;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-image: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.8)), url('/static/login_bg.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #111;
+            padding: 40px 20px;
+        }
+
+        .print-btn-container {
+            max-width: 800px;
+            margin: 0 auto 20px;
+        }
+
+        .paper-form {
+            background: #ffffff;
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 40px;
+            border: 2px solid #000;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* Top Header Area styling matching the physical image logo */
+        .form-header-banner {
+            border: 3px solid #000;
+            display: flex;
+            align-items: stretch;
+            margin-bottom: 25px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .header-logo-side {
+            background-color: var(--primary-green);
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+            position: relative;
+        }
+
+        /* Diagonal slash divider matching logo design */
+        .header-logo-side::after {
+            content: '';
+            position: absolute;
+            right: -20px;
+            top: 0;
+            width: 40px;
+            height: 100%;
+            background-color: var(--primary-green);
+            transform: skewX(-20deg);
+            z-index: 1;
+            border-right: 3px solid #000;
+        }
+
+        .header-title-side {
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            z-index: 2;
+        }
+
+        .header-title-side h1 {
+            font-weight: 800;
+            font-size: 2.2rem;
+            margin: 0;
+            color: #111;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .logo-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: var(--primary-green);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .logo-text-details h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .logo-text-details p {
+            font-size: 0.65rem;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.9;
+        }
+
+        /* Top Grid Details info boxes */
+        .top-info-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .fields-table {
+            width: 100%;
+        }
+
+        .fields-table td {
+            padding: 6px;
+            vertical-align: middle;
+        }
+
+        .field-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            width: 110px;
+        }
+
+        .field-box {
+            border: 1px solid var(--border-dark);
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            background: #fff;
+            min-height: 35px;
+        }
+
+        .photo-box {
+            border: 2px dashed #000;
+            height: 150px;
+            width: 130px;
+            margin-left: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #555;
+            background: #fafafa;
+        }
+
+        /* Boxed Grid character container matching the physical paper boxes style */
+        .char-grid-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .char-grid-label {
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            width: 130px;
+        }
+
+        .char-boxes-container {
+            display: flex;
+            gap: 0;
+            flex-wrap: wrap;
+        }
+
+        .char-box {
+            width: 21px;
+            height: 25px;
+            border: 1px solid #000;
+            border-right: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: monospace;
+            font-size: 0.95rem;
+            font-weight: bold;
+            background-color: #fff;
+        }
+
+        .char-box:last-child {
+            border-right: 1px solid #000;
+        }
+
+        .char-dash {
+            width: 15px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        /* General inputs styling with underline matching form */
+        .inline-field-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 18px;
+            font-size: 0.9rem;
+        }
+
+        .inline-label {
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            padding-right: 10px;
+        }
+
+        .underline-value {
+            flex: 1;
+            border-bottom: 1px solid #000;
+            padding-bottom: 2px;
+            padding-left: 10px;
+            font-weight: 500;
+        }
+
+        /* Fee details list matching the physical form layout */
+        .fee-details-section {
+            margin-top: 30px;
+            border-top: 2px solid #000;
+            padding-top: 20px;
+        }
+
+        .fee-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .fee-item-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .fee-label {
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            width: 160px;
+        }
+
+        .fee-underline {
+            flex: 1;
+            border-bottom: 1px dashed #000;
+            padding-bottom: 2px;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .received-box-label {
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-left: 15px;
+            margin-right: 8px;
+        }
+
+        .received-check-square {
+            width: 22px;
+            height: 22px;
+            border: 1px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            background: #fff;
+        }
+
+        /* Signature layout block */
+        .signatures-area {
+            margin-top: 60px;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+
+        .signature-line-block {
+            width: 250px;
+            text-align: center;
+        }
+
+        .sig-line {
+            border-top: 1px solid #000;
+            margin-bottom: 5px;
+        }
+
+        .sig-label {
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        /* Watermark */
+        .form-watermark {
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 450px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Print Settings */
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+            }
+            .print-btn-container {
+                display: none;
+            }
+            .paper-form {
+                box-shadow: none;
+                border: 2px solid #000;
+                padding: 30px;
+                max-width: 100%;
+                margin: 0;
+            }
+            .header-logo-side {
+                background-color: var(--primary-green) !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Print control bar -->
+    <div class="print-btn-container d-flex flex-column gap-3 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-light">
+                <i class="fas fa-arrow-left me-2"></i>Back to Portal Dashboard
+            </a>
+            <button onclick="window.print()" class="btn btn-success px-4 py-2 fw-bold">
+                <i class="fas fa-print me-2"></i>Print / Save as PDF
+            </button>
+        </div>
+        
+        <!-- Instruction message alert box (hidden on print) -->
+        <div class="alert alert-warning border-0 shadow-sm d-flex align-items-center gap-3 py-3" role="alert" style="border-radius: 8px;">
+            <i class="fas fa-exclamation-circle fa-lg text-warning"></i>
+            <div>
+                <strong class="d-block mb-0.5" style="color: #92400e !important;">Important Instructions:</strong>
+                <span style="font-size: 0.9rem; color: #92400e !important;">Please bring a printed photocopy of this Admission Form with you when you visit the campus for physical verification and registration.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Official Printable Form Wrapper -->
+    <div class="paper-form">
+        <!-- Circular logo watermark inside form -->
+        <div class="form-watermark text-center">
+            <img src="{{ url_for('static', filename='logo.png') }}" style="width: 350px; opacity: 0.11; filter: grayscale(10%);">
+        </div>
+
+        <!-- Banner Header Section -->
+        <div class="form-header-banner">
+            <div class="header-logo-side">
+                <div class="logo-circle" style="overflow: hidden; padding: 0; background: white;">
+                    <img src="{{ url_for('static', filename='logo.png') }}" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div class="logo-text-details">
+                    <h2>IVT INSTITUTE</h2>
+                    <p>Islamabad Vocational & Technical Institute</p>
+                </div>
+            </div>
+            <div class="header-title-side">
+                <h1>Admission Form</h1>
+            </div>
+        </div>
+
+        <!-- Top details and Photo Grid -->
+        <div class="top-info-grid">
+            <table class="fields-table">
+                <tr>
+                    <td class="field-label">Roll No</td>
+                    <td>
+                        <div class="field-box font-monospace fw-bold text-danger">{{ application.roll_number or "IVT-2026-PENDING" }}</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="field-label">Admission</td>
+                    <td>
+                        <div class="field-box">{{ application.admission_date or "N/A" }}</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="field-label">Time</td>
+                    <td>
+                        <div class="field-box">{{ application.admission_time or "10:00 AM" }}</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="field-label">Course Name</td>
+                    <td>
+                        <div class="field-box fw-semibold">
+                            {% if course %}
+                                {{ course.title }}
+                            {% else %}
+                                {{ department.name }} Program
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            </table>
+            <div>
+                <div class="photo-box" style="overflow: hidden; padding: 0;">
+                    {% if application.student_photo %}
+                        <img src="{{ url_for('static', filename='uploads/' + application.student_photo) }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                        <i class="fas fa-user-tie mb-2" style="font-size: 2.5rem; color: #ccc;"></i>
+                        PASTE PHOTO<br>HERE
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid Boxed Field: Name -->
+        <div class="char-grid-row">
+            <div class="char-grid-label">Name</div>
+            <div class="char-boxes-container">
+                {% set name_padded = (application.full_name or "")|upper %}
+                {% for i in range(25) %}
+                    <div class="char-box">
+                        {% if i < name_padded|length %}
+                            {{ name_padded[i] }}
+                        {% else %}
+                            &nbsp;
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Grid Boxed Field: Father's / Husband's name -->
+        <div class="char-grid-row">
+            <div class="char-grid-label">S/O, D/O, W/O</div>
+            <div class="char-boxes-container">
+                {% set father_padded = (application.father_name or "")|upper %}
+                {% for i in range(25) %}
+                    <div class="char-box">
+                        {% if i < father_padded|length %}
+                            {{ father_padded[i] }}
+                        {% else %}
+                            &nbsp;
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Row: Date of birth & CNIC -->
+        <div class="row mb-3 align-items-center">
+            <!-- Date of Birth boxes -->
+            <div class="col-md-5 d-flex align-items-center">
+                <div class="char-grid-label" style="width: 110px;">Date of Birth</div>
+                <div class="char-boxes-container flex-nowrap" style="flex-wrap: nowrap;">
+                    {% set dob_val = (application.dob or "").replace('/', '-') %}
+                    {% set dob_parts = dob_val.split('-') %}
+                    {% if dob_parts|length == 3 %}
+                        {% if dob_parts[0]|length == 4 %}
+                            {# YYYY-MM-DD #}
+                            {% set dd = dob_parts[2] %}
+                            {% set mm = dob_parts[1] %}
+                            {% set yy = dob_parts[0] %}
+                        {% else %}
+                            {# DD-MM-YYYY #}
+                            {% set dd = dob_parts[0] %}
+                            {% set mm = dob_parts[1] %}
+                            {% set yy = dob_parts[2] %}
+                        {% endif %}
+                    {% else %}
+                        {% set dd = "" %}
+                        {% set mm = "" %}
+                        {% set yy = "" %}
+                    {% endif %}
+                    <!-- DD -->
+                    <div class="char-box">{% if dd|length >= 2 %}{{ dd[0] }}{% else %}&nbsp;{% endif %}</div>
+                    <div class="char-box">{% if dd|length >= 2 %}{{ dd[1] }}{% else %}&nbsp;{% endif %}</div>
+                    <div class="char-dash">/</div>
+                    <!-- MM -->
+                    <div class="char-box">{% if mm|length >= 2 %}{{ mm[0] }}{% else %}&nbsp;{% endif %}</div>
+                    <div class="char-box">{% if mm|length >= 2 %}{{ mm[1] }}{% else %}&nbsp;{% endif %}</div>
+                    <div class="char-dash">/</div>
+                    <!-- YYYY -->
+                    <div class="char-box">{% if yy|length >= 4 %}{{ yy[0] }}{% else %}&nbsp;{% endif %}</div>
+                    <div class="char-box">{% if yy|length >= 4 %}{{ yy[1] }}{% else %}&nbsp;{% endif %}</div>
+                    <div class="char-box">{% if yy|length >= 4 %}{{ yy[2] }}{% else %}&nbsp;{% endif %}</div>
+                    <div class="char-box">{% if yy|length >= 4 %}{{ yy[3] }}{% else %}&nbsp;{% endif %}</div>
+                </div>
+            </div>
+
+            <!-- CNIC No boxes -->
+            <div class="col-md-7 d-flex align-items-center">
+                <div class="char-grid-label" style="width: 100px; padding-left: 20px;">CNIC No</div>
+                <div class="char-boxes-container flex-nowrap" style="flex-wrap: nowrap;">
+                    {% set cnic_clean = (application.cnic or "").replace('-', '').replace(' ', '') %}
+                    {% for i in range(13) %}
+                        {% if i == 5 or i == 12 %}
+                            <div class="char-dash">-</div>
+                        {% endif %}
+                        <div class="char-box">
+                            {% if i < cnic_clean|length %}
+                                {{ cnic_clean[i] }}
+                            {% else %}
+                                &nbsp;
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Inline Details fields (Underline value style) -->
+        <div class="row mb-1">
+            <div class="col-md-6">
+                <div class="inline-field-row">
+                    <span class="inline-label">Qualification:</span>
+                    <span class="underline-value">{{ application.qualification or "" }}</span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="inline-field-row">
+                    <span class="inline-label">Job:</span>
+                    <span class="underline-value">{{ application.job or "" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-1">
+            <div class="col-12">
+                <div class="inline-field-row">
+                    <span class="inline-label">Email Address:</span>
+                    <span class="underline-value">{{ application.email }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phone & Emergency boxes row -->
+        <div class="row mb-3 align-items-center">
+            <!-- WhatsApp No -->
+            <div class="col-md-6 d-flex align-items-center">
+                <div class="char-grid-label" style="width: 130px;">WhatsApp No</div>
+                <div class="char-boxes-container flex-nowrap" style="flex-wrap: nowrap;">
+                    {% set phone_raw = (application.phone or "03001234567").replace('-', '').replace(' ', '') %}
+                    {% if phone_raw.startswith('+92') %}
+                        {% set phone_clean = '0' ~ phone_raw[3:] %}
+                    {% elif phone_raw.startswith('92') %}
+                        {% set phone_clean = '0' ~ phone_raw[2:] %}
+                    {% else %}
+                        {% set phone_clean = phone_raw %}
+                    {% endif %}
+                    {% if phone_clean|length == 10 and not phone_clean.startswith('0') %}
+                        {% set phone_clean = '0' ~ phone_clean %}
+                    {% endif %}
+                    {% for i in range(11) %}
+                        <div class="char-box">
+                            {% if i < phone_clean|length %}
+                                {{ phone_clean[i] }}
+                            {% else %}
+                                &nbsp;
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Emergency No -->
+            <div class="col-md-6 d-flex align-items-center">
+                <div class="char-grid-label" style="width: 120px; padding-left: 20px;">Emergency No</div>
+                <div class="char-boxes-container flex-nowrap" style="flex-wrap: nowrap;">
+                    {% set emerg_raw = (application.emergency_no or "03007654321").replace('-', '').replace(' ', '') %}
+                    {% if emerg_raw.startswith('+92') %}
+                        {% set emerg_clean = '0' ~ emerg_raw[3:] %}
+                    {% elif emerg_raw.startswith('92') %}
+                        {% set emerg_clean = '0' ~ emerg_raw[2:] %}
+                    {% else %}
+                        {% set emerg_clean = emerg_raw %}
+                    {% endif %}
+                    {% if emerg_clean|length == 10 and not emerg_clean.startswith('0') %}
+                        {% set emerg_clean = '0' ~ emerg_clean %}
+                    {% endif %}
+                    {% for i in range(11) %}
+                        <div class="char-box">
+                            {% if i < emerg_clean|length %}
+                                {{ emerg_clean[i] }}
+                            {% else %}
+                                &nbsp;
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Mailing Address -->
+        <div class="row mb-1">
+            <div class="col-12">
+                <div class="inline-field-row">
+                    <span class="inline-label">Mailing Address:</span>
+                    <span class="underline-value">{{ application.address or "Not Provided" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Office Fee Details Structure Section -->
+        <div class="fee-details-section">
+            <h5 class="fw-bold mb-3 text-uppercase text-decoration-underline" style="font-size: 0.9rem; letter-spacing: 0.5px;">For Office Use Only (Fee Details & Plan)</h5>
+            <div class="fee-grid">
+                <div>
+                    <div class="fee-item-row">
+                        <span class="fee-label">Admission Fee:</span>
+                        <span class="fee-underline">Rs. {{ "{:,}".format(application.admission_fee) }}/-</span>
+                        <span class="received-box-label">Received:</span>
+                        <span class="received-check-square"><i class="fas fa-check"></i></span>
+                    </div>
+                    <div class="fee-item-row">
+                        <span class="fee-label">Course Fee:</span>
+                        <span class="fee-underline">Rs. {{ "{:,}".format(application.course_fee) }}/-</span>
+                        <span class="received-box-label">Received:</span>
+                        <span class="received-check-square"><i class="fas fa-check"></i></span>
+                    </div>
+                    <div class="fee-item-row">
+                        <span class="fee-label">Payment Mode:</span>
+                        <span class="fee-underline">
+                            {% if application.payment_mode == 'Installment' %}
+                                {{ application.installments_count }} Installments
+                            {% else %}
+                                Full Payment
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                <div>
+                    <div class="fee-item-row">
+                        <span class="fee-label">Amount Paid (Advance):</span>
+                        <span class="fee-underline">Rs. {{ "{:,}".format(application.advance_fee) }}/-</span>
+                        <span class="received-box-label">Received:</span>
+                        <span class="received-check-square"><i class="fas fa-check"></i></span>
+                    </div>
+                    <div class="fee-item-row">
+                        <span class="fee-label">Balance Remaining:</span>
+                        <span class="fee-underline">Rs. {{ "{:,}".format(application.balance_fee) }}/-</span>
+                        <span class="received-box-label">Cleared:</span>
+                        <span class="received-check-square">
+                            {% if application.balance_fee == 0 %}
+                                <i class="fas fa-check"></i>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Signatures Row Block -->
+        <div class="signatures-area">
+            <div class="signature-line-block">
+                <div class="sig-line"></div>
+                <div class="sig-label">Student Signature</div>
+            </div>
+            <div class="signature-line-block">
+                <div class="sig-line"></div>
+                <div class="sig-label">Principal Signature</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
