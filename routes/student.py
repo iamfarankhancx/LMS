@@ -161,7 +161,7 @@ def online_registration():
         dept_code = dept_obj.code.upper() if dept_obj else "GEN"
         short_year = datetime.utcnow().strftime('%y')
         next_id = (RegistrationApplication.query.count() or 0) + 1
-        generated_roll = f"IVT-{short_year}-{dept_code}-{1000 + next_id}"
+        generated_roll = f"FUUAST-{short_year}-{dept_code}-{1000 + next_id}"
         current_date = datetime.utcnow().strftime('%d-%m-%Y')
 
         admission_fee_val = int(request.form.get('admission_fee', '2500'))
@@ -274,7 +274,7 @@ def student_lookup(roll_number):
         
         if valid_certs:
             cert_status = 'VALID'
-            cert_msg = f"Your certificate ({valid_certs[0].certificate_type}) has been officially approved and issued! You can now verify it on our portal or visit the IVT Institute campus to collect your copy."
+            cert_msg = f"Your certificate ({valid_certs[0].certificate_type}) has been officially approved and issued! You can now verify it on our portal or visit the FUUAST Islamabad campus to collect your copy."
         elif pending_certs:
             cert_status = 'PENDING'
             cert_msg = "Your certificate request has been received and is currently pending review. Please wait or visit the campus for verification."
@@ -310,7 +310,7 @@ def certificate_form():
         whatsapp_no = request.form.get('whatsapp_no', '').strip()
         course_id = request.form.get('course_id', type=int)
         duration = request.form.get('duration', '2 Months').strip()
-        certificate_type = request.form.get('certificate_type', 'IVT Institute Certificate').strip()
+        certificate_type = request.form.get('certificate_type', 'FUUAST Degree / Certificate').strip()
         existing_photo = request.form.get('existing_photo_filename', '').strip()
         
         # Resolve course and department names
@@ -344,7 +344,7 @@ def certificate_form():
             flash(f'An application has already been submitted for Roll Number "{roll_number}" under the category "{certificate_type}".', 'warning')
             return redirect(url_for('student.certificate_form'))
 
-        cert_code = f"CERT-IVT-{uuid.uuid4().hex[:6].upper()}"
+        cert_code = f"CERT-FUUAST-{uuid.uuid4().hex[:6].upper()}"
         
         new_cert = CertificateVerification(
             roll_number=roll_number,
@@ -692,7 +692,7 @@ def print_admission_form():
                     address="Islamabad, Pakistan",
                     qualification="Matric / Intermediate",
                     job="Student",
-                    roll_number=f"IVT-2026-{1000 + next_id}",
+                    roll_number=f"FUUAST-2026-{1000 + next_id}",
                     admission_date=datetime.utcnow().strftime('%d-%m-%Y'),
                     admission_time="10:00 AM",
                     admission_fee=2500,
@@ -728,7 +728,7 @@ def print_admission_form():
                 address="",
                 qualification="",
                 job="",
-                roll_number="IVT-PENDING",
+                roll_number="FUUAST-PENDING",
                 admission_date="",
                 admission_time="",
                 admission_fee=0,
@@ -746,6 +746,7 @@ def print_admission_form():
 
 
 # Route for public certificate attestation / verification
+@student_bp.route('/verify')
 @student_bp.route('/verify-certificate')
 def verify_certificate():
     query = request.args.get('query', '').strip()

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Apply for Certificate/Diploma - IVT LMS{% endblock %}
+{% block title %}Apply for Degree Clearance / Certificate - FUUAST LMS{% endblock %}
 
 {% block content %}
 <div class="certificate-bg-wrapper" style="background-image: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.8)), url('{{ url_for('static', filename='login_bg.png') }}'); background-size: cover; background-position: center; background-attachment: fixed; min-height: 100vh; padding: 60px 0; display: flex; align-items: center;">
@@ -12,7 +12,7 @@
             <div class="alert alert-info border-info shadow-sm mb-4 d-flex align-items-center gap-3">
                 <i class="fas fa-info-circle fa-2x text-info"></i>
                 <div>
-                    <h5 class="fw-bold text-dark mb-0">Official Certificate Request Desk</h5>
+                    <h5 class="fw-bold text-dark mb-0">Official Degree & Certificate Request Desk</h5>
                     <small class="text-muted">This form is strictly for registered, enrolled students. Select your certification track first, then enter your Roll Number.</small>
                 </div>
             </div>
@@ -24,12 +24,12 @@
                 
                 <div class="row g-3">
                     <div class="col-md-4">
-                        <div class="card h-100 border border-light rounded-3 p-3 transition-hover cursor-pointer option-card" onclick="selectCertTrack('IVT Institute', this)" style="cursor: pointer; border-width: 2px !important; transition: all 0.2s;">
-                            <div class="d-flex align-items-center justify-content-center mx-auto mb-2 rounded-circle" style="width: 55px; height: 55px; overflow: hidden; background-color: #ffffff; border: 1px solid #e2e8f0; padding: 4px;">
-                                <img src="{{ url_for('static', filename='logo.png') }}" alt="IVT Logo" style="width: 100%; height: 100%; object-fit: contain;">
+                        <div class="card h-100 border border-light rounded-3 p-3 transition-hover cursor-pointer option-card" onclick="selectCertTrack('FUUAST Degree / Certificate', this)" style="cursor: pointer; border-width: 2px !important; transition: all 0.2s;">
+                            <div class="d-flex align-items-center justify-content-center mx-auto mb-2 rounded-circle" style="width: 55px; height: 55px; overflow: hidden; background-color: var(--primary-navy); border: 1px solid rgba(255, 255, 255, 0.15); padding: 4px;">
+                                <img src="{{ url_for('static', filename='logo_crest.png') }}" alt="FUUAST Crest" style="width: 90%; height: 90%; object-fit: contain;">
                             </div>
-                            <h6 class="fw-bold text-navy mb-1">IVT Institute</h6>
-                            <p class="text-muted small mb-0" style="font-size: 0.75rem;">Official institutional diploma or skill certificate directly issued by IVT Institute.</p>
+                            <h6 class="fw-bold text-navy mb-1">FUUAST University</h6>
+                            <p class="text-muted small mb-0" style="font-size: 0.75rem;">Official degree, diploma or completion certificate issued by FUUAST Islamabad.</p>
                             <div class="fw-bold text-success mt-2" style="font-size: 0.9rem;">Fee: Rs. {{ "{:,}".format(fee_config.institute_certificate_fee if fee_config else 1500) }}</div>
                         </div>
                     </div>

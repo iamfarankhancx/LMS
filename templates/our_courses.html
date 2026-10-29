@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 
-{% block title %}Our Courses - IVT Institute{% endblock %}
+{% block title %}Academic Degree Programs - FUUAST Islamabad{% endblock %}
 
 {% block content %}
 <!-- Page Header -->
 <div class="about-hero py-5" style="background: linear-gradient(135deg, var(--primary-navy), var(--primary-blue)); text-align: center; color: white;">
     <div class="container">
-        <span class="badge bg-warning text-dark uppercase fw-bold mb-2 px-3 py-2">Course Catalog</span>
-        <h1 class="display-5 fw-bold">Explore Our Skill Development Programs</h1>
-        <p class="lead text-light max-w-700 mx-auto">Get professional training from expert instructors in modern, high-demand fields.</p>
+        <span class="badge bg-warning text-dark uppercase fw-bold mb-2 px-3 py-2">University Academic Catalog</span>
+        <h1 class="display-5 fw-bold">Academic Degree Programs & Courses</h1>
+        <p class="lead text-light max-w-700 mx-auto">Explore HEC-recognized undergraduate and graduate programs across our university faculties.</p>
         {% if current_user.is_authenticated and current_user.role == 'superadmin' %}
             <div class="mt-3">
                 <a href="{{ url_for('admin.create_course', next=request.full_path) }}" class="btn btn-warning text-navy fw-bold px-4 py-2 rounded-pill shadow-sm">

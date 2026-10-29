@@ -129,8 +129,8 @@ def seed_initial_data():
     if not superadmin:
         superadmin = User(
             username='superadmin',
-            email='superadmin@ivtinstitute.com',
-            full_name='IVT Institute Director',
+            email='superadmin@fuuastisb.edu.pk',
+            full_name='FUUAST Campus Director',
             role='superadmin',
             cnic='37405-1111111-1'
         )

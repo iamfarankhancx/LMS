@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}User & Admin Login - Institute LMS{% endblock %}
+{% block title %}Portal Login - FUUAST Islamabad LMS{% endblock %}
 
 {% block content %}
 <style>
@@ -186,15 +186,15 @@
 
         <!-- Login Card Header -->
         <div class="text-center mb-4">
-            <!-- IVT Institute Logo Container -->
-            <div class="logo-container">
-                <img src="{{ url_for('static', filename='logo.png') }}" alt="IVT Institute Logo" class="logo-img">
+            <!-- FUUAST Logo Container -->
+            <div class="logo-container" style="background: var(--primary-navy); border-color: rgba(255, 255, 255, 0.15);">
+                <img src="{{ url_for('static', filename='logo_crest.png') }}" alt="FUUAST Logo" class="logo-img" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));">
             </div>
 
             <!-- Title headline -->
-            <h2 class="login-header-title">Institute Portal</h2>
+            <h2 class="login-header-title">FUUAST Portal</h2>
             <!-- Subtitle info -->
-            <p class="text-muted small mb-0">Sign in to access your student portal or admin dashboard</p>
+            <p class="text-muted small mb-0">Federal Urdu University of Arts, Science & Technology<br>Sign in to your student or administrative portal</p>
         </div>
 
         <!-- Unified Login HTML Form posting to auth.login endpoint -->

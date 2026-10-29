@@ -386,18 +386,18 @@
     <div class="paper-form">
         <!-- Circular logo watermark inside form -->
         <div class="form-watermark text-center">
-            <img src="{{ url_for('static', filename='logo.png') }}" style="width: 350px; opacity: 0.11; filter: grayscale(10%);">
+            <img src="{{ url_for('static', filename='logo_crest.png') }}" style="width: 350px; opacity: 0.11; filter: grayscale(10%);">
         </div>
 
         <!-- Banner Header Section -->
         <div class="form-header-banner">
             <div class="header-logo-side">
-                <div class="logo-circle" style="overflow: hidden; padding: 0; background: white;">
-                    <img src="{{ url_for('static', filename='logo.png') }}" style="width: 100%; height: 100%; object-fit: cover;">
+                <div class="logo-circle" style="overflow: hidden; padding: 4px; background: white;">
+                    <img src="{{ url_for('static', filename='logo_crest.png') }}" style="width: 100%; height: 100%; object-fit: contain;">
                 </div>
                 <div class="logo-text-details">
-                    <h2>IVT INSTITUTE</h2>
-                    <p>Islamabad Vocational & Technical Institute</p>
+                    <h2>FUUAST ISLAMABAD</h2>
+                    <p>Federal Urdu University of Arts, Science & Technology</p>
                 </div>
             </div>
             <div class="header-title-side">
@@ -411,7 +411,7 @@
                 <tr>
                     <td class="field-label">Roll No</td>
                     <td>
-                        <div class="field-box font-monospace fw-bold text-danger">{{ application.roll_number or "IVT-2026-PENDING" }}</div>
+                        <div class="field-box font-monospace fw-bold text-danger">{{ application.roll_number or "FUUAST-PENDING" }}</div>
                     </td>
                 </tr>
                 <tr>

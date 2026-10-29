@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}IVT Institute LMS - Islamabad Vocational and Technical Institute{% endblock %}</title>
+    <title>{% block title %}FUUAST Islamabad LMS - Federal Urdu University of Arts, Science & Technology{% endblock %}</title>
     
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -12,7 +12,7 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=1.4">
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo_crest.png') }}">
     
     {% block extra_head %}{% endblock %}
 </head>
@@ -22,16 +22,14 @@
     <div class="top-info-bar d-none d-md-block">
         <div class="container">
             <div class="top-contact-info">
-                <a href="tel:+923005575707"><i class="fas fa-phone-alt text-warning"></i> +92 300 5575707</a>
-                <a href="tel:+0512263927"><i class="fas fa-phone text-warning"></i> +051 2263927</a>
-                <a href="mailto:ivtinstitute@gmail.com"><i class="fas fa-envelope text-warning"></i> ivtinstitute@gmail.com</a>
-                <span><i class="fas fa-map-marker-alt text-danger"></i> 1st Floor, London Plaza G-9 Markaz, Islamabad</span>
+                <a href="tel:+92519252861"><i class="fas fa-phone-alt text-warning"></i> +92-51-9252861 - 64</a>
+                <a href="mailto:info@fuuastisb.edu.pk"><i class="fas fa-envelope text-warning"></i> info@fuuastisb.edu.pk</a>
+                <span><i class="fas fa-map-marker-alt text-danger"></i> Kuri Road, Islamabad, 45570, Pakistan</span>
             </div>
             <div class="top-social-links">
-                <a href="https://wa.me/923005575707" target="_blank" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-                <a href="https://www.facebook.com/ivtinstitute1997/" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
-                <a href="https://www.instagram.com/ivti1997/" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
-                <a href="https://www.tiktok.com/@ivti1997" target="_blank" title="TikTok"><i class="fab fa-tiktok"></i></a>
+                <a href="https://www.fuuastisb.edu.pk" target="_blank" title="Official Website"><i class="fas fa-globe"></i></a>
+                <a href="https://www.youtube.com/@FUUASTISBCAMPUS" target="_blank" title="YouTube Channel"><i class="fab fa-youtube"></i></a>
+                <a href="https://www.facebook.com" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
             </div>
         </div>
     </div>
@@ -39,9 +37,12 @@
     <!-- Main Navigation Bar -->
     <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container">
-            <a class="navbar-brand-logo" href="{{ url_for('student.index') }}">
-                <img src="{{ url_for('static', filename='logo.png') }}" alt="IVT Logo" class="circular-logo" style="height: 45px; width: 45px; object-fit: cover;">
-                <span class="fw-bold" style="font-size: 1.0rem; color: var(--primary-navy); line-height: 1.2;">IVT Institute</span>
+            <a class="navbar-brand-logo d-flex flex-row align-items-center gap-2" href="{{ url_for('student.index') }}">
+                <img src="{{ url_for('static', filename='logo_crest.png') }}" alt="FUUAST Crest" style="height: 44px; width: auto; object-fit: contain;">
+                <div class="text-start d-flex flex-column">
+                    <span class="fw-bold" style="font-size: 1.15rem; color: var(--primary-navy); line-height: 1.1; letter-spacing: -0.3px;">FUUAST</span>
+                    <span class="text-muted fw-bold" style="font-size: 0.68rem; letter-spacing: 0.8px; line-height: 1;">ISLAMABAD CAMPUS</span>
+                </div>
             </a>
             
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
@@ -130,15 +131,18 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-lg-4 col-md-6">
-                    <div class="d-flex align-items-center gap-2 mb-3">
-                        <img src="{{ url_for('static', filename='logo.png') }}" alt="IVT Logo" class="circular-logo" style="height: 40px; width: 40px; object-fit: cover;">
-                        <h4 class="text-white mb-0 font-weight-bold">IVT Institute</h4>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img src="{{ url_for('static', filename='logo_crest.png') }}" alt="FUUAST Crest" style="height: 46px; width: auto; object-fit: contain;">
+                        <div>
+                            <h4 class="text-white mb-0 font-weight-bold">FUUAST Islamabad</h4>
+                            <small class="text-light-50">Federal Urdu University of Arts, Science & Technology</small>
+                        </div>
                     </div>
-                    <p class="text-light small">Islamabad Vocational and Technical Institute has been empowering students with certified skills, technical training, and hands-on diplomas since 1997. Registered with Government of Pakistan.</p>
+                    <p class="text-light small">Federal Urdu University of Arts, Science & Technology (Islamabad Campus) aims at providing quality higher education and research under Ordinance No. CXIX of 2002 promulgated by the President of Pakistan.</p>
                     <div class="d-flex gap-3 mt-3">
-                        <a href="https://wa.me/923005575707" class="btn btn-outline-light btn-sm rounded-circle"><i class="fab fa-whatsapp"></i></a>
-                        <a href="https://www.facebook.com/ivtinstitute1997/" class="btn btn-outline-light btn-sm rounded-circle"><i class="fab fa-facebook-f"></i></a>
-                        <a href="https://www.instagram.com/ivti1997/" class="btn btn-outline-light btn-sm rounded-circle"><i class="fab fa-instagram"></i></a>
+                        <a href="https://www.fuuastisb.edu.pk" target="_blank" class="btn btn-outline-light btn-sm rounded-circle" title="Website"><i class="fas fa-globe"></i></a>
+                        <a href="https://www.youtube.com/@FUUASTISBCAMPUS" target="_blank" class="btn btn-outline-light btn-sm rounded-circle" title="YouTube"><i class="fab fa-youtube"></i></a>
+                        <a href="tel:+92519252861" class="btn btn-outline-light btn-sm rounded-circle" title="Call"><i class="fas fa-phone"></i></a>
                     </div>
                 </div>
 
@@ -146,47 +150,46 @@
                     <h5>Quick Links</h5>
                     <ul class="ps-0">
                         <li><a href="{{ url_for('student.index') }}"><i class="fas fa-chevron-right text-danger me-1"></i> Home</a></li>
-                        <li><a href="{{ url_for('student.our_courses') }}"><i class="fas fa-chevron-right text-danger me-1"></i> Our Courses</a></li>
-                        <li><a href="{{ url_for('student.about') }}"><i class="fas fa-chevron-right text-danger me-1"></i> About Us</a></li>
+                        <li><a href="{{ url_for('student.our_courses') }}"><i class="fas fa-chevron-right text-danger me-1"></i> Degree Programs</a></li>
+                        <li><a href="{{ url_for('student.about') }}"><i class="fas fa-chevron-right text-danger me-1"></i> About University</a></li>
                         <li><a href="{{ url_for('student.online_registration') }}"><i class="fas fa-chevron-right text-danger me-1"></i> Online Admission</a></li>
-                        <li><a href="{{ url_for('student.certificate_form') }}"><i class="fas fa-chevron-right text-danger me-1"></i> Apply Certificate</a></li>
+                        <li><a href="{{ url_for('student.certificate_form') }}"><i class="fas fa-chevron-right text-danger me-1"></i> Degree Clearance</a></li>
                     </ul>
                 </div>
 
                 <div class="col-lg-3 col-md-6">
-                    <h5>Departments</h5>
+                    <h5>Faculties</h5>
                     <ul class="ps-0">
-                        <li><a href="{{ url_for('student.our_courses') }}">Computer & DIT Diploma</a></li>
-                        <li><a href="{{ url_for('student.our_courses') }}">2D/3D & Graphic Design</a></li>
-                        <li><a href="{{ url_for('student.our_courses') }}">Beautician & Hair Styling</a></li>
-                        <li><a href="{{ url_for('student.our_courses') }}">Cooking & Culinary Arts</a></li>
-                        <li><a href="{{ url_for('student.our_courses') }}">Digital Marketing & E-Commerce</a></li>
+                        <li><a href="{{ url_for('student.our_courses') }}">Computer Science & SE</a></li>
+                        <li><a href="{{ url_for('student.our_courses') }}">Electrical Engineering</a></li>
+                        <li><a href="{{ url_for('student.our_courses') }}">Business Administration</a></li>
+                        <li><a href="{{ url_for('student.our_courses') }}">Pharmacy (Pharm-D)</a></li>
+                        <li><a href="{{ url_for('student.our_courses') }}">Applied Physics & Math</a></li>
                     </ul>
                 </div>
 
                 <div class="col-lg-3 col-md-6">
                     <h5>Campus Location</h5>
-                    <p class="mb-2"><i class="fas fa-map-marker-alt text-danger me-2"></i> 1st Floor, London Plaza G-9 Markaz, Islamabad, Pakistan</p>
-                    <p class="mb-2"><i class="fas fa-phone-alt text-warning me-2"></i> +92 300 5575707<br><span style="padding-left: 22px;">+051 2263927</span></p>
-                    <p class="mb-2"><i class="fas fa-envelope text-warning me-2"></i> ivtinstitute@gmail.com</p>
-                    <p class="mb-0"><i class="fas fa-clock text-info me-2"></i> Mon - Fri: 9:00 AM - 7:00 PM</p>
+                    <p class="mb-2"><i class="fas fa-map-marker-alt text-danger me-2"></i> Kuri Road Islamabad, 45570, Pakistan</p>
+                    <p class="mb-2"><i class="fas fa-phone-alt text-warning me-2"></i> +92-51-9252861 - 64</p>
+                    <p class="mb-2"><i class="fas fa-envelope text-warning me-2"></i> info@fuuastisb.edu.pk</p>
+                    <p class="mb-0"><i class="fas fa-clock text-info me-2"></i> Mon - Fri: 8:30 AM - 4:30 PM</p>
                 </div>
             </div>
 
             <div class="footer-bottom">
-                <p class="mb-0">&copy; 2026 IVT Institute - Islamabad Vocational and Technical Institute. All Rights Reserved.</p>
+                <p class="mb-0">&copy; 2026 FUUAST Islamabad - Federal Urdu University of Arts, Science & Technology. All Rights Reserved.</p>
             </div>
         </div>
     </footer>
 
-    <!-- Floating WhatsApp Quick-Help Widget -->
-    <a href="https://wa.me/923005575707?text=Hello%20IVT%20Institute%2C%20I%20want%20to%20inquire%20about%20admissions%20and%20courses." 
-       target="_blank" 
+    <!-- Floating Quick-Help Widget -->
+    <a href="tel:+92519252861" 
        class="floating-whatsapp-btn" 
-       title="Chat with IVT Admissions on WhatsApp"
-       aria-label="WhatsApp Helpline">
-        <i class="fab fa-whatsapp"></i>
-        <span class="whatsapp-tooltip d-none d-md-inline">Need Help? Chat on WhatsApp</span>
+       title="Call FUUAST Islamabad Campus Helpline"
+       aria-label="Helpline">
+        <i class="fas fa-phone-alt"></i>
+        <span class="whatsapp-tooltip d-none d-md-inline">FUUAST Helpline: +92-51-9252861</span>
     </a>
 
     <!-- Bootstrap 5 JS Bundle -->

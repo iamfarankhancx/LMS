@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Track Admission Application - IVT Institute{% endblock %}
+{% block title %}Track Admission Application - FUUAST Islamabad{% endblock %}
 
 {% block content %}
 <div class="registration-bg-wrapper" style="background-image: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)), url('{{ url_for('static', filename='login_bg.png') }}'); background-size: cover; background-position: center; background-attachment: fixed; min-height: 100vh; padding: 60px 0; display: flex; align-items: center; justify-content: center;">
@@ -10,9 +10,9 @@
                 <!-- Search Card -->
                 <div class="card shadow-lg border-0 mb-4" style="border-radius: 16px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); animation: slideUp 0.5s ease-out;">
                     <div class="card-body p-4 text-center">
-                        <img src="{{ url_for('static', filename='logo.png') }}" alt="IVT Logo" style="height: 65px; width: auto; margin-bottom: 12px;">
-                        <h4 class="fw-bold text-navy mb-1">IVT Admission Status Desk</h4>
-                        <p class="text-muted small mb-4">Enter your National Identity Card (CNIC) or B-Form number to track your online registration application status.</p>
+                        <img src="{{ url_for('static', filename='logo_crest.png') }}" alt="FUUAST Crest" style="height: 65px; width: auto; margin-bottom: 12px;">
+                        <h4 class="fw-bold text-navy mb-1">FUUAST Admission Status Desk</h4>
+                        <p class="text-muted small mb-4">Enter your National Identity Card (CNIC) or B-Form number to track your FUUAST Islamabad application status.</p>
                         
                         <form action="{{ url_for('student.track_admission') }}" method="GET">
                             <label for="search_cnic" class="form-label fw-bold text-navy small d-block text-start mb-2"><i class="fas fa-search me-1 text-danger"></i>Enter CNIC / B-Form Number:</label>

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}IVT Institute – Islamabad Vocational and Technical Institute{% endblock %}
+{% block title %}FUUAST Islamabad – Federal Urdu University of Arts, Science and Technology{% endblock %}
 
 {% block content %}
 <!-- Hero Banner -->
@@ -8,19 +8,19 @@
     <div class="container">
         <div class="row align-items-center g-5">
             <div class="col-lg-7">
-                <span class="badge bg-warning text-dark uppercase fw-bold mb-3 px-3 py-2">Govt Registered Institute Since 1997</span>
-                <h1 class="hero-title">IVT Institute <br><span style="color: var(--accent-red);">Islamabad</span></h1>
-                <p class="hero-subtitle">Islamabad Vocational and Technical Institute offers certified vocational, technical, IT, culinary arts, and beauty courses in Islamabad. Build your skills with expert instructors.</p>
+                <span class="badge bg-warning text-dark uppercase fw-bold mb-3 px-3 py-2">Federal Chartered Public University (Est. 2002)</span>
+                <h1 class="hero-title">FUUAST <br><span style="color: var(--accent-red);">Islamabad Campus</span></h1>
+                <p class="hero-subtitle">Federal Urdu University of Arts, Science & Technology offers HEC-accredited undergraduate and graduate degree programs in Computing, Engineering, Business, and Pharmacy in Islamabad.</p>
                 
                 <!-- Rotating Animated Headline Ticker -->
                 <div class="course-ticker-container">
-                    <span class="ticker-label"><i class="fas fa-certificate me-1"></i> Featured</span>
-                    <span class="ticker-text" id="animatedCourseText">3D & Graphic Design Courses</span>
+                    <span class="ticker-label"><i class="fas fa-graduation-cap me-1"></i> Featured Programs</span>
+                    <span class="ticker-text" id="animatedCourseText">BS Computer Science (BSCS)</span>
                 </div>
 
                 <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start align-items-center">
                     <a href="{{ url_for('student.online_registration') }}" class="btn btn-danger btn-lg fw-bold px-4 shadow-sm w-100 w-sm-auto"><i class="fas fa-edit me-2"></i> Online Admission</a>
-                    <a href="{{ url_for('student.our_courses') }}" class="btn btn-outline-light btn-lg fw-bold px-4 w-100 w-sm-auto"><i class="fas fa-book-open me-2"></i> Explore Courses</a>
+                    <a href="{{ url_for('student.our_courses') }}" class="btn btn-outline-light btn-lg fw-bold px-4 w-100 w-sm-auto"><i class="fas fa-book-open me-2"></i> Explore Programs</a>
                     <a href="{{ url_for('student.about') }}" class="btn btn-warning btn-lg fw-bold text-dark px-4 w-100 w-sm-auto"><i class="fas fa-map-marker-alt me-2"></i> Campus & Location</a>
                 </div>
             </div>
@@ -29,23 +29,23 @@
                 <div class="position-relative">
                     <div class="bg-white p-4 rounded-3 border shadow-lg text-dark">
                         <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
-                            <span class="badge bg-danger rounded-circle p-3"><i class="fas fa-award fa-2x"></i></span>
+                            <span class="badge bg-danger rounded-circle p-3"><i class="fas fa-university fa-2x"></i></span>
                             <div>
-                                <h5 class="fw-bold mb-0">Government Registered</h5>
-                                <small class="text-muted">Islamabad Vocational & Technical Institute</small>
+                                <h5 class="fw-bold mb-0">HEC Recognized University</h5>
+                                <small class="text-muted">Federal Urdu University of Arts, Science & Tech</small>
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold small text-uppercase text-muted">Certificate & Diploma Desk</label>
-                            <p class="text-secondary small mb-3">Enrolled students can request their official Government, IVT Institute, or International certificates and diplomas online.</p>
+                            <label class="form-label fw-bold small text-uppercase text-muted">Academic Credentials & Clearance Desk</label>
+                            <p class="text-secondary small mb-3">Enrolled students and graduates can request official transcripts, degree clearance, and verify credentials online.</p>
                             <a href="{{ url_for('student.certificate_form') }}" class="btn btn-navy text-white fw-bold w-100 py-2.5">
-                                <i class="fas fa-file-signature me-1"></i> Apply for Certificate
+                                <i class="fas fa-file-signature me-1"></i> Degree Clearance & Verification
                             </a>
                         </div>
 
                         <div class="pt-2 border-top">
-                            <small class="text-muted"><i class="fas fa-phone-alt text-warning me-1"></i> Helpline: <strong>+051 2263927</strong> | G-9 Markaz, Islamabad</small>
+                            <small class="text-muted"><i class="fas fa-phone-alt text-warning me-1"></i> Campus Desk: <strong>+92-51-9252861</strong> | Kuri Road, Islamabad</small>
                         </div>
                     </div>
                 </div>
@@ -60,26 +60,26 @@
         <div class="row g-4">
             <div class="col-md-3 col-6">
                 <div class="stat-box">
-                    <div class="stat-number">449+</div>
+                    <div class="stat-number">5,000+</div>
                     <div class="stat-label">Students Enrolled</div>
                 </div>
             </div>
             <div class="col-md-3 col-6">
                 <div class="stat-box">
                     <div class="stat-number text-danger">25+</div>
-                    <div class="stat-label">Skill & Short Courses</div>
+                    <div class="stat-label">Degree Programs</div>
                 </div>
             </div>
             <div class="col-md-3 col-6">
                 <div class="stat-box">
-                    <div class="stat-number text-teal">1997</div>
+                    <div class="stat-number text-teal">2002</div>
                     <div class="stat-label">Established Year</div>
                 </div>
             </div>
             <div class="col-md-3 col-6">
                 <div class="stat-box">
                     <div class="stat-number text-warning">100%</div>
-                    <div class="stat-label">Practical Training</div>
+                    <div class="stat-label">HEC Recognized</div>
                 </div>
             </div>
         </div>
@@ -90,8 +90,8 @@
 <section class="py-5 bg-light">
     <div class="container py-4">
         <div class="text-center max-w-700 mx-auto mb-5">
-            <h2 class="display-6 fw-bold text-navy">Our Specialized Departments</h2>
-            <p class="text-secondary">Explore certified technical, IT, culinary, beautician, and vocational departments at IVT Institute Islamabad.</p>
+            <h2 class="display-6 fw-bold text-navy">Our Academic Faculties & Departments</h2>
+            <p class="text-secondary">Explore diverse undergraduate and graduate departments at Federal Urdu University (FUUAST) Islamabad Campus.</p>
         </div>
 
         <div class="row g-4">
@@ -113,10 +113,10 @@
 <!-- Call to Action Section -->
 <section class="py-5 bg-navy text-white text-center">
     <div class="container py-4">
-        <h2 class="fw-bold display-6 mb-3">Ready to Upgrade Your Vocational & Technical Skills?</h2>
-        <p class="lead text-light mb-4 max-w-700 mx-auto">Enroll today at IVT Institute Islamabad or contact our admissions office for batch timings and fee structure.</p>
+        <h2 class="fw-bold display-6 mb-3">Ready to Begin Your Higher Education Journey?</h2>
+        <p class="lead text-light mb-4 max-w-700 mx-auto">Enroll today at FUUAST Islamabad Campus or contact our admission office for batch schedules, merit lists, and fee structures.</p>
         <div class="d-flex flex-column flex-sm-row justify-content-center gap-3 align-items-center">
-            <a href="{{ url_for('student.online_registration') }}" class="btn btn-danger btn-lg fw-bold px-4 w-100 w-sm-auto"><i class="fas fa-user-plus me-2"></i> Online Registration</a>
+            <a href="{{ url_for('student.online_registration') }}" class="btn btn-danger btn-lg fw-bold px-4 w-100 w-sm-auto"><i class="fas fa-user-plus me-2"></i> Online Admission</a>
             <a href="{{ url_for('student.contact') }}" class="btn btn-outline-light btn-lg fw-bold px-4 w-100 w-sm-auto"><i class="fas fa-headset me-2"></i> Contact Campus</a>
         </div>
     </div>
@@ -125,17 +125,16 @@
 <script>
     // Rotating animated course headline text ticker
     const courseTitles = [
-        "3D & Graphic Design Courses",
-        "Computer & DIT 1-Year Diploma",
-        "Beautician & Hair Styling Courses",
-        "Cooking & Pastry Culinary Arts",
-        "Digital Marketing & SEO Mastery",
-        "E-Commerce & Amazon Store Management",
-        "Gents Barbering & Grooming",
-        "Safety Inspector Certification",
-        "Spoken English & IELTS Prep",
-        "Stitching & Tailoring Courses",
-        "Photography & Video Editing"
+        "BS Computer Science (BSCS)",
+        "BS Software Engineering (BSSE)",
+        "Doctor of Pharmacy (Pharm-D)",
+        "BS Electrical Engineering",
+        "Bachelor of Business Administration (BBA)",
+        "BS Applied Physics & Electronics",
+        "BS Mathematics & Data Science",
+        "BS Economics & Finance",
+        "BS International Relations (IR)",
+        "BS English Linguistics & Literature"
     ];
     let currentIndex = 0;
     const tickerEl = document.getElementById("animatedCourseText");
