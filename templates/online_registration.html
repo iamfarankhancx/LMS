@@ -3,7 +3,7 @@
 {% block title %}Online Admission Application - FUUAST Islamabad{% endblock %}
 
 {% block content %}
-<div class="registration-bg-wrapper" style="background-image: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.8)), url('{{ url_for('static', filename='login_bg.png') }}'); background-size: cover; background-position: center; background-attachment: fixed; min-height: 100vh; padding: 60px 0; display: flex; align-items: center;">
+<div class="registration-bg-wrapper" style="background-image: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.92)), url('{{ url_for('static', filename='university_bg.jpg') }}'); background-size: cover; background-position: center top; background-attachment: fixed; min-height: 100vh; padding: 60px 0; display: flex; align-items: center;">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-lg-9">
@@ -119,11 +119,11 @@
 
                             <!-- Department Selection -->
                             <div class="col-md-6">
-                                <label for="department_id" class="form-label fw-semibold">Select Course Category <span class="text-danger">*</span></label>
+                                <label for="department_id" class="form-label fw-semibold">Select Academic Department <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="fas fa-university text-muted"></i></span>
                                     <select class="form-select" id="department_id" name="department_id" required>
-                                        <option value="" disabled {% if not selected_dept_id %}selected{% endif %}>-- Choose Category --</option>
+                                        <option value="" disabled {% if not selected_dept_id %}selected{% endif %}>-- Choose Department --</option>
                                         {% for dept in departments %}
                                             <option value="{{ dept.id }}" {% if selected_dept_id and selected_dept_id == dept.id %}selected{% endif %}>{{ dept.name }}</option>
                                         {% endfor %}
@@ -133,13 +133,13 @@
 
                              <!-- Course Selection -->
                              <div class="col-md-6">
-                                 <label for="course_id" class="form-label fw-semibold">Select Course</label>
+                                 <label for="course_id" class="form-label fw-semibold">Select Degree Program / Course</label>
                                  <div class="input-group">
-                                     <span class="input-group-text"><i class="fas fa-book text-muted"></i></span>
+                                     <span class="input-group-text"><i class="fas fa-graduation-cap text-muted"></i></span>
                                      <select class="form-select" id="course_id" name="course_id">
-                                         <option value="" data-fee="0" {% if not selected_course_id %}selected{% endif %}>-- Choose Course (Optional) --</option>
+                                         <option value="" data-fee="0" {% if not selected_course_id %}selected{% endif %}>-- Choose Degree Program --</option>
                                          {% for course in courses %}
-                                             <option value="{{ course.id }}" data-department="{{ course.department_id }}" data-fee="{{ course.fee }}" data-duration="{{ course.duration }}" {% if selected_course_id and selected_course_id == course.id %}selected{% endif %}>{{ course.title }} ({{ course.duration }}) (Rs. {{ "{:,}".format(course.fee) }})</option>
+                                             <option value="{{ course.id }}" data-department="{{ course.department_id }}" data-fee="{{ course.fee }}" data-duration="{{ course.duration }}" {% if selected_course_id and selected_course_id == course.id %}selected{% endif %}>{{ course.title }} ({{ course.duration }}) (Fee: Rs. {{ "{:,}".format(course.fee) }})</option>
                                          {% endfor %}
                                      </select>
                                  </div>

@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{% if active_section == 'registrar' %}Office of the Registrar – FUUAST Islamabad
+{% elif active_section == 'treasurer' %}Office of the Treasurer – FUUAST Islamabad
+{% elif active_section == 'it-dept' %}IT Directorate & Campus Network – FUUAST Islamabad
+{% elif active_section == 'oric' %}Office of Research, Innovation & Commercialization (ORIC) – FUUAST
+{% elif active_section == 'qec' %}Quality Enhancement Cell (QEC) – FUUAST Islamabad
+{% elif active_section == 'examination' %}Examination Directorate – FUUAST Islamabad
+{% elif active_section == 'pnd' %}Planning & Development (P&D) – FUUAST Islamabad
+{% else %}University Administration – FUUAST Islamabad{% endif %}
+{% endblock %}
+
+{% block content %}
+{% set section_meta = {
+    'overview': ('University Administration', 'Executive Leadership, Administrative Directorates, and Academic Support Departments at FUUAST Islamabad Campus.', 'Central Administration'),
+    'registrar': ('Office of the Registrar', 'Custodian of the Common Seal, Academic Regulations, Statutory Senate/Syndicate Secretariats, and Campus HR.', 'Registrar Secretariat'),
+    'treasurer': ('Office of the Treasurer', 'Financial management, budget formulation, tuition fee accounts, student financial aid disbursals, and audits.', 'Financial Directorate'),
+    'it-dept': ('IT Directorate & Data Center', 'High-speed fiber network, LMS infrastructure, digital exams, campus biometric security, and webmail administration.', 'Information Technology'),
+    'oric': ('Research Directorate (ORIC)', 'Facilitating multidisciplinary research grants, industry partnerships, startup incubation, and patent filings.', 'Research & Commercialization'),
+    'qec': ('Quality Enhancement Cell (QEC)', 'Safeguarding HEC quality assurance standards, institutional accreditations, self-assessment reviews, and faculty training.', 'Academic Quality Assurance'),
+    'examination': ('Examination Directorate', 'Tabulation of semester examinations, degree clearance, official transcripts, and convocation award lists.', 'Controller of Examinations'),
+    'pnd': ('Planning & Development (P&D)', 'Campus master infrastructure planning, HEC development PC-1 projects, and modern physical learning facilities.', 'Infrastructure Planning'),
+    'medical-audit': ('Medical Center & Internal Audit', 'Campus primary healthcare facility and internal financial governance audit compliance.', 'Campus Services')
+} %}
+{% set sec_info = section_meta.get(active_section, section_meta['overview']) %}
+
+<!-- Page Header Hero Banner -->
+<div class="about-hero py-5">
+    <div class="container">
+        <span class="badge hero-badge-navy uppercase fw-bold mb-2 px-3 py-2">
+            <i class="fas fa-sitemap me-1"></i> {{ sec_info[2] }}
+        </span>
+        <h1 class="display-4 fw-bold text-white mb-2">{{ sec_info[0] }}</h1>
+        <p class="lead text-light max-w-700 mx-auto">{{ sec_info[1] }}</p>
+        <div class="mt-4 d-flex justify-content-center gap-3">
+            <a href="{{ url_for('student.contact') }}" class="btn btn-primary fw-bold px-4 py-2.5 rounded-pill shadow-lg">
+                <i class="fas fa-headset me-1.5"></i> Contact Administration
+            </a>
+            <a href="{{ url_for('student.about') }}" class="btn btn-outline-light fw-bold px-4 py-2.5 rounded-pill">
+                <i class="fas fa-university me-1.5"></i> Campus Governance
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <!-- Interactive Section Tabs Switcher -->
+    <div class="dept-filters-panel p-2.5 rounded-pill shadow-sm mb-5 d-flex flex-wrap justify-content-center gap-2" style="background: rgba(255, 255, 255, 0.95); border: 1.5px solid #cbd5e1;">
+        <a href="{{ url_for('student.administration', section='overview') }}" class="dept-filter-pill {% if active_section == 'overview' %}active-filter{% endif %}">
+            <i class="fas fa-th-large me-1.5"></i> Overview
+        </a>
+        <a href="{{ url_for('student.administration', section='registrar') }}" class="dept-filter-pill {% if active_section == 'registrar' %}active-filter{% endif %}">
+            <i class="fas fa-user-tie me-1.5"></i> Registrar
+        </a>
+        <a href="{{ url_for('student.administration', section='treasurer') }}" class="dept-filter-pill {% if active_section == 'treasurer' %}active-filter{% endif %}">
+            <i class="fas fa-file-invoice-dollar me-1.5"></i> Treasurer
+        </a>
+        <a href="{{ url_for('student.administration', section='it-dept') }}" class="dept-filter-pill {% if active_section == 'it-dept' %}active-filter{% endif %}">
+            <i class="fas fa-network-wired me-1.5"></i> IT Directorate
+        </a>
+        <a href="{{ url_for('student.administration', section='oric') }}" class="dept-filter-pill {% if active_section == 'oric' %}active-filter{% endif %}">
+            <i class="fas fa-microscope me-1.5"></i> ORIC
+        </a>
+        <a href="{{ url_for('student.administration', section='qec') }}" class="dept-filter-pill {% if active_section == 'qec' %}active-filter{% endif %}">
+            <i class="fas fa-award me-1.5"></i> QEC
+        </a>
+        <a href="{{ url_for('student.administration', section='examination') }}" class="dept-filter-pill {% if active_section == 'examination' %}active-filter{% endif %}">
+            <i class="fas fa-poll-h me-1.5"></i> Examination
+        </a>
+        <a href="{{ url_for('student.administration', section='pnd') }}" class="dept-filter-pill {% if active_section == 'pnd' %}active-filter{% endif %}">
+            <i class="fas fa-drafting-compass me-1.5"></i> P&D
+        </a>
+    </div>
+
+    <!-- Overview Content -->
+    {% if active_section == 'overview' %}
+    <div class="row g-4 mb-5">
+        <div class="col-lg-8">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0f172a !important;">
+                <span class="badge bg-primary uppercase fw-bold mb-2 px-3 py-1.5 align-self-start">
+                    <i class="fas fa-building me-1"></i> Governance & Administrative Wing
+                </span>
+                <h2 class="fw-bold text-navy mb-3">Executive Administration & Campus Services</h2>
+                <p class="text-secondary">The administrative offices of Federal Urdu University of Arts, Science & Technology (Islamabad Campus) ensure smooth institutional operation, policy compliance, academic excellence, and comprehensive student support services.</p>
+                <p class="text-secondary">Our dedicated administrative staff serves faculties, researchers, enrolled students, and alumni through digitized procedures, efficient grievance resolution, and transparent governance.</p>
+
+                <div class="row g-3 mt-3">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 border text-center">
+                            <i class="fas fa-user-shield text-primary fs-3 mb-2"></i>
+                            <h6 class="fw-bold text-navy mb-1">Registrar Office</h6>
+                            <small class="text-muted">Statutory Regulations & HR</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 border text-center">
+                            <i class="fas fa-coins text-primary fs-3 mb-2"></i>
+                            <h6 class="fw-bold text-navy mb-1">Treasurer Office</h6>
+                            <small class="text-muted">Fee Accounts & Financials</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 border text-center">
+                            <i class="fas fa-server text-primary fs-3 mb-2"></i>
+                            <h6 class="fw-bold text-navy mb-1">IT Directorate</h6>
+                            <small class="text-muted">LMS & Network Systems</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 bg-white" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0284c7 !important;">
+                <h5 class="fw-bold text-navy mb-3"><i class="fas fa-phone-alt text-primary me-2"></i> Administrative Helpline</h5>
+                <ul class="list-unstyled mb-4">
+                    <li class="mb-3 pb-2 border-bottom">
+                        <strong class="d-block text-navy">Campus Exchange</strong>
+                        <span class="text-secondary small">+92-51-9252861 - 64</span>
+                    </li>
+                    <li class="mb-3 pb-2 border-bottom">
+                        <strong class="d-block text-navy">Registrar Office</strong>
+                        <span class="text-secondary small">registrar@fuuastisb.edu.pk</span>
+                    </li>
+                    <li class="mb-3 pb-2 border-bottom">
+                        <strong class="d-block text-navy">Examinations Desk</strong>
+                        <span class="text-secondary small">exams@fuuastisb.edu.pk</span>
+                    </li>
+                    <li>
+                        <strong class="d-block text-navy">Campus Address</strong>
+                        <span class="text-secondary small">Kuri Model Village, 5B Mozah, Islamabad</span>
+                    </li>
+                </ul>
+                <a href="{{ url_for('student.contact') }}" class="btn btn-navy text-white fw-bold w-100 py-2.5 rounded-3">
+                    <i class="fas fa-envelope me-1.5"></i> Send Administrative Inquiry
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Detailed Specific Administrative Section -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-5" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0f172a !important;">
+        <span class="badge bg-primary uppercase fw-bold mb-2 px-3 py-1.5 align-self-start">
+            <i class="fas fa-university me-1"></i> {{ sec_info[2] }}
+        </span>
+        <h2 class="display-6 fw-bold text-navy mb-3">{{ sec_info[0] }}</h2>
+        <p class="lead text-secondary mb-4">{{ sec_info[1] }}</p>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="p-4 bg-light rounded-3 border">
+                    <h5 class="fw-bold text-navy mb-2"><i class="fas fa-check-circle text-primary me-2"></i> Key Responsibilities & Functions</h5>
+                    <ul class="text-secondary small mb-0 ps-3">
+                        <li class="mb-2">HEC and statutory compliance monitoring across academic terms.</li>
+                        <li class="mb-2">Digital documentation, student file tracking, and credentials authentication.</li>
+                        <li class="mb-2">Facilitation of campus faculties, examination schedules, and student queries.</li>
+                        <li>Automated administrative reporting via FUUAST integrated LMS.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-4 bg-light rounded-3 border">
+                    <h5 class="fw-bold text-navy mb-2"><i class="fas fa-clock text-primary me-2"></i> Office Hours & Public Dealing</h5>
+                    <p class="text-secondary small mb-2"><strong>Monday – Saturday:</strong> 08:30 AM – 04:30 PM</p>
+                    <p class="text-secondary small mb-2"><strong>Friday Prayers Break:</strong> 01:00 PM – 02:00 PM</p>
+                    <p class="text-secondary small mb-0"><strong>Location:</strong> Main Administration Block, Kuri Road, Islamabad Campus.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-top d-flex gap-3">
+            <a href="{{ url_for('student.contact') }}" class="btn btn-primary fw-bold px-4 py-2 rounded-pill">
+                <i class="fas fa-envelope me-1.5"></i> Official Inquiry
+            </a>
+            <a href="{{ url_for('student.administration', section='overview') }}" class="btn btn-outline-secondary fw-bold px-4 py-2 rounded-pill">
+                <i class="fas fa-arrow-left me-1.5"></i> Back to All Directorates
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

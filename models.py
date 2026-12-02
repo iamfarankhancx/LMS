@@ -496,3 +496,27 @@ class FeeConfiguration(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
+# Define HarassmentComplaint model for confidential online reporting
+class HarassmentComplaint(db.Model):
+    __tablename__ = 'harassment_complaints'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    tracking_code = db.Column(db.String(50), unique=True, nullable=False)
+    is_anonymous = db.Column(db.Boolean, default=False)
+    complainant_name = db.Column(db.String(120), nullable=True)
+    complainant_email = db.Column(db.String(120), nullable=True)
+    complainant_phone = db.Column(db.String(50), nullable=True)
+    student_id = db.Column(db.String(50), nullable=True)
+    department = db.Column(db.String(120), nullable=True)
+    campus = db.Column(db.String(100), nullable=False, default='Islamabad')
+    focal_person_recipient = db.Column(db.String(150), nullable=False)
+    incident_date = db.Column(db.String(50), nullable=True)
+    incident_location = db.Column(db.String(150), nullable=True)
+    complaint_category = db.Column(db.String(100), nullable=False, default='General Harassment')
+    alleged_person = db.Column(db.String(150), nullable=True)
+    description = db.Column(db.Text, nullable=False)
+    status = db.Column(db.String(50), default='Under Review')
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+

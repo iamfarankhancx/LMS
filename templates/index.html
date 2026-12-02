@@ -8,10 +8,14 @@
     <div class="container">
         <div class="row align-items-center g-5">
             <div class="col-lg-7">
-                <span class="badge bg-warning text-dark uppercase fw-bold mb-3 px-3 py-2">Federal Chartered Public University (Est. 2002)</span>
-                <h1 class="hero-title">FUUAST <br><span style="color: var(--accent-red);">Islamabad Campus</span></h1>
-                <p class="hero-subtitle">Federal Urdu University of Arts, Science & Technology offers HEC-accredited undergraduate and graduate degree programs in Computing, Engineering, Business, and Pharmacy in Islamabad.</p>
-                
+                <span class="badge hero-badge-navy uppercase fw-bold mb-3 px-3.5 py-2 rounded-pill">
+                    <i class="fas fa-university me-1.5"></i> Federal Chartered Public University (Est. 2002)
+                </span>
+                <h1 class="hero-title">FUUAST <br><span style="color: #38bdf8;">Islamabad Campus</span></h1>
+                <p class="hero-subtitle">Federal Urdu University of Arts, Science & Technology offers HEC-accredited
+                    undergraduate and graduate degree programs in Computing, Engineering, Business, and Pharmacy in
+                    Islamabad.</p>
+
                 <!-- Rotating Animated Headline Ticker -->
                 <div class="course-ticker-container">
                     <span class="ticker-label"><i class="fas fa-graduation-cap me-1"></i> Featured Programs</span>
@@ -19,17 +23,26 @@
                 </div>
 
                 <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start align-items-center">
-                    <a href="{{ url_for('student.online_registration') }}" class="btn btn-danger btn-lg fw-bold px-4 shadow-sm w-100 w-sm-auto"><i class="fas fa-edit me-2"></i> Online Admission</a>
-                    <a href="{{ url_for('student.our_courses') }}" class="btn btn-outline-light btn-lg fw-bold px-4 w-100 w-sm-auto"><i class="fas fa-book-open me-2"></i> Explore Programs</a>
-                    <a href="{{ url_for('student.about') }}" class="btn btn-warning btn-lg fw-bold text-dark px-4 w-100 w-sm-auto"><i class="fas fa-map-marker-alt me-2"></i> Campus & Location</a>
+                    <a href="{{ url_for('student.our_courses') }}"
+                        class="btn btn-hero-primary btn-lg fw-bold px-4 w-100 w-sm-auto rounded-pill shadow-lg"
+                        style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important; border: 1.5px solid #38bdf8 !important; color: #ffffff !important;">
+                        <i class="fas fa-graduation-cap me-2 text-white"></i> Explore Academics
+                    </a>
+                    <a href="javascript:void(0)" onclick="openCampusLocationMap(event)" data-bs-toggle="modal" data-bs-target="#locationMapModal"
+                        class="btn btn-hero-primary btn-lg fw-bold px-4 w-100 w-sm-auto rounded-pill shadow-lg"
+                        style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important; border: 1.5px solid #38bdf8 !important; color: #ffffff !important;">
+                        <i class="fas fa-map-marked-alt me-2 text-white"></i> Campus Location Map
+                    </a>
                 </div>
             </div>
 
             <div class="col-lg-5">
                 <div class="position-relative">
-                    <div class="bg-white p-4 rounded-3 border shadow-lg text-dark">
+                    <div class="bg-white p-4 rounded-4 border shadow-lg text-dark" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0284c7 !important;">
                         <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
-                            <span class="badge bg-danger rounded-circle p-3"><i class="fas fa-university fa-2x"></i></span>
+                            <span class="badge rounded-circle p-3" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: #ffffff;">
+                                <i class="fas fa-university fa-2x"></i>
+                            </span>
                             <div>
                                 <h5 class="fw-bold mb-0">HEC Recognized University</h5>
                                 <small class="text-muted">Federal Urdu University of Arts, Science & Tech</small>
@@ -38,14 +51,17 @@
 
                         <div class="mb-3">
                             <label class="form-label fw-bold small text-uppercase text-muted">Academic Credentials & Clearance Desk</label>
-                            <p class="text-secondary small mb-3">Enrolled students and graduates can request official transcripts, degree clearance, and verify credentials online.</p>
-                            <a href="{{ url_for('student.certificate_form') }}" class="btn btn-navy text-white fw-bold w-100 py-2.5">
-                                <i class="fas fa-file-signature me-1"></i> Degree Clearance & Verification
+                            <p class="text-secondary small mb-3">Enrolled students and graduates can request official
+                                transcripts, degree clearance, and verify credentials online.</p>
+                            <a href="{{ url_for('student.certificate_form') }}"
+                                class="btn btn-hero-primary text-white fw-bold w-100 py-2.5 rounded-3 shadow-sm">
+                                <i class="fas fa-file-signature me-1.5"></i> Degree Clearance & Verification
                             </a>
                         </div>
 
                         <div class="pt-2 border-top">
-                            <small class="text-muted"><i class="fas fa-phone-alt text-warning me-1"></i> Campus Desk: <strong>+92-51-9252861</strong> | Kuri Road, Islamabad</small>
+                            <small class="text-muted"><i class="fas fa-phone-alt text-primary me-1"></i> Campus Desk:
+                                <strong>+92-51-9252861</strong> | <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#locationMapModal" class="text-primary text-decoration-none fw-bold hover-sky"><i class="fas fa-map-marker-alt text-info me-1"></i> Kuri Road, Islamabad</a></small>
                         </div>
                     </div>
                 </div>
@@ -53,6 +69,21 @@
         </div>
     </div>
 </section>
+
+<!-- Official Campus Notice & Live Bulletin Ticker -->
+<div class="container position-relative">
+    <div class="campus-bulletin-bar">
+        <span class="bulletin-badge"><i class="fas fa-bullhorn"></i> Campus Notice</span>
+        <div class="bulletin-ticker-content" id="bulletinTicker">
+            <span>📢 <strong>Admissions Open:</strong> Fall/Spring 2026-2027 Morning & Evening Degree Programs across Computing, Engineering, Business & Pharmacy.</span>
+        </div>
+        <a href="{{ url_for('student.admissions') }}"
+            class="btn btn-hero-primary btn-sm fw-bold rounded-pill text-nowrap d-none d-md-inline-block text-white shadow-sm"
+            style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important; border: 1.5px solid #38bdf8 !important; color: #ffffff !important; padding: 6px 18px !important;">
+            <i class="fas fa-external-link-alt me-1 text-white"></i> Admissions Desk
+        </a>
+    </div>
+</div>
 
 <!-- Statistics Counters -->
 <section class="stats-section">
@@ -60,52 +91,239 @@
         <div class="row g-4">
             <div class="col-md-3 col-6">
                 <div class="stat-box">
-                    <div class="stat-number">5,000+</div>
+                    <div class="stat-number text-sky">5,000+</div>
                     <div class="stat-label">Students Enrolled</div>
                 </div>
             </div>
             <div class="col-md-3 col-6">
                 <div class="stat-box">
-                    <div class="stat-number text-danger">25+</div>
+                    <div class="stat-number text-sky">30+</div>
                     <div class="stat-label">Degree Programs</div>
                 </div>
             </div>
             <div class="col-md-3 col-6">
                 <div class="stat-box">
-                    <div class="stat-number text-teal">2002</div>
+                    <div class="stat-number text-sky-light">2002</div>
                     <div class="stat-label">Established Year</div>
                 </div>
             </div>
             <div class="col-md-3 col-6">
                 <div class="stat-box">
-                    <div class="stat-number text-warning">100%</div>
-                    <div class="stat-label">HEC Recognized</div>
+                    <div class="stat-number text-sky" style="font-size: 2.1rem; letter-spacing: -0.5px;">
+                        <i class="fas fa-award me-1"></i>HEC
+                    </div>
+                    <div class="stat-label">Recognized University</div>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Our Department Categories -->
-<section class="py-5 bg-light">
-    <div class="container py-4">
+<!-- Why Choose FUUAST Islamabad (Official Highlights & Features) -->
+<section class="why-fuuast-section">
+    <div class="container">
         <div class="text-center max-w-700 mx-auto mb-5">
-            <h2 class="display-6 fw-bold text-navy">Our Academic Faculties & Departments</h2>
-            <p class="text-secondary">Explore diverse undergraduate and graduate departments at Federal Urdu University (FUUAST) Islamabad Campus.</p>
+            <span class="badge bg-primary uppercase fw-bold mb-2 px-3 py-1.5"><i class="fas fa-star me-1"></i> Why FUUAST Islamabad</span>
+            <h2 class="display-6 fw-bold text-navy">Excellence in Higher Education & Innovation</h2>
+            <p class="text-secondary">Empowering future leaders through HEC-accredited degree curricula, state-of-the-art research laboratories, and distinguished academic mentorship.</p>
         </div>
 
         <div class="row g-4">
-            {% for dept in departments %}
-            <div class="col-lg-4 col-md-6">
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <i class="fas {{ dept.icon }}"></i>
+            <div class="col-lg-3 col-md-6">
+                <div class="why-feature-card">
+                    <div class="why-feature-icon">
+                        <i class="fas fa-university"></i>
                     </div>
-                    <h4 class="fw-bold mb-2">{{ dept.name }}</h4>
-                    <p class="text-secondary small mb-3">{{ dept.description }}</p>
+                    <h5 class="fw-bold text-navy mb-2">Federal Chartered (2002)</h5>
+                    <p class="text-secondary small mb-0">Chartered by the Federal Government of Pakistan, offering nationwide recognized degrees accredited by HEC in top category.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="why-feature-card">
+                    <div class="why-feature-icon">
+                        <i class="fas fa-microscope"></i>
+                    </div>
+                    <h5 class="fw-bold text-navy mb-2">High-Tech Labs & ORIC</h5>
+                    <p class="text-secondary small mb-0">Mathematical Sciences Research Centre, Computing AI Clusters, Pharmaceutical formulations, and innovation incubators.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="why-feature-card">
+                    <div class="why-feature-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <h5 class="fw-bold text-navy mb-2">Doctoral & Research Faculty</h5>
+                    <p class="text-secondary small mb-0">Distinguished PhD faculty members, published researchers, and active academic mentorship for undergraduate and postgraduates.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="why-feature-card">
+                    <div class="why-feature-icon">
+                        <i class="fas fa-hand-holding-usd"></i>
+                    </div>
+                    <h5 class="fw-bold text-navy mb-2">Affordable & Scholarships</h5>
+                    <p class="text-secondary small mb-0">Subsidized public university semester fee structure, merit scholarships, HEC Need-Based assistance, and Ehsaas grants.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Our Academic Faculties & Departments -->
+{% set faculty_map = {
+'CS_SE': 'Faculty of Computing & IT',
+'ENG': 'Faculty of Engineering & Technology',
+'BBA': 'Faculty of Business Administration',
+'COMM': 'Faculty of Commerce & Finance',
+'ECON': 'Faculty of Economics',
+'PHARM': 'Faculty of Pharmacy',
+'PHYS': 'Faculty of Science & Technology',
+'MATH': 'Faculty of Science & Technology',
+'ENG_LIT': 'Faculty of Arts & Humanities',
+'IR': 'Faculty of Social Sciences & IR',
+'MASSCOMM': 'Faculty of Arts & Media Studies',
+'URDU': 'Faculty of Arts & Literature',
+'ISLAM': 'Faculty of Islamic Studies'
+} %}
+
+{% set cat_map = {
+'CS_SE': 'computing',
+'ENG': 'engineering',
+'BBA': 'business',
+'COMM': 'business',
+'ECON': 'business',
+'PHARM': 'science',
+'PHYS': 'science',
+'MATH': 'science',
+'ENG_LIT': 'arts',
+'IR': 'arts',
+'MASSCOMM': 'arts',
+'URDU': 'arts',
+'ISLAM': 'arts'
+} %}
+
+{% set dept_images = {
+'CS_SE': 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=700&auto=format&fit=crop&q=80',
+'ENG': 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=700&auto=format&fit=crop&q=80',
+'BBA': 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=700&auto=format&fit=crop&q=80',
+'COMM': 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=700&auto=format&fit=crop&q=80',
+'ECON': 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=700&auto=format&fit=crop&q=80',
+'PHARM': 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=700&auto=format&fit=crop&q=80',
+'PHYS': 'https://images.unsplash.com/photo-1636466497217-26a8cbeaf0aa?w=700&auto=format&fit=crop&q=80',
+'MATH': 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=700&auto=format&fit=crop&q=80',
+'ENG_LIT': 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?w=700&auto=format&fit=crop&q=80',
+'IR': 'https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?w=700&auto=format&fit=crop&q=80',
+'MASSCOMM': 'https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=700&auto=format&fit=crop&q=80',
+'URDU': 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=700&auto=format&fit=crop&q=80',
+'ISLAM': 'https://images.unsplash.com/photo-1564769625905-50e93615e769?w=700&auto=format&fit=crop&q=80'
+} %}
+
+<section class="py-5 academic-departments-section position-relative" id="academic-departments">
+    <div class="container py-4">
+        <div class="text-center max-w-700 mx-auto mb-4">
+            <span class="badge hero-badge-navy uppercase fw-bold mb-2 px-3 py-1.5 rounded-pill"><i class="fas fa-university me-1"></i>
+                FUUAST Islamabad</span>
+            <h2 class="display-6 fw-bold text-navy">Our Academic Faculties & Departments</h2>
+            <p class="text-secondary">Explore diverse undergraduate and graduate degree departments at Federal Urdu University
+                (FUUAST) Islamabad Campus.</p>
+        </div>
+
+        <!-- Interactive Department Filter Tabs -->
+        <div class="homepage-filters-container">
+            <button type="button" class="dept-cat-btn active-cat" onclick="filterDeptCategory('all', this)">
+                <i class="fas fa-th-large"></i> All Faculties ({{ departments|length }})
+            </button>
+            <button type="button" class="dept-cat-btn" onclick="filterDeptCategory('computing', this)">
+                <i class="fas fa-laptop-code"></i> Computing & IT
+            </button>
+            <button type="button" class="dept-cat-btn" onclick="filterDeptCategory('engineering', this)">
+                <i class="fas fa-microchip"></i> Engineering
+            </button>
+            <button type="button" class="dept-cat-btn" onclick="filterDeptCategory('business', this)">
+                <i class="fas fa-chart-line"></i> Business & Economics
+            </button>
+            <button type="button" class="dept-cat-btn" onclick="filterDeptCategory('science', this)">
+                <i class="fas fa-flask"></i> Sciences & Pharmacy
+            </button>
+            <button type="button" class="dept-cat-btn" onclick="filterDeptCategory('arts', this)">
+                <i class="fas fa-book-reader"></i> Arts & Humanities
+            </button>
+        </div>
+
+        <div class="row g-4" id="departmentsGrid">
+            {% for dept in departments %}
+            <div class="col-lg-4 col-md-6 dept-card-wrapper" data-category="{{ cat_map.get(dept.code, 'other') }}">
+                <div class="card h-100 academic-dept-card d-flex flex-column">
+                    <!-- Department Cover Image & Visual Banner -->
+                    {% set dept_img = dept_images.get(dept.code, 'https://images.unsplash.com/photo-1523050854-010df375a5cd?w=700&auto=format&fit=crop&q=80') %}
+                    <div class="dept-card-cover position-relative overflow-hidden" style="height: 150px;">
+                        <img src="{{ dept_img }}" alt="{{ dept.name }}" class="dept-cover-img"
+                            style="width: 100%; height: 100%; object-fit: cover;">
+                        <div class="dept-cover-overlay"></div>
+                        <div class="position-absolute top-0 end-0 p-2.5">
+                            <span class="badge bg-primary text-white fw-bold px-2.5 py-1 shadow-sm font-monospace" style="font-size: 0.72rem; backdrop-filter: blur(4px);">
+                                <i class="fas fa-university me-1"></i>{{ dept.code }}
+                            </span>
+                        </div>
+                        <div class="position-absolute bottom-0 start-0 p-3 w-100 d-flex align-items-center justify-content-between">
+                            <span class="faculty-tag-pill">
+                                {{ faculty_map.get(dept.code, 'FUUAST Faculty') }}
+                            </span>
+                            <span class="badge px-2.5 py-1 fw-bold font-monospace shadow-sm" style="background: rgba(15, 23, 42, 0.92); color: #ffffff !important; border: 1.5px solid #38bdf8; backdrop-filter: blur(8px); font-size: 0.72rem; letter-spacing: 0.4px;">
+                                <i class="fas fa-check-circle me-1" style="color: #38bdf8;"></i>HEC Recognized
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="dept-icon-sq flex-shrink-0">
+                                <i class="fas {{ dept.icon | default('fa-graduation-cap') }}"></i>
+                            </div>
+                            <h4 class="fw-bold mb-0 text-navy" style="font-size: 1.15rem; line-height: 1.35;">{{ dept.name }}</h4>
+                        </div>
+                        <p class="text-secondary small mb-3 flex-grow-1" style="line-height: 1.6;">{{ dept.description }}</p>
+
+                        <!-- Programs Preview List -->
+                        {% if dept.courses %}
+                        <div class="mb-3 pt-2.5 border-top">
+                            <small class="fw-bold text-muted text-uppercase d-block mb-1.5"
+                                style="font-size: 0.72rem; letter-spacing: 0.5px;">Offered Programs ({{
+                                dept.courses|length }}):</small>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for course in dept.courses[:3] %}
+                                <span class="program-chip">
+                                    {{ course.title.split('(')[0].strip() }}
+                                </span>
+                                {% endfor %}
+                                {% if dept.courses|length > 3 %}
+                                <span class="badge bg-secondary-subtle text-secondary small px-2 py-1"
+                                    style="font-size: 0.73rem;">+{{ dept.courses|length - 3 }} more</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Action Button - High Contrast Theme Blue Button -->
+                        <div class="pt-3 border-top mt-auto">
+                            <a href="{{ url_for('student.our_courses', dept_id=dept.id) }}"
+                                class="btn btn-hero-primary text-white fw-bold w-100 py-2.5 rounded-3 shadow-sm d-flex align-items-center justify-content-center">
+                                <i class="fas fa-graduation-cap me-2 text-white fs-6"></i>
+                                <span>View Academic Programs</span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
             {% endfor %}
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="{{ url_for('student.our_courses') }}"
+                class="btn btn-browse-catalog px-5 py-3 rounded-pill fs-6 d-inline-flex align-items-center shadow-lg">
+                <i class="fas fa-graduation-cap me-2.5 fs-5"></i>
+                <span class="catalog-btn-text">Browse Complete University Academics Catalog</span>
+            </a>
         </div>
     </div>
 </section>
@@ -114,10 +332,19 @@
 <section class="py-5 bg-navy text-white text-center">
     <div class="container py-4">
         <h2 class="fw-bold display-6 mb-3">Ready to Begin Your Higher Education Journey?</h2>
-        <p class="lead text-light mb-4 max-w-700 mx-auto">Enroll today at FUUAST Islamabad Campus or contact our admission office for batch schedules, merit lists, and fee structures.</p>
+        <p class="lead text-light mb-4 max-w-700 mx-auto">Enroll today at FUUAST Islamabad Campus or contact our
+            admission office for batch schedules, merit lists, and fee structures.</p>
         <div class="d-flex flex-column flex-sm-row justify-content-center gap-3 align-items-center">
-            <a href="{{ url_for('student.online_registration') }}" class="btn btn-danger btn-lg fw-bold px-4 w-100 w-sm-auto"><i class="fas fa-user-plus me-2"></i> Online Admission</a>
-            <a href="{{ url_for('student.contact') }}" class="btn btn-outline-light btn-lg fw-bold px-4 w-100 w-sm-auto"><i class="fas fa-headset me-2"></i> Contact Campus</a>
+            <a href="{{ url_for('student.online_registration') }}"
+                class="btn btn-hero-primary btn-lg fw-bold px-4 w-100 w-sm-auto rounded-pill shadow-sm"
+                style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important; border: 1.5px solid #38bdf8 !important; color: #ffffff !important;">
+                <i class="fas fa-user-plus me-2 text-white"></i> Online Admission
+            </a>
+            <a href="{{ url_for('student.contact') }}"
+                class="btn btn-hero-primary btn-lg fw-bold px-4 w-100 w-sm-auto rounded-pill shadow-sm"
+                style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important; border: 1.5px solid #38bdf8 !important; color: #ffffff !important;">
+                <i class="fas fa-headset me-2 text-white"></i> Contact Campus
+            </a>
         </div>
     </div>
 </section>
@@ -148,6 +375,45 @@
                 tickerEl.style.opacity = '1';
             }, 300);
         }, 2200);
+    }
+
+    // Official Campus Notices Bulletin Ticker
+    const notices = [
+        "📢 <strong>Admissions Open:</strong> Fall/Spring 2026-2027 Morning & Evening Degree Programs across Computing, Engineering, Business & Pharmacy.",
+        "🎓 <strong>Degree Clearance:</strong> Enrolled students and graduates can apply online for Attestation and Degree Verification.",
+        "🔬 <strong>Research Directorate (ORIC):</strong> Competitive National & International Research Funding Grants open for Faculty and MS Scholars.",
+        "📜 <strong>Examination Notice:</strong> External Candidate Registration forms and Madaris degree equivalence schedules published."
+    ];
+    let noticeIdx = 0;
+    const bulletinEl = document.getElementById("bulletinTicker");
+    if (bulletinEl) {
+        setInterval(() => {
+            noticeIdx = (noticeIdx + 1) % notices.length;
+            bulletinEl.style.opacity = '0';
+            setTimeout(() => {
+                bulletinEl.innerHTML = notices[noticeIdx];
+                bulletinEl.style.opacity = '1';
+            }, 300);
+        }, 3600);
+    }
+
+    // Client-side instant Category Filter for Academic Departments
+    function filterDeptCategory(cat, btn) {
+        document.querySelectorAll('.dept-cat-btn').forEach(b => b.classList.remove('active-cat'));
+        if (btn) btn.classList.add('active-cat');
+
+        const cards = document.querySelectorAll('.dept-card-wrapper');
+        cards.forEach(card => {
+            const cardCat = card.getAttribute('data-category');
+            if (cat === 'all' || cardCat === cat) {
+                card.style.display = 'block';
+                card.classList.remove('animated-item');
+                void card.offsetWidth; // trigger reflow
+                card.classList.add('animated-item');
+            } else {
+                card.style.display = 'none';
+            }
+        });
     }
 </script>
 {% endblock %}

@@ -1,0 +1,468 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{% if active_section == 'morning' %}Admission Morning 2026-2027 – FUUAST Islamabad
+{% elif active_section == 'evening' %}Admission Evening 2026-2027 – FUUAST Islamabad
+{% elif active_section == 'postgraduate' %}MS / MPhil & PhD Admissions 2026 – FUUAST Islamabad
+{% elif active_section == 'fee-structure' %}Fee Structure (Morning & Evening) – FUUAST Islamabad
+{% elif active_section == 'private' %}Private Registration & Degree Equivalence – FUUAST Islamabad
+{% elif active_section == 'foreign-students' %}Admission for Foreign Students – FUUAST Islamabad
+{% else %}University Admissions 2026-2027 – FUUAST Islamabad{% endif %}
+{% endblock %}
+
+{% block content %}
+{% set section_meta = {
+    'overview': ('University Admissions 2026-2027', 'Official HEC-accredited degree admissions in Islamabad Campus across Computing, Engineering, Business, Pharmacy, Science & Arts.', 'Admission Portal Desk'),
+    'morning': ('Admission Morning Batch 2026-2027', 'Regular Morning Undergraduate and Graduate Degree Programs with State-of-the-Art Labs & Experienced Faculty.', 'Regular Morning Shift'),
+    'evening': ('Admission Evening Batch 2026-2027', 'Flexible Evening Professional Degree Programs designed for Working Executives and Career Aspirants.', 'Executive Evening Shift'),
+    'postgraduate': ('MS, MPhil & PhD Admissions 2026', 'Rigorous Doctoral & Master Research Programs with Active Research Supervisors and Modern Innovation Centers.', 'Research & Graduate Studies'),
+    'fee-structure': ('Official University Fee Structure', 'Transparent, Affordable, and HEC-Compliant Semester Fee Schedules for Morning and Evening Degree Programs.', 'Fee Schedule & Financials'),
+    'private': ('Private Degree Registration', 'External Degree Candidacy for B.A, B.Sc & M.A under the Academic Supervision and Examination Charter of FUUAST.', 'External Examination Desk'),
+    'foreign-students': ('Admission for Foreign Students', 'Dedicated International Admissions Desk assisting Overseas and International Scholars with HEC NOC and Visa Formalities.', 'International Student Desk')
+} %}
+{% set sec_info = section_meta.get(active_section, section_meta['overview']) %}
+
+<!-- Page Header Hero Banner -->
+<div class="about-hero py-5">
+    <div class="container">
+        <span class="badge hero-badge-navy uppercase fw-bold mb-3 px-3.5 py-2 rounded-pill">
+            <i class="fas fa-university me-1.5"></i> {{ sec_info[2] }}
+        </span>
+        <h1 class="display-4 fw-bold text-white mb-2">{{ sec_info[0] }}</h1>
+        <p class="lead text-light max-w-700 mx-auto">{{ sec_info[1] }}</p>
+        <div class="mt-4 d-flex justify-content-center gap-3">
+            <a href="{{ url_for('student.online_registration') }}" class="btn btn-hero-primary fw-bold px-4 py-2.5 rounded-pill shadow-lg">
+                <i class="fas fa-user-plus me-1.5"></i> Apply for Online Admission
+            </a>
+            <a href="{{ url_for('student.contact') }}" class="btn btn-outline-light fw-bold px-4 py-2.5 rounded-pill">
+                <i class="fas fa-headset me-1.5"></i> Admission Helpline
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+
+    <!-- Interactive Navigation Tabs Switcher -->
+    <div class="dept-filters-panel p-2.5 rounded-pill shadow-sm mb-5 d-flex flex-wrap justify-content-center gap-2" style="background: rgba(255, 255, 255, 0.95); border: 1.5px solid #cbd5e1;">
+        <a href="{{ url_for('student.admissions', section='overview') }}" class="dept-filter-pill {% if active_section == 'overview' %}active-filter{% endif %}">
+            <i class="fas fa-th-large me-1.5"></i> Overview & Guide
+        </a>
+        <a href="{{ url_for('student.admissions', section='morning') }}" class="dept-filter-pill {% if active_section == 'morning' %}active-filter{% endif %}">
+            <i class="fas fa-sun me-1.5"></i> Morning Programs
+        </a>
+        <a href="{{ url_for('student.admissions', section='evening') }}" class="dept-filter-pill {% if active_section == 'evening' %}active-filter{% endif %}">
+            <i class="fas fa-moon me-1.5"></i> Evening Programs
+        </a>
+        <a href="{{ url_for('student.admissions', section='postgraduate') }}" class="dept-filter-pill {% if active_section == 'postgraduate' %}active-filter{% endif %}">
+            <i class="fas fa-user-graduate me-1.5"></i> MS / PhD Admissions
+        </a>
+        <a href="{{ url_for('student.admissions', section='fee-structure') }}" class="dept-filter-pill {% if active_section == 'fee-structure' %}active-filter{% endif %}">
+            <i class="fas fa-file-invoice-dollar me-1.5"></i> Fee Structure
+        </a>
+        <a href="{{ url_for('student.admissions', section='private') }}" class="dept-filter-pill {% if active_section == 'private' %}active-filter{% endif %}">
+            <i class="fas fa-user-clock me-1.5"></i> Private Registration
+        </a>
+        <a href="{{ url_for('student.admissions', section='foreign-students') }}" class="dept-filter-pill {% if active_section == 'foreign-students' %}active-filter{% endif %}">
+            <i class="fas fa-globe me-1.5"></i> Foreign Students
+        </a>
+    </div>
+
+    <!-- ==========================================
+         TAB 1: ADMISSIONS OVERVIEW
+         ========================================== -->
+    {% if active_section == 'overview' %}
+    <div class="row g-4 mb-5">
+        <div class="col-lg-8">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0284c7 !important;">
+                <span class="badge hero-badge-navy uppercase fw-bold mb-2 px-3 py-1.5 rounded-pill align-self-start">
+                    <i class="fas fa-calendar-alt me-1 text-info"></i> Academic Session 2026-2027
+                </span>
+                <h2 class="fw-bold text-navy mb-3">Admission Notice & Application Process</h2>
+                <p class="text-secondary">Applications are officially invited for admission to Undergraduate (BS/Pharm-D), Postgraduate (MS/MPhil), and Doctoral (PhD) degree programs at Federal Urdu University of Arts, Science & Technology (Islamabad Campus).</p>
+                <p class="text-secondary">Admission is open on competitive merit to all candidates residing in Pakistan, Azad Jammu & Kashmir, Gilgit-Baltistan, and abroad regardless of gender, race, or religion.</p>
+
+                <div class="row g-3 my-3">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 border text-center">
+                            <i class="fas fa-laptop-code text-primary fs-3 mb-2"></i>
+                            <h6 class="fw-bold text-navy mb-1">Step 1: Online Form</h6>
+                            <small class="text-muted">Fill student details and select degree program</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 border text-center">
+                            <i class="fas fa-file-invoice text-info fs-3 mb-2"></i>
+                            <h6 class="fw-bold text-navy mb-1">Step 2: Challan / Fee</h6>
+                            <small class="text-muted">Generate official bank admission fee slip</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 border text-center">
+                            <i class="fas fa-check-circle text-primary fs-3 mb-2"></i>
+                            <h6 class="fw-bold text-navy mb-1">Step 3: Merit List</h6>
+                            <small class="text-muted">Check admission desk & confirmation notice</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 mt-3">
+                    <a href="{{ url_for('student.online_registration') }}" class="btn btn-hero-primary fw-bold px-4 py-2.5 rounded-pill shadow-sm" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important; border: 1.5px solid #38bdf8 !important; color: #ffffff !important;">
+                        <i class="fas fa-arrow-right me-1 text-white"></i> Apply in Online Portal
+                    </a>
+                    <a href="{{ url_for('student.admissions', section='fee-structure') }}" class="btn btn-outline-primary fw-bold px-4 py-2.5 rounded-pill" style="border: 1.5px solid #0284c7; color: #0284c7;">
+                        <i class="fas fa-coins me-1 text-primary"></i> View Fee Structure
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4" style="border: 1px solid #e2e8f0 !important;">
+                <h5 class="fw-bold text-navy mb-3"><i class="fas fa-clock text-primary me-2"></i> Important Admission Dates</h5>
+                <ul class="list-unstyled mb-0">
+                    <li class="py-2.5 border-bottom d-flex justify-content-between align-items-center">
+                        <span class="text-secondary small">Online Portal Opening:</span>
+                        <strong class="text-navy small">Open Now</strong>
+                    </li>
+                    <li class="py-2.5 border-bottom d-flex justify-content-between align-items-center">
+                        <span class="text-secondary small">Last Date for Form:</span>
+                        <strong class="text-primary small">Rolling Admissions</strong>
+                    </li>
+                    <li class="py-2.5 border-bottom d-flex justify-content-between align-items-center">
+                        <span class="text-secondary small">Merit List Display:</span>
+                        <strong class="text-navy small">Within 3 Working Days</strong>
+                    </li>
+                    <li class="py-2.5 d-flex justify-content-between align-items-center">
+                        <span class="text-secondary small">Classes Commencement:</span>
+                        <strong class="text-success small">Scheduled per Batch</strong>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border: 1.5px solid rgba(56, 189, 248, 0.3) !important;">
+                <h6 class="fw-bold mb-2" style="color: #38bdf8;"><i class="fas fa-phone-alt me-2 text-info"></i> Admissions Office Desk</h6>
+                <p class="small text-light mb-3">Visit the Admission Directorate at Kuri Road, Islamabad for queries regarding quotas, migration, and merit lists.</p>
+                <div class="small text-light-50 mb-1"><i class="fas fa-phone me-1.5 text-info"></i> +92-51-9252861 - 64</div>
+                <div class="small text-light-50"><i class="fas fa-envelope me-1.5 text-info"></i> admissions@fuuastisb.edu.pk</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ==========================================
+         TAB 2: MORNING PROGRAMS
+         ========================================== -->
+    {% if active_section == 'morning' %}
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-lg-5 bg-white mb-5" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0284c7 !important;">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+            <div>
+                <span class="badge hero-badge-navy uppercase fw-bold mb-1 px-3 py-1.5 rounded-pill"><i class="fas fa-sun me-1"></i> Shift Timing: 8:30 AM – 1:30 PM</span>
+                <h2 class="display-6 fw-bold text-navy mb-1">Morning Degree Programs (2026-2027)</h2>
+                <p class="text-secondary mb-0">Full-time HEC-recognized regular undergraduate degree programs in Islamabad Campus.</p>
+            </div>
+            <a href="{{ url_for('student.online_registration', preferred_shift='Morning') }}" class="btn btn-hero-primary text-white fw-bold px-4 py-2.5 rounded-pill shadow-sm">
+                <i class="fas fa-pen-nib me-1.5"></i> Apply for Morning
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for dept in departments %}
+            <div class="col-md-6 col-lg-4">
+                <div class="p-3.5 bg-light rounded-3 border h-100 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-2.5 mb-2">
+                        <div class="dept-icon-sq flex-shrink-0" style="width: 40px; height: 40px; font-size: 1.1rem;">
+                            <i class="fas {{ dept.icon | default('fa-graduation-cap') }}"></i>
+                        </div>
+                        <h6 class="fw-bold text-navy mb-0" style="font-size: 0.98rem;">{{ dept.name }}</h6>
+                    </div>
+                    <ul class="ps-3 small text-secondary mb-3 flex-grow-1">
+                        {% for course in dept.courses %}
+                        <li>{{ course.title }} ({{ course.duration }})</li>
+                        {% endfor %}
+                    </ul>
+                    <div class="pt-2 border-top d-flex justify-content-between align-items-center">
+                        <span class="badge bg-success-subtle text-success small font-monospace">Merit Based</span>
+                        <a href="{{ url_for('student.online_registration', dept_id=dept.id, preferred_shift='Morning') }}" class="btn btn-sm btn-hero-primary fw-bold text-white px-3 py-1 rounded-pill shadow-xs" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important; border: 1.5px solid #38bdf8 !important; color: #ffffff !important;">Apply</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ==========================================
+         TAB 3: EVENING PROGRAMS
+         ========================================== -->
+    {% if active_section == 'evening' %}
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-lg-5 bg-white mb-5" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0284c7 !important;">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+            <div>
+                <span class="badge hero-badge-navy text-white uppercase fw-bold mb-1 px-3 py-1.5 rounded-pill"><i class="fas fa-moon me-1 text-info"></i> Shift Timing: 2:00 PM – 7:00 PM</span>
+                <h2 class="display-6 fw-bold text-navy mb-1">Evening Degree Programs (2026-2027)</h2>
+                <p class="text-secondary mb-0">Designed for working executives, professionals, and students seeking flexible study hours.</p>
+            </div>
+            <a href="{{ url_for('student.online_registration', preferred_shift='Evening') }}" class="btn btn-hero-primary text-white fw-bold px-4 py-2.5 rounded-pill shadow-sm" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important; border: 1.5px solid #38bdf8 !important; color: #ffffff !important;">
+                <i class="fas fa-pen-nib me-1.5 text-white"></i> Apply for Evening
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <h5 class="fw-bold text-navy mb-3"><i class="fas fa-briefcase text-primary me-2"></i> Evening Shift Advantages</h5>
+                <ul class="text-secondary small mb-4">
+                    <li class="mb-2"><strong>Equivalent Charter:</strong> Same degree and curriculum accredited by HEC and statutory regulatory councils.</li>
+                    <li class="mb-2"><strong>Professional Cohort:</strong> Study alongside working executives from government, telecom, IT industry, and financial institutes.</li>
+                    <li class="mb-2"><strong>Transport & Library:</strong> Full access to campus labs, digital library, and transport routes during evening hours.</li>
+                </ul>
+            </div>
+            <div class="col-lg-6">
+                <h5 class="fw-bold text-navy mb-3"><i class="fas fa-graduation-cap text-info me-2"></i> Popular Evening Tracks</h5>
+                <div class="row g-2">
+                    <div class="col-sm-6"><div class="p-3 bg-light rounded-3 border"><strong class="text-navy d-block">BS Computer Science (BSCS)</strong><small class="text-muted">4 Years / 8 Semesters</small></div></div>
+                    <div class="col-sm-6"><div class="p-3 bg-light rounded-3 border"><strong class="text-navy d-block">BBA (Honors)</strong><small class="text-muted">4 Years / 8 Semesters</small></div></div>
+                    <div class="col-sm-6"><div class="p-3 bg-light rounded-3 border"><strong class="text-navy d-block">BS Economics & Finance</strong><small class="text-muted">4 Years / 8 Semesters</small></div></div>
+                    <div class="col-sm-6"><div class="p-3 bg-light rounded-3 border"><strong class="text-navy d-block">BS Software Engineering</strong><small class="text-muted">4 Years / 8 Semesters</small></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ==========================================
+         TAB 4: MS & PHD ADMISSIONS
+         ========================================== -->
+    {% if active_section == 'postgraduate' %}
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-lg-5 bg-white mb-5" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0284c7 !important;">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+            <div>
+                <span class="badge hero-badge-navy uppercase fw-bold mb-1 px-3 py-1.5 rounded-pill"><i class="fas fa-user-graduate me-1"></i> Graduate & Research Studies</span>
+                <h2 class="display-6 fw-bold text-navy mb-1">MS, MPhil & PhD Admissions (2026)</h2>
+                <p class="text-secondary mb-0">High-impact research degree programs supervised by approved doctoral supervisors.</p>
+            </div>
+            <a href="{{ url_for('student.online_registration') }}" class="btn btn-hero-primary text-white fw-bold px-4 py-2.5 rounded-pill shadow-sm">
+                <i class="fas fa-file-alt me-1.5"></i> Apply for Research Track
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <h5 class="fw-bold text-navy mb-3">MS / MPhil Programs (2 Years)</h5>
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item px-0 d-flex justify-content-between"><span>MS Computer Science (MSCS)</span><strong class="text-navy">16 Years Edu + GAT 50%</strong></li>
+                    <li class="list-group-item px-0 d-flex justify-content-between"><span>MS Software Engineering (MSSE)</span><strong class="text-navy">BSSE / BSCS + GAT 50%</strong></li>
+                    <li class="list-group-item px-0 d-flex justify-content-between"><span>MBA (1.5 / 2 Years)</span><strong class="text-navy">BBA / Equivalent + GAT 50%</strong></li>
+                    <li class="list-group-item px-0 d-flex justify-content-between"><span>MS Electrical Engineering</span><strong class="text-navy">PEC Accredited BE/BSc + GAT</strong></li>
+                    <li class="list-group-item px-0 d-flex justify-content-between"><span>MS Applied Physics</span><strong class="text-navy">BS Physics + GAT 50%</strong></li>
+                    <li class="list-group-item px-0 d-flex justify-content-between"><span>MS Mathematical Sciences</span><strong class="text-navy">BS Math + GAT 50%</strong></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-6">
+                <h5 class="fw-bold text-navy mb-3">Doctor of Philosophy (PhD) Programs (3-5 Years)</h5>
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item px-0 d-flex justify-content-between"><span>PhD Computer Science</span><strong class="text-primary">MS/MPhil (CGPA 3.0) + GAT-Subject</strong></li>
+                    <li class="list-group-item px-0 d-flex justify-content-between"><span>PhD Physics & Materials</span><strong class="text-primary">MS Physics (CGPA 3.0) + Test</strong></li>
+                    <li class="list-group-item px-0 d-flex justify-content-between"><span>PhD Islamic Studies</span><strong class="text-primary">MPhil/Alamia + Research Synop.</strong></li>
+                </ul>
+                <div class="p-3 bg-light rounded-3 border">
+                    <small class="text-muted"><i class="fas fa-info-circle text-info me-1"></i> Candidates must submit a preliminary research proposal along with verified academic transcripts and NOC from employer (if employed).</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ==========================================
+         TAB 5: FEE STRUCTURE
+         ========================================== -->
+    {% if active_section == 'fee-structure' %}
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-lg-5 bg-white mb-5" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0284c7 !important;">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+            <div>
+                <span class="badge hero-badge-navy uppercase fw-bold mb-1 px-3 py-1.5 rounded-pill"><i class="fas fa-coins me-1"></i> HEC Approved Rates</span>
+                <h2 class="display-6 fw-bold text-navy mb-1">Official Fee Structure (Morning & Evening)</h2>
+                <p class="text-secondary mb-0">Subsidized public university tuition fees with easy installment payment options.</p>
+            </div>
+            <a href="{{ url_for('student.online_registration') }}" class="btn btn-hero-primary text-white fw-bold px-4 py-2.5 rounded-pill shadow-sm">
+                <i class="fas fa-user-plus me-1.5"></i> Register Online
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-dark" style="background: #0f172a;">
+                    <tr>
+                        <th>Faculty / Degree Program</th>
+                        <th>Shift</th>
+                        <th>Duration</th>
+                        <th>Admission Fee</th>
+                        <th>Semester Tuition Fee</th>
+                        <th>Total 1st Semester</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>BS Computer Science (BSCS)</strong></td>
+                        <td><span class="badge bg-success">Morning</span> / <span class="badge bg-dark">Evening</span></td>
+                        <td>4 Years (8 Sem.)</td>
+                        <td>PKR 2,000</td>
+                        <td>PKR 35,000</td>
+                        <td><strong class="text-navy">PKR 37,000</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>BS Software Engineering (BSSE)</strong></td>
+                        <td><span class="badge bg-success">Morning</span></td>
+                        <td>4 Years (8 Sem.)</td>
+                        <td>PKR 2,000</td>
+                        <td>PKR 36,000</td>
+                        <td><strong class="text-navy">PKR 38,000</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Doctor of Pharmacy (Pharm-D)</strong></td>
+                        <td><span class="badge bg-success">Morning</span></td>
+                        <td>5 Years (10 Sem.)</td>
+                        <td>PKR 5,000</td>
+                        <td>PKR 55,000</td>
+                        <td><strong class="text-navy">PKR 60,000</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>BS Electrical Engineering (PEC Accr.)</strong></td>
+                        <td><span class="badge bg-success">Morning</span></td>
+                        <td>4 Years (8 Sem.)</td>
+                        <td>PKR 3,000</td>
+                        <td>PKR 42,000</td>
+                        <td><strong class="text-navy">PKR 45,000</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Bachelor of Business Admin (BBA)</strong></td>
+                        <td><span class="badge bg-success">Morning</span> / <span class="badge bg-dark">Evening</span></td>
+                        <td>4 Years (8 Sem.)</td>
+                        <td>PKR 2,000</td>
+                        <td>PKR 32,000</td>
+                        <td><strong class="text-navy">PKR 34,000</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>BS Commerce / BS Economics</strong></td>
+                        <td><span class="badge bg-success">Morning</span></td>
+                        <td>4 Years (8 Sem.)</td>
+                        <td>PKR 2,000</td>
+                        <td>PKR 28,000</td>
+                        <td><strong class="text-navy">PKR 30,000</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>BS Applied Physics / BS Mathematics</strong></td>
+                        <td><span class="badge bg-success">Morning</span></td>
+                        <td>4 Years (8 Sem.)</td>
+                        <td>PKR 2,000</td>
+                        <td>PKR 26,000</td>
+                        <td><strong class="text-navy">PKR 28,000</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>BS English / BS Urdu / BS Islamic Studies</strong></td>
+                        <td><span class="badge bg-success">Morning</span></td>
+                        <td>4 Years (8 Sem.)</td>
+                        <td>PKR 2,000</td>
+                        <td>PKR 22,000</td>
+                        <td><strong class="text-navy">PKR 24,000</strong></td>
+                    </tr>
+                    <tr class="table-warning">
+                        <td><strong>MS / MPhil Programs (All Disciplines)</strong></td>
+                        <td><span class="badge bg-dark">Evening</span> / Weekend</td>
+                        <td>2 Years (4 Sem.)</td>
+                        <td>PKR 5,000</td>
+                        <td>PKR 40,000</td>
+                        <td><strong class="text-navy">PKR 45,000</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row g-3 mt-3">
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded-3 border">
+                    <h6 class="fw-bold text-navy mb-1"><i class="fas fa-hand-holding-usd text-success me-1"></i> Installment Payment Facility</h6>
+                    <small class="text-muted">Students can pay semester fees in up to 3 convenient monthly installments with prior approval of the Accounts Directorate.</small>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded-3 border">
+                    <h6 class="fw-bold text-navy mb-1"><i class="fas fa-award text-warning me-1"></i> Scholarships & Fee Concession</h6>
+                    <small class="text-muted">Need-based and merit-based financial aid, HEC Ehsaas scholarships, and kinship fee reductions are available.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ==========================================
+         TAB 6: PRIVATE REGISTRATION
+         ========================================== -->
+    {% if active_section == 'private' %}
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-lg-5 bg-white mb-5" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0f172a !important;">
+        <span class="badge bg-dark text-white uppercase fw-bold mb-2 px-3 py-1.5 align-self-start"><i class="fas fa-scroll me-1"></i> External Examinations</span>
+        <h2 class="display-6 fw-bold text-navy mb-3">Private Degree Registration (B.A / M.A)</h2>
+        <p class="text-secondary">Federal Urdu University facilitates private (external) scholars who are unable to attend regular university classes due to employment, geographical distance, or financial constraints.</p>
+        
+        <div class="row g-4 mt-2">
+            <div class="col-lg-6">
+                <h5 class="fw-bold text-navy mb-3">Available External Examination Disciplines</h5>
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item px-0"><strong>B.A (General):</strong> Compulsory English, Islamiyat, Pak Studies + Elective Subjects.</li>
+                    <li class="list-group-item px-0"><strong>M.A Urdu Literature:</strong> Complete 2-Year Master Syllabus.</li>
+                    <li class="list-group-item px-0"><strong>M.A Islamic Studies:</strong> Islamic Jurisprudence, Hadith, Tafseer & History.</li>
+                    <li class="list-group-item px-0"><strong>M.A International Relations (IR) & Political Science:</strong> External examination track.</li>
+                    <li class="list-group-item px-0"><strong>M.A Arabic:</strong> Classical and modern Arabic language & literature.</li>
+                </ul>
+            </div>
+            <div class="col-lg-6">
+                <div class="p-4 bg-light rounded-3 border">
+                    <h6 class="fw-bold text-navy mb-2"><i class="fas fa-file-alt text-primary me-1"></i> Registration Procedure</h6>
+                    <p class="small text-secondary mb-3">Submit your previous academic certificates along with 4 passport-size photographs, CNIC copy, and private registration challan at the External Examination Section, FUUAST Islamabad Campus.</p>
+                    <a href="{{ url_for('student.contact') }}" class="btn btn-hero-primary fw-bold text-white px-3 py-2 rounded-pill shadow-xs" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important; border: 1.5px solid #38bdf8 !important; color: #ffffff !important;">
+                        <i class="fas fa-envelope me-1 text-white"></i> Contact External Examination Cell
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ==========================================
+         TAB 7: FOREIGN STUDENTS ADMISSION
+         ========================================== -->
+    {% if active_section == 'foreign-students' %}
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-lg-5 bg-white mb-5" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0284c7 !important;">
+        <span class="badge bg-primary text-white uppercase fw-bold mb-2 px-3 py-1.5 align-self-start"><i class="fas fa-globe me-1"></i> International Desk</span>
+        <h2 class="display-6 fw-bold text-navy mb-3">Admission for Foreign & International Students</h2>
+        <p class="text-secondary">FUUAST warmly welcomes foreign nationals, overseas Pakistanis, and international exchange students to pursue world-class education at its Islamabad Campus.</p>
+
+        <div class="row g-4 mt-2">
+            <div class="col-md-4">
+                <div class="p-3.5 bg-light rounded-3 border text-center h-100">
+                    <i class="fas fa-passport text-primary fs-2 mb-2"></i>
+                    <h6 class="fw-bold text-navy">1. Valid Passport & Visa</h6>
+                    <small class="text-muted">Valid international passport and study visa clearance from Ministry of Interior.</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3.5 bg-light rounded-3 border text-center h-100">
+                    <i class="fas fa-certificate text-warning fs-2 mb-2"></i>
+                    <h6 class="fw-bold text-navy">2. IBCC / HEC Equivalence</h6>
+                    <small class="text-muted">High school (12 years) equivalence certificate issued by IBCC Islamabad.</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3.5 bg-light rounded-3 border text-center h-100">
+                    <i class="fas fa-language text-success fs-2 mb-2"></i>
+                    <h6 class="fw-bold text-navy">3. English / Urdu Proficiency</h6>
+                    <small class="text-muted">Medium of instruction certificate or recognized English language test score.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

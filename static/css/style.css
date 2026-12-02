@@ -6,57 +6,61 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
-  --primary-navy: #090d16;        /* Deeper midnight navy black */
-  --primary-blue: #0d9488;        /* Vibrant Teal */
-  --accent-red: #0ea5e9;          /* Electric Sky Blue / Aqua */
-  --accent-gold: #f59e0b;         /* Warm Gold/Amber */
-  --teal-accent: #14b8a6;         /* Bright Aqua Teal */
+  --primary-navy: #0f172a;        /* Deep Midnight Slate (Crisp contrast) */
+  --primary-dark: #020617;        /* Ultra Deep Slate */
+  --primary-maroon: #991b1b;      /* Authentic Brick Crimson (Matches FUUAST building) */
+  --primary-green: #0284c7;       /* Clean Professional Sky Blue (Zero Green) */
+  --primary-blue: #0f172a;        /* Slate */
+  --accent-red: #991b1b;          /* Crimson Accent */
+  --accent-gold: #f59e0b;         /* University Imperial Gold */
+  --accent-gold-light: #fbbf24;   /* Bright Gold */
+  --teal-accent: #0284c7;         /* Sky Blue Accent */
   --bg-light: #f8fafc;
   --surface-card: #ffffff;
   --text-dark: #0f172a;
-  --text-muted: #475569;
+  --text-muted: #64748b;
   --border-light: #e2e8f0;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 25px -5px rgba(9, 13, 22, 0.12), 0 8px 10px -6px rgba(9, 13, 22, 0.08);
-  --shadow-glow: 0 0 20px rgba(14, 165, 233, 0.25);
+  --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.06);
+  --shadow-glow: 0 0 20px rgba(245, 158, 11, 0.3);
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 20px;
   --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Bootstrap Theme Overrides */
+/* Bootstrap Theme Overrides - High-Contrast Crimson & Gold */
 .btn-danger, .btn-danger:hover, .btn-danger:focus, .btn-danger:active {
-  background-color: var(--accent-red) !important;
-  border-color: var(--accent-red) !important;
+  background-color: var(--accent-red, #991b1b) !important;
+  border-color: var(--accent-red, #991b1b) !important;
   color: #ffffff !important;
 }
 
 .btn-outline-danger {
-  color: var(--accent-red) !important;
-  border-color: var(--accent-red) !important;
+  color: #991b1b !important;
+  border-color: #991b1b !important;
   background-color: transparent !important;
 }
 
 .btn-outline-danger:hover {
-  background-color: var(--accent-red) !important;
-  border-color: var(--accent-red) !important;
+  background-color: #991b1b !important;
+  border-color: #991b1b !important;
   color: #ffffff !important;
 }
 
 .btn-primary, .btn-primary:hover, .btn-primary:focus, .btn-primary:active {
-  background-color: var(--primary-blue) !important;
-  border-color: var(--primary-blue) !important;
+  background-color: #0f172a !important;
+  border-color: #0f172a !important;
   color: #ffffff !important;
 }
 
 .text-danger {
-  color: var(--accent-red) !important;
+  color: #991b1b !important;
 }
 
 .bg-danger {
-  background-color: var(--accent-red) !important;
+  background-color: #991b1b !important;
 }
 
 /* Reset & Global Styles */
@@ -68,12 +72,13 @@
 
 body {
   font-family: 'Poppins', 'Inter', sans-serif;
-  background-color: var(--primary-navy);
-  background-image: linear-gradient(rgba(9, 13, 22, 0.88), rgba(9, 13, 22, 0.88)), url('/static/login_bg.png');
+  background-color: #0f172a;
+  background-image: linear-gradient(rgba(248, 250, 252, 0.88), rgba(241, 245, 249, 0.92)), url('/static/university_bg.jpg');
   background-size: cover;
-  background-position: center;
+  background-position: center top;
   background-attachment: fixed;
-  color: #f8fafc;
+  background-repeat: no-repeat;
+  color: #0f172a;
   line-height: 1.6;
   min-height: 100vh;
   display: flex;
@@ -248,11 +253,11 @@ a {
 
 /* Top Notification & Contact Bar */
 .top-info-bar {
-  background: var(--primary-navy);
-  color: #94a3b8;
+  background: #051b10;
+  color: #cbd5e1;
   font-size: 0.85rem;
   padding: 8px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(251, 191, 36, 0.25);
 }
 
 .top-info-bar .container {
@@ -271,10 +276,13 @@ a {
   display: flex;
   align-items: center;
   gap: 6px;
+  text-decoration: none;
+  transition: color 0.2s ease;
 }
 
-.top-contact-info a:hover {
-  color: var(--accent-gold);
+.top-contact-info a:hover,
+.hover-gold:hover {
+  color: #fbbf24 !important;
 }
 
 .top-social-links {
@@ -292,27 +300,29 @@ a {
   transform: translateY(-2px);
 }
 
-/* Navbar Branding */
+/* =========================================================
+   Official FUUAST University Navbar & Multi-Level Dropdowns
+   (Clean Slate & White Professional Theme - Zero Green)
+   ========================================================= */
 .navbar-custom {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
-  border-bottom: 2px solid rgba(225, 29, 72, 0.12);
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 2px solid #e2e8f0 !important;
   position: sticky;
   top: 0;
   z-index: 1000;
-  box-shadow: 0 4px 25px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
   transition: var(--transition);
 }
 
 .navbar-brand-logo {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  text-align: center;
-  gap: 4px;
-  font-weight: 700;
-  color: var(--primary-navy);
+  text-decoration: none;
+  gap: 12px;
+  padding: 4px 0;
 }
 
 .logo-badge {
@@ -324,45 +334,314 @@ a {
   letter-spacing: 1px;
 }
 
-.nav-link {
+.navbar-custom .nav-link {
   font-weight: 600;
-  color: var(--text-dark) !important;
-  padding: 6px 12px !important;
-  margin: 0 2px;
+  color: #0f172a !important;
+  padding: 8px 13px !important;
+  margin: 0 1px;
   border-radius: var(--radius-sm);
   position: relative;
-  transition: var(--transition);
+  transition: all 0.25s ease-in-out;
   display: block;
   text-align: center;
   white-space: nowrap;
 }
 
-.nav-link i {
+.navbar-custom .nav-link i {
   display: block;
   margin: 0 auto 4px auto;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
+  color: #0284c7;
+  transition: transform 0.25s ease, color 0.25s ease;
 }
 
-.nav-link::after {
+.navbar-custom .nav-link:hover i,
+.navbar-custom .nav-link.active i {
+  transform: translateY(-2px);
+  color: #0369a1;
+}
+
+.navbar-custom .nav-link::after {
   content: '';
   position: absolute;
-  bottom: 2px;
+  bottom: 0px;
   left: 50%;
   width: 0;
   height: 3px;
-  background-color: var(--accent-red);
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
   border-radius: 2px;
+  box-shadow: 0 0 10px rgba(2, 132, 199, 0.5);
   transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.nav-link:hover::after, .nav-link.active::after {
-  width: 60%;
-  left: 20%;
+.navbar-custom .nav-link:hover::after,
+.navbar-custom .nav-link.active::after {
+  width: 70%;
+  left: 15%;
 }
 
-.nav-link:hover, .nav-link.active {
-  color: var(--accent-red) !important;
-  background-color: rgba(225, 29, 72, 0.04);
+.navbar-custom .nav-link:hover,
+.navbar-custom .nav-link.active {
+  color: #0284c7 !important;
+  background-color: rgba(2, 132, 199, 0.06);
+}
+
+/* Glassmorphism Dropdowns for University Navigation */
+.navbar-custom .nav-item.dropdown {
+  position: relative !important;
+}
+
+.navbar-custom .dropdown-menu,
+.dropdown-menu-glass {
+  position: absolute !important;
+  top: 100% !important;
+  bottom: auto !important;
+  left: 0 !important;
+  right: auto !important;
+  transform: none !important;
+  margin-top: 4px !important;
+  background: rgba(15, 23, 42, 0.98) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45) !important;
+  padding: 8px 0 !important;
+  min-width: 250px;
+  overflow: visible !important;
+  z-index: 1050 !important;
+  animation: menuSlideDown 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.navbar-custom .dropdown-menu.dropdown-menu-end {
+  left: auto !important;
+  right: 0 !important;
+}
+
+@keyframes menuSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown-menu-glass .dropdown-item {
+  color: #f1f5f9 !important;
+  font-weight: 500;
+  font-size: 0.88rem;
+  padding: 9px 18px !important;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  border-left: 3px solid transparent;
+}
+
+.dropdown-menu-glass .dropdown-item i {
+  color: #38bdf8;
+  width: 22px;
+  font-size: 0.95rem;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.dropdown-menu-glass .dropdown-item:hover,
+.dropdown-menu-glass .dropdown-item:focus {
+  background: rgba(2, 132, 199, 0.18) !important;
+  color: #38bdf8 !important;
+  border-left-color: #0284c7;
+  padding-left: 22px !important;
+}
+
+.dropdown-menu-glass .dropdown-item:hover i {
+  transform: scale(1.15);
+  color: #7dd3fc;
+}
+
+/* Multi-Level Flyout Submenus (Level 2) */
+.dropdown-submenu {
+  position: relative !important;
+}
+
+.dropdown-submenu > .dropdown-menu-sub {
+  position: absolute !important;
+  top: 0 !important;
+  left: 100% !important;
+  bottom: auto !important;
+  right: auto !important;
+  margin-top: -6px;
+  margin-left: 2px;
+  min-width: 250px;
+  max-height: calc(100vh - 120px) !important;
+  overflow: visible !important;
+  display: none;
+  background: rgba(11, 18, 32, 0.99) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(2, 132, 199, 0.3) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5) !important;
+  padding: 8px 0;
+  z-index: 1055 !important;
+}
+
+/* If item is near the bottom of Level 1, align submenu bottom with parent to prevent bottom clipping */
+.dropdown-submenu:nth-last-child(-n+2) > .dropdown-menu-sub {
+  top: auto !important;
+  bottom: -6px !important;
+}
+
+/* Multi-Level Flyout Submenus (Level 3 - e.g. Faculties -> Arts -> Departments) */
+.dropdown-submenu-nested {
+  position: relative !important;
+}
+
+.dropdown-submenu-nested > .dropdown-menu-sub-nested {
+  position: absolute !important;
+  top: 0 !important;
+  left: 100% !important;
+  bottom: auto !important;
+  right: auto !important;
+  margin-top: -6px;
+  margin-left: 2px;
+  min-width: 260px;
+  max-height: 480px;
+  overflow-y: auto !important;
+  display: none;
+  background: rgba(9, 14, 26, 0.99) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6) !important;
+  padding: 8px 0;
+  z-index: 1060 !important;
+}
+
+/* If item is near the bottom of Level 2, align submenu bottom with parent */
+.dropdown-submenu-nested:nth-last-child(-n+3) > .dropdown-menu-sub-nested {
+  top: auto !important;
+  bottom: -6px !important;
+}
+
+/* Desktop hover dropdowns & flyouts (Instant reveal without requiring click) */
+@media (min-width: 992px) {
+  /* Invisible hover bridge to eliminate premature mouseout */
+  .navbar-custom .nav-item.dropdown > .dropdown-menu::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 0;
+    right: 0;
+    height: 12px;
+    background: transparent;
+  }
+
+  /* Level 1: Open main navbar dropdowns on hover */
+  .navbar-custom .nav-item.dropdown:hover > .dropdown-menu {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    top: 100% !important;
+    bottom: auto !important;
+    transform: none !important;
+    margin-top: 0 !important;
+    animation: menuSlideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .navbar-custom .nav-item.dropdown:hover > .nav-link {
+    color: #0284c7 !important;
+    background-color: rgba(2, 132, 199, 0.08);
+  }
+
+  .navbar-custom .nav-item.dropdown:hover > .nav-link::after {
+    width: 70%;
+    left: 15%;
+  }
+
+  .navbar-custom .nav-item.dropdown:hover > .nav-link i {
+    transform: translateY(-2px);
+    color: #0369a1;
+  }
+
+  /* Level 2: Open submenu on hover */
+  .dropdown-submenu:hover > .dropdown-menu-sub {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    animation: submenuFlyout 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  
+  /* Level 3: Open nested submenu on hover */
+  .dropdown-submenu-nested:hover > .dropdown-menu-sub-nested {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    animation: submenuFlyout 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+@keyframes submenuFlyout {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.dropdown-submenu .submenu-arrow,
+.dropdown-submenu-nested .submenu-arrow {
+  transition: transform 0.2s ease, color 0.2s ease;
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.dropdown-submenu:hover > a .submenu-arrow,
+.dropdown-submenu-nested:hover > a .submenu-arrow {
+  transform: translateX(3px);
+  color: #38bdf8;
+}
+
+/* Mobile responsive flyout handling */
+@media (max-width: 991.98px) {
+  .dropdown-submenu > .dropdown-menu-sub,
+  .dropdown-submenu-nested > .dropdown-menu-sub-nested {
+    position: static;
+    display: none;
+    margin-left: 15px;
+    background: rgba(0, 0, 0, 0.35) !important;
+    border-left: 2px solid #0284c7 !important;
+    border-top: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+  }
+  
+  .dropdown-submenu.open-sub > .dropdown-menu-sub,
+  .dropdown-submenu-nested.open-nested-sub > .dropdown-menu-sub-nested {
+    display: block;
+  }
+}
+
+/* Portal Login Pill Button - Professional Sky Blue */
+.btn-portal-primary {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35) !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.btn-portal-primary:hover {
+  background: linear-gradient(135deg, #0369a1 0%, #075985 100%) !important;
+  color: #ffffff !important;
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.5) !important;
 }
 
 .btn-accent-nav {
@@ -402,7 +681,7 @@ a {
 
 /* Hero Section & Headline Ticker */
 .hero-section {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.84) 0%, rgba(30, 41, 59, 0.88) 100%), url('/static/university_bg.jpg') center top / cover no-repeat !important;
   color: white;
   padding: 80px 0 100px;
   position: relative;
@@ -450,19 +729,63 @@ a {
 }
 
 .ticker-label {
-  background: var(--accent-gold);
-  color: var(--primary-navy);
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
   font-weight: 700;
   font-size: 0.8rem;
   text-transform: uppercase;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: 20px;
+  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.3);
 }
 
 .ticker-text {
   font-weight: 600;
   color: #f8fafc;
   font-size: 1.05rem;
+}
+
+/* Hero Badge & Primary Hero Actions */
+.hero-badge-navy {
+  background: rgba(2, 132, 199, 0.18) !important;
+  color: #38bdf8 !important;
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+  letter-spacing: 0.6px;
+  backdrop-filter: blur(8px);
+  font-size: 0.82rem;
+  box-shadow: 0 4px 16px rgba(2, 132, 199, 0.18);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-hero-primary {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  color: #ffffff !important;
+  border: 1.5px solid #38bdf8 !important;
+  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.38) !important;
+  border-radius: 50px !important;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.btn-hero-primary:hover {
+  background: linear-gradient(135deg, #0369a1 0%, #075985 100%) !important;
+  color: #ffffff !important;
+  border-color: #7dd3fc !important;
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 32px rgba(2, 132, 199, 0.52), 0 0 16px rgba(56, 189, 248, 0.4) !important;
+}
+
+.text-sky {
+  color: #0284c7 !important;
+}
+
+.text-sky-light {
+  color: #38bdf8 !important;
+}
+
+.hover-sky:hover {
+  color: #38bdf8 !important;
 }
 
 /* Feature Cards & Glass Cards */
@@ -479,15 +802,15 @@ a {
 .feature-card:hover {
   transform: translateY(-6px);
   box-shadow: var(--shadow-lg);
-  border-color: rgba(225, 29, 72, 0.3);
+  border-color: rgba(2, 132, 199, 0.4);
 }
 
 .feature-icon {
   width: 60px;
   height: 60px;
   border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, rgba(225, 29, 72, 0.1), rgba(13, 148, 136, 0.1));
-  color: var(--accent-red);
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.15), rgba(3, 105, 161, 0.08));
+  color: #0284c7;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -495,14 +818,12 @@ a {
   margin-bottom: 20px;
 }
 
-/* Statistics Counter Section */
+/* Statistics Counter Section - Deep Midnight Slate & Crisp White */
 .stats-section {
-  background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  padding: 60px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+  padding: 50px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .stat-box {
@@ -513,13 +834,13 @@ a {
 .stat-number {
   font-size: 2.8rem;
   font-weight: 800;
-  color: #ffffff;
+  color: #38bdf8 !important;
   margin-bottom: 5px;
 }
 
 .stat-label {
-  color: #94a3b8;
-  font-weight: 500;
+  color: #fbbf24;
+  font-weight: 600;
   text-transform: uppercase;
   font-size: 0.85rem;
   letter-spacing: 1px;
@@ -527,10 +848,11 @@ a {
 
 /* About & Location Page Components */
 .about-hero {
-  background: linear-gradient(135deg, #0f172a, #1e3a8a);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 41, 59, 0.92) 100%), url('/static/university_bg.jpg') center top / cover no-repeat !important;
   color: white;
-  padding: 60px 0;
+  padding: 65px 0;
   text-align: center;
+  border-bottom: 3px solid #f59e0b;
 }
 
 .location-card {
@@ -635,7 +957,19 @@ footer a {
 }
 
 footer a:hover {
-  color: var(--accent-gold);
+  color: #38bdf8 !important;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+  transform: translateX(2px);
+}
+
+.footer-arrow {
+  color: #38bdf8 !important;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+footer a:hover .footer-arrow {
+  transform: translateX(4px);
+  color: #7dd3fc !important;
 }
 
 .footer-bottom {
@@ -798,31 +1132,519 @@ footer a:hover {
   }
 }
 
-/* Circular Logo Styling */
-.circular-logo,
-.logo-img,
+/* Authentic Logo & Crest Styling - Clean and Unclipped */
 .navbar-brand-logo img,
-footer img[alt="IVT Logo"],
-main img[alt*="Logo"],
-main img[alt*="logo"] {
+img[alt*="Crest"],
+img[alt*="crest"],
+img[alt*="FUUAST"],
+img[alt*="fuuast"] {
+  border-radius: 0 !important;
+  aspect-ratio: auto !important;
+  object-fit: contain !important;
+  background-color: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08));
+}
+
+.circular-logo {
   border-radius: 50% !important;
   aspect-ratio: 1 / 1 !important;
   object-fit: cover !important;
   background-color: transparent !important;
   padding: 0 !important;
-  border: 1px solid var(--border-light);
 }
 
-/* Clean, High-Contrast Light Surfaces & Sub-Boxes */
+/* Enhanced Academic Department Cards & Animated Theme */
+.academic-dept-card {
+  background: #ffffff !important;
+  border-radius: 18px !important;
+  border: 1px solid rgba(226, 232, 240, 0.95) !important;
+  border-top: 4px solid #0f172a !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06) !important;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease !important;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Academic Departments Section with FUUAST Campus Background */
+.academic-departments-section {
+  background: linear-gradient(180deg, rgba(248, 250, 252, 0.86) 0%, rgba(241, 245, 249, 0.92) 100%), 
+              url('/static/university_bg.jpg') center center / cover no-repeat !important;
+  position: relative;
+}
+
+.academic-dept-card:hover {
+  transform: translateY(-8px) scale(1.008) !important;
+  box-shadow: 0 22px 42px -10px rgba(15, 23, 42, 0.16), 0 0 0 1.5px rgba(2, 132, 199, 0.45) !important;
+  border-top-color: #0284c7 !important;
+}
+
+.dept-icon-sq {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  color: #38bdf8;
+  font-size: 1.35rem;
+  border: 1px solid rgba(2, 132, 199, 0.3);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
+  transition: transform 0.35s ease, background 0.35s ease, box-shadow 0.35s ease, color 0.35s ease;
+}
+
+.academic-dept-card:hover .dept-icon-sq {
+  transform: scale(1.12) rotate(6deg) translateY(-2px);
+  background: linear-gradient(135deg, #0284c7, #0369a1);
+  color: #ffffff;
+  border-color: #38bdf8;
+  box-shadow: 0 8px 22px rgba(2, 132, 199, 0.35);
+}
+
+.program-chip {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  font-size: 0.73rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+  display: inline-block;
+  transition: all 0.25s ease;
+}
+
+.academic-dept-card:hover .program-chip {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+/* Faculty Category Pill */
+.faculty-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #991b1b;
+  background: rgba(153, 27, 27, 0.08);
+  border: 1px solid rgba(153, 27, 27, 0.2);
+  border-radius: 20px;
+  padding: 3px 10px;
+  display: inline-block;
+}
+
+/* Department Cover Image and Visual Banner in Cards */
+.dept-card-cover {
+  border-top-left-radius: 17px;
+  border-top-right-radius: 17px;
+  background-color: #0f172a;
+  position: relative;
+  overflow: hidden;
+}
+
+.dept-cover-img {
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
+}
+
+.dept-cover-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.12) 0%, rgba(15, 23, 42, 0.84) 100%);
+  transition: opacity 0.3s ease;
+}
+
+.academic-dept-card:hover .dept-cover-img {
+  transform: scale(1.1) rotate(0.4deg);
+  filter: brightness(1.06);
+}
+
+/* Shimmer shine effect across card header on hover */
+.dept-card-cover::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+
+.academic-dept-card:hover .dept-card-cover::after {
+  left: 200%;
+  transition: left 0.85s ease-in-out;
+}
+
+.faculty-tag-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  padding: 3px 10px;
+  display: inline-block;
+}
+
+/* Pulsing dot for HEC Recognized accreditation */
+@keyframes pulseDot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 1;
+  }
+}
+
+.pulse-dot {
+  animation: pulseDot 2s infinite ease-in-out;
+  display: inline-block;
+}
+
+/* Official University Campus Bulletin & Live Announcement Ticker */
+.campus-bulletin-bar {
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid #0284c7;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: -24px;
+  margin-bottom: 24px;
+  position: relative;
+  z-index: 10;
+  transition: all 0.3s ease;
+}
+
+.bulletin-badge {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 5px 12px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+}
+
+.bulletin-ticker-content {
+  font-size: 0.92rem;
+  color: #1e293b;
+  font-weight: 500;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex-grow: 1;
+}
+
+/* Homepage Department Interactive Category Filters */
+.homepage-filters-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 35px;
+}
+
+.dept-cat-btn {
+  background: #ffffff;
+  color: #334155;
+  border: 1.5px solid #cbd5e1;
+  font-weight: 600;
+  font-size: 0.88rem;
+  padding: 8px 18px;
+  border-radius: 50px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dept-cat-btn:hover {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  color: #ffffff !important;
+  border-color: #38bdf8 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35) !important;
+}
+
+.dept-cat-btn.active-cat {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  color: #ffffff !important;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 4px 16px rgba(2, 132, 199, 0.4) !important;
+  transform: translateY(-1px);
+}
+
+/* Why FUUAST Feature Highlights Grid */
+.why-fuuast-section {
+  background: linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%);
+  position: relative;
+  padding: 70px 0;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.why-feature-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 32px 24px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.why-feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.why-feature-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 35px rgba(15, 23, 42, 0.12);
+  border-color: rgba(2, 132, 199, 0.3);
+}
+
+.why-feature-card:hover::before {
+  opacity: 1;
+}
+
+.why-feature-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  background: rgba(2, 132, 199, 0.1);
+  color: #0284c7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55rem;
+  margin-bottom: 20px;
+  transition: transform 0.35s ease, background 0.35s ease;
+}
+
+.why-feature-card:hover .why-feature-icon {
+  transform: scale(1.1) rotate(5deg);
+  background: linear-gradient(135deg, #0284c7, #0369a1);
+  color: #ffffff;
+}
+
+/* Card Filtering Animation */
+@keyframes deptFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dept-card-wrapper.animated-item {
+  animation: deptFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* High-Contrast, Guaranteed Visible Slate & Crimson Buttons (.btn-navy) */
+.btn-navy {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+  background-color: #0f172a !important;
+  border: 1px solid #334155 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25) !important;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-decoration: none !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+.btn-navy:hover,
+.btn-navy:focus,
+.btn-navy:active {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  background-color: #0284c7 !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.45) !important;
+}
+
+.btn-navy *,
+.btn-navy span,
+.btn-navy strong {
+  color: #ffffff !important;
+}
+
+.btn-navy i.text-warning,
+.btn-navy .text-warning {
+  color: #fbbf24 !important;
+}
+
+/* Premium High-Contrast Midnight Slate Navy & Sky Blue Browse Catalog Button */
+.btn-browse-catalog {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+  color: #ffffff !important;
+  border: 2px solid #0284c7 !important;
+  box-shadow: 0 8px 25px rgba(2, 132, 199, 0.35) !important;
+  font-size: 1.08rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.3px;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  text-decoration: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.btn-browse-catalog *,
+.btn-browse-catalog span,
+.btn-browse-catalog .catalog-btn-text,
+.btn-browse-catalog strong {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.btn-browse-catalog i {
+  color: #38bdf8 !important;
+  font-size: 1.25rem !important;
+  transition: transform 0.3s ease;
+}
+
+.btn-browse-catalog:hover {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  color: #ffffff !important;
+  border-color: #38bdf8 !important;
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 32px rgba(2, 132, 199, 0.5) !important;
+}
+
+.btn-browse-catalog:hover *,
+.btn-browse-catalog:hover span,
+.btn-browse-catalog:hover .catalog-btn-text {
+  color: #ffffff !important;
+}
+
+.btn-browse-catalog:hover i {
+  color: #ffffff !important;
+  transform: scale(1.15);
+}
+
+/* Multi-Language Custom Styling (Google Translate Engine) */
+.goog-te-banner-frame.skiptranslate,
+.goog-te-banner-frame,
+iframe.goog-te-banner-frame {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+}
+
+body {
+  top: 0px !important;
+  position: static !important;
+}
+
+#goog-gt-tt, .goog-te-balloon-frame {
+  display: none !important;
+}
+
+.goog-text-highlight {
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.goog-logo-link {
+  display: none !important;
+}
+
+.goog-te-gadget {
+  color: transparent !important;
+  font-size: 0 !important;
+}
+
+.goog-te-gadget .goog-te-combo {
+  color: #0f172a !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 20px !important;
+  padding: 4px 10px !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  outline: none !important;
+}
+
+.btn-lang-pill {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.btn-lang-pill:hover,
+.btn-lang-pill.active-lang {
+  background: #fbbf24 !important;
+  color: #0f172a !important;
+  border-color: #fbbf24 !important;
+  font-weight: 700;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.35);
+}
+
+/* Clean, High-Contrast Light Surfaces & Sub-Boxes with Soft Glass Transparency for Full-Page Background */
 .bg-light {
-  background-color: #f8fafc !important;
+  background-color: rgba(248, 250, 252, 0.88) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: #1e293b !important;
 }
 
 .bg-light p, 
-.bg-light span:not(.badge), 
 .bg-light .text-secondary {
   color: #475569 !important;
+}
+
+.bg-light > span:not(.badge),
+.bg-light div:not(.btn):not(.badge):not(.dept-filter-pill):not(.btn-browse-catalog) > span:not(.badge) {
+  color: #475569;
 }
 
 .bg-light .text-muted {
@@ -841,17 +1663,66 @@ main img[alt*="logo"] {
   color: #0f172a !important;
 }
 
-/* Make Bootstrap outline buttons clearly readable on the dark background */
+/* High-contrast, crystal-clear outline buttons */
 .btn-outline-secondary {
-  color: #f8fafc !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
-  background-color: rgba(255, 255, 255, 0.05) !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+  background-color: #ffffff !important;
+  font-weight: 600 !important;
+  transition: all 0.2s ease !important;
 }
 
 .btn-outline-secondary:hover {
   color: #ffffff !important;
-  border-color: #ffffff !important;
-  background-color: rgba(255, 255, 255, 0.2) !important;
+  border-color: #0f172a !important;
+  background-color: #0f172a !important;
+  transform: translateY(-1px);
+}
+
+/* Department Filter Pill Tabs in Academics Page - High-Contrast Slate & Crimson with Gold Accents */
+.dept-filter-pill {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1.5px solid #cbd5e1 !important;
+  font-weight: 600 !important;
+  font-size: 0.88rem !important;
+  padding: 9px 20px !important;
+  border-radius: 30px !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  text-decoration: none !important;
+}
+
+.dept-filter-pill i {
+  color: #0284c7 !important;
+  font-size: 0.95rem;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.dept-filter-pill:hover {
+  background: #0f172a !important;
+  border-color: #f59e0b !important;
+  color: #ffffff !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25) !important;
+}
+
+.dept-filter-pill:hover i {
+  color: #fbbf24 !important;
+  transform: scale(1.15);
+}
+
+.dept-filter-pill.active-filter {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  border: 2px solid #38bdf8 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 18px rgba(2, 132, 199, 0.4), 0 0 10px rgba(56, 189, 248, 0.3) !important;
+}
+
+.dept-filter-pill.active-filter i {
+  color: #ffffff !important;
 }
 
 /* Clean, Crisp Sub-Boxes (e.g., Syllabus Outline Pills, Spec Pills, Table Headers) inside Cards */
@@ -1286,25 +2157,56 @@ table, thead, tbody, tr, th, td {
   right: 25px;
   background-color: #25d366;
   color: #ffffff !important;
-  width: 56px;
-  height: 56px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 30px;
-  box-shadow: 0 4px 18px rgba(37, 211, 102, 0.45);
+  font-size: 34px;
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.55), 0 0 0 2px #ffffff;
   z-index: 9999;
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   text-decoration: none;
   animation: pulse-green 2.5s infinite;
 }
 
-.floating-whatsapp-btn:hover {
-  transform: scale(1.1) translateY(-3px);
-  box-shadow: 0 8px 25px rgba(37, 211, 102, 0.6);
+.floating-whatsapp-btn i {
   color: #ffffff !important;
 }
+
+.floating-whatsapp-btn:hover {
+  transform: scale(1.12) translateY(-3px);
+  box-shadow: 0 10px 28px rgba(37, 211, 102, 0.7), 0 0 0 3px #ffffff;
+  color: #ffffff !important;
+}
+
+/* Official University Social Media Buttons */
+.social-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  transition: all 0.25s ease;
+  text-decoration: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff !important;
+}
+
+.social-icon-btn:hover {
+  transform: translateY(-2px) scale(1.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.social-icon-btn.youtube { background: #ff0000; color: #ffffff !important; border-color: #ff0000; }
+.social-icon-btn.facebook { background: #1877f2; color: #ffffff !important; border-color: #1877f2; }
+.social-icon-btn.twitter { background: #1da1f2 !important; color: #ffffff !important; border-color: #1da1f2 !important; box-shadow: 0 2px 8px rgba(29, 161, 242, 0.45); }
+.social-icon-btn.instagram { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); color: #ffffff !important; border-color: transparent; }
+.social-icon-btn.linkedin { background: #0a66c2; color: #ffffff !important; border-color: #0a66c2; }
+.social-icon-btn.whatsapp { background: #25d366; color: #ffffff !important; border-color: #25d366; }
 
 .whatsapp-tooltip {
   position: absolute;
@@ -1454,7 +2356,435 @@ thead.table-dark td {
   color: #ffffff !important;
 }
 
+/* =========================================================
+   FUUAST LMS Unified Theme & Fluid Animations System
+   (Clean Slate Navy, Pure White & Sky Blue)
+   ========================================================= */
+
+@keyframes lmsFadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lmsPulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(2, 132, 199, 0);
+  }
+}
+
+@keyframes shimmerLine {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Page Containers Smooth Entrance */
+.container > .card,
+.about-hero,
+.academic-dept-card,
+.why-feature-card,
+.dept-filters-panel {
+  animation: lmsFadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Unified Interactive Filter Pills across all pages */
+.dept-filter-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  padding: 8px 20px !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 50px !important;
+  font-weight: 600 !important;
+  font-size: 0.88rem !important;
+  text-decoration: none !important;
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03) !important;
+}
+
+.dept-filter-pill i {
+  color: #0284c7 !important;
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.dept-filter-pill:hover {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0284c7 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.15) !important;
+}
+
+.dept-filter-pill:hover i {
+  color: #38bdf8 !important;
+  transform: scale(1.15);
+}
+
+.dept-filter-pill.active-filter {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  color: #ffffff !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.38) !important;
+  transform: translateY(-1px);
+}
+
+.dept-filter-pill.active-filter i {
+  color: #ffffff !important;
+}
+
+/* Card Hover Fluidity and Icon Animation */
+.academic-dept-card,
+.why-feature-card,
+.partner-card,
+.collage-card {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease !important;
+}
+
+.academic-dept-card:hover,
+.why-feature-card:hover,
+.partner-card:hover {
+  transform: translateY(-7px) scale(1.008) !important;
+  box-shadow: 0 20px 38px -10px rgba(15, 23, 42, 0.16), 0 0 0 1.5px rgba(2, 132, 199, 0.35) !important;
+  border-color: #38bdf8 !important;
+}
+
+.academic-dept-card:hover .dept-icon-sq i,
+.why-feature-card:hover .why-feature-icon i {
+  transform: scale(1.15) rotate(4deg);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Shimmer Accent on White Glass Cards */
+.card-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-shimmer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+  animation: shimmerLine 3.8s infinite ease-in-out;
+  z-index: 2;
+}
+
+/* Button Bloom Hover Transition */
+.btn-hero-primary,
+.btn-portal-primary {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.btn-hero-primary:hover,
+.btn-portal-primary:hover {
+  transform: translateY(-2px) scale(1.02) !important;
+  box-shadow: 0 10px 25px rgba(2, 132, 199, 0.45) !important;
+}
+
+/* Organization & Directory Interactive Pill Buttons */
+.org-filter-btn.active,
+.college-filter-btn.active {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35) !important;
+}
+
+.bg-purple-subtle {
+  background-color: rgba(139, 92, 246, 0.12) !important;
+}
+
+.text-purple {
+  color: #7c3aed !important;
+}
+
+.btn-xs {
+  font-size: 0.75rem !important;
+  padding: 0.25rem 0.6rem !important;
+  border-radius: 20px !important;
+}
+
+.shadow-xs {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* ==========================================================================
+   Campus Hub & Official University Directory Styles (Modern & Professional)
+   ========================================================================== */
+.hub-category-card {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+}
+
+.hub-category-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 32px rgba(2, 132, 199, 0.12), 0 4px 8px rgba(0, 0, 0, 0.04) !important;
+  border-color: rgba(56, 189, 248, 0.6) !important;
+}
+
+.hub-card-img-container {
+  position: relative;
+  height: 155px;
+  overflow: hidden;
+  background-color: #0f172a;
+}
+
+.hub-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hub-category-card:hover .hub-card-img {
+  transform: scale(1.08);
+}
+
+.hub-img-badge {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(4px);
+  color: #38bdf8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.hub-links-list li {
+  margin-bottom: 0.5rem;
+}
+
+.hub-bullet-link {
+  color: #334155;
+  text-decoration: none;
+  font-size: 0.825rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.2s ease;
+  line-height: 1.4;
+}
+
+.hub-bullet-link i {
+  transition: transform 0.2s ease, color 0.2s ease;
+  font-size: 0.75rem;
+}
+
+.hub-bullet-link:hover {
+  color: #0284c7;
+  transform: translateX(4px);
+}
+
+.hub-bullet-link:hover i {
+  transform: translateX(2px);
+  color: #0284c7;
+}
+
+.hub-more-link {
+  text-decoration: none;
+  font-size: 0.8rem;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hub-more-link:hover {
+  color: #0369a1 !important;
+  text-decoration: underline;
+  transform: translateX(3px);
+}
+
+/* Sidebar Styling */
+.hub-sidebar-card {
+  position: sticky;
+  top: 85px;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+}
+
+.hub-sidebar-list {
+  max-height: 640px;
+  overflow-y: auto;
+}
+
+.hub-sidebar-item {
+  padding: 0.7rem 0.9rem !important;
+  border-left: 3px solid transparent !important;
+  transition: all 0.2s ease !important;
+  text-decoration: none !important;
+}
+
+.hub-sidebar-item:hover {
+  background-color: rgba(2, 132, 199, 0.08) !important;
+  border-left-color: #0284c7 !important;
+  padding-left: 1.15rem !important;
+}
+
+.hub-sidebar-item:hover .hub-arrow {
+  transform: translateX(3px);
+  color: #0284c7 !important;
+}
+
+.hub-arrow {
+  transition: transform 0.2s ease;
+  font-size: 0.7rem;
+}
+
+.fs-7 { font-size: 0.85rem !important; }
+.fs-8 { font-size: 0.75rem !important; }
+.fs-9 { font-size: 0.68rem !important; }
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.75; transform: scale(1.05); }
+}
+
+.animate-pulse {
+  animation: pulse-glow 2s infinite ease-in-out;
+}
+
+/* Modal Header High Contrast Text Overrides */
+.modal-header .modal-title,
+.modal-header h4,
+.modal-header h5,
+.modal-header h6 {
+  color: #ffffff !important;
+}
+
+.modal-header small,
+.modal-header .text-info,
+.modal-header .text-white-50 {
+  color: #7dd3fc !important;
+}
+
+.modal-dialog table thead.table-dark th {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #334155 !important;
+}
 
 
 
 
+
+
+
+/* Hub Filter Pills for 21 Official Services */
+.hub-filter-pill-sm {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 9999px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hub-filter-pill-sm:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+  transform: translateY(-1px);
+}
+
+.hub-filter-pill-sm.active-cat-pill {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  color: #ffffff !important;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35) !important;
+}
+
+/* Official Service Cards in About Us */
+.official-service-card {
+  transition: all 0.25s ease;
+  border: 1px solid #e2e8f0 !important;
+  border-top: 4px solid #0f172a !important;
+  background: #ffffff;
+}
+
+.official-service-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1) !important;
+  border-top-color: #0284c7 !important;
+}
+
+/* Card View & Official Directory Table Switcher Buttons */
+.btn-view-toggle {
+  background: #ffffff !important;
+  color: #0284c7 !important;
+  border: 1.5px solid #38bdf8 !important;
+  font-weight: 700 !important;
+  font-size: 0.85rem !important;
+  padding: 6px 18px !important;
+  border-radius: 9999px !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+  cursor: pointer !important;
+}
+
+.btn-view-toggle:hover {
+  background: rgba(2, 132, 199, 0.1) !important;
+  color: #0369a1 !important;
+  border-color: #0284c7 !important;
+  transform: translateY(-1px);
+}
+
+.btn-view-toggle.active-view {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  color: #ffffff !important;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4) !important;
+  transform: translateY(-1px);
+}
+
+/* Level 3 Nested Submenu Flyout Bridge & Contrast */
+.dropdown-submenu-nested {
+  position: relative !important;
+}
+
+.dropdown-submenu-nested > .dropdown-menu-sub-nested::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -20px;
+  width: 20px;
+  height: 100%;
+}
+
+@media (min-width: 992px) {
+  .dropdown-submenu:hover > .dropdown-menu-sub {
+    overflow: visible !important;
+  }
+  .dropdown-submenu-nested:hover > .dropdown-menu-sub-nested {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    position: absolute !important;
+    left: 100% !important;
+    z-index: 1070 !important;
+    animation: submenuFlyout 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}

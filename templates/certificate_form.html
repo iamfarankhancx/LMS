@@ -3,7 +3,7 @@
 {% block title %}Apply for Degree Clearance / Certificate - FUUAST LMS{% endblock %}
 
 {% block content %}
-<div class="certificate-bg-wrapper" style="background-image: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.8)), url('{{ url_for('static', filename='login_bg.png') }}'); background-size: cover; background-position: center; background-attachment: fixed; min-height: 100vh; padding: 60px 0; display: flex; align-items: center;">
+<div class="certificate-bg-wrapper" style="background-image: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.92)), url('{{ url_for('static', filename='university_bg.jpg') }}'); background-size: cover; background-position: center top; background-attachment: fixed; min-height: 100vh; padding: 60px 0; display: flex; align-items: center;">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-lg-9">
@@ -64,27 +64,34 @@
                 <div class="physical-document shadow-lg">
                     
                     <!-- Header -->
-                    <div class="document-header text-center">
-                        <h2 class="document-council">The Professional Skill Council</h2>
-                        <h5 class="document-gov">Registered With Government of Pakistan</h5>
-                        <div class="document-form-title">CERTIFICATE / DIPLOMA REQUEST FORM</div>
+                    <div class="document-header text-center mb-4 pb-3 border-bottom">
+                        <div class="d-flex align-items-center justify-content-center gap-3 mb-2">
+                            <img src="{{ url_for('static', filename='logo_crest.png') }}" alt="FUUAST Crest" style="width: 54px; height: 54px; object-fit: contain;">
+                            <div class="text-start">
+                                <h2 class="document-council mb-0" style="color: #0f172a; font-weight: 800; font-size: 1.6rem; letter-spacing: -0.5px;">Federal Urdu University of Arts, Science & Technology</h2>
+                                <h6 class="document-gov mb-0" style="color: #0284c7; font-weight: 700; letter-spacing: 0.8px;">ISLAMABAD MAIN CAMPUS &bull; DEGREE CLEARANCE & EXAMINATION DESK</h6>
+                            </div>
+                        </div>
+                        <div class="document-form-title py-2 px-3 rounded-3 fw-bold text-white mt-2 shadow-xs" style="background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%); letter-spacing: 1px; font-size: 0.95rem;">
+                            OFFICIAL DEGREE CLEARANCE, TRANSCRIPT & CERTIFICATE APPLICATION
+                        </div>
                     </div>
 
                     <!-- Selected Track Badge -->
                     <div class="text-center mb-4">
-                        <span class="badge bg-danger px-4 py-2.5 fw-bold text-uppercase" id="selected_track_badge" style="font-size: 0.95rem; letter-spacing: 1.5px; border-radius: 30px;"></span>
+                        <span class="badge btn-hero-primary text-white px-4 py-2.5 fw-bold text-uppercase rounded-pill shadow-xs" id="selected_track_badge" style="font-size: 0.95rem; letter-spacing: 1.5px;">FUUAST Degree Track Selected</span>
                     </div>
 
                     <!-- Roll Number Search Bar -->
-                    <div class="card p-4 border border-light bg-light mb-4" style="border-radius: 12px;">
-                        <label for="search_roll" class="form-label fw-bold text-navy mb-2"><i class="fas fa-search me-1 text-danger"></i>ENTER YOUR ENROLLED ROLL NUMBER: <span class="text-danger">*</span></label>
+                    <div class="card p-4 border mb-4" style="border-radius: 12px; background: rgba(248, 250, 252, 0.95); border-color: #cbd5e1 !important;">
+                        <label for="search_roll" class="form-label fw-bold text-navy mb-2"><i class="fas fa-search me-1 text-primary"></i>ENTER YOUR ENROLLED ROLL NUMBER: <span class="text-primary">*</span></label>
                         <div class="input-group">
                             <input type="text" class="form-control font-monospace fw-bold text-uppercase py-2.5" id="search_roll" placeholder="e.g. IVT-2026-1001" required>
-                            <button class="btn btn-danger fw-bold px-4" type="button" id="load_details_btn">
-                                <i class="fas fa-sync-alt me-1"></i>Load My Details
+                            <button class="btn btn-hero-primary text-white fw-bold px-4" type="button" id="load_details_btn">
+                                <i class="fas fa-sync-alt me-1"></i>Load My Academic Record
                             </button>
                         </div>
-                        <div class="form-text text-danger font-semibold mt-2" id="lookup_status" style="display:none;"></div>
+                        <div class="form-text text-primary font-semibold mt-2" id="lookup_status" style="display:none;"></div>
                     </div>
 
                     <form action="{{ url_for('student.certificate_form') }}" method="POST" id="studentCertificateForm" style="display: none;">
@@ -105,9 +112,11 @@
                             <label for="certificate_type" class="form-label fw-bold text-navy"><i class="fas fa-award me-1 text-danger"></i>SELECT CERTIFICATE / DIPLOMA CATEGORY: <span class="text-danger">*</span></label>
                             <select class="form-select form-control-modern fw-bold" id="certificate_type" name="certificate_type" required>
                                 <option value="" disabled selected>-- Select Type --</option>
-                                <optgroup label="IVT Institute Options">
-                                    <option value="IVT Institute Certificate">IVT Institute Certificate</option>
-                                    <option value="IVT Institute Diploma">IVT Institute Diploma</option>
+                                <optgroup label="FUUAST University Credentials">
+                                    <option value="FUUAST Degree Clearance Certificate">FUUAST Degree Clearance Certificate</option>
+                                    <option value="FUUAST Official Transcript">FUUAST Official Transcript</option>
+                                    <option value="FUUAST Provisional Certificate">FUUAST Provisional Certificate</option>
+                                    <option value="FUUAST Postgraduate Degree Certificate">FUUAST Postgraduate Degree Certificate</option>
                                 </optgroup>
                                 <optgroup label="Government Options">
                                     <option value="Government Certificate">Government Certificate</option>
@@ -173,8 +182,8 @@
                         </div>
 
                         <!-- Submit Button -->
-                        <button type="submit" class="btn btn-danger w-100 py-3 fw-bold fs-5 shadow-sm" id="submit_form_btn" style="border-radius: 10px;">
-                            <i class="fas fa-paper-plane me-2"></i>Submit Certificate Form
+                        <button type="submit" class="btn btn-hero-primary text-white w-100 py-3 fw-bold fs-5 shadow-sm rounded-3" id="submit_form_btn">
+                            <i class="fas fa-paper-plane me-2"></i>Submit Degree Clearance Application
                         </button>
                     </form>
                 </div>
@@ -412,18 +421,18 @@ function selectCertTrack(track, cardEl) {
     // Update selected track badge
     const badge = document.getElementById('selected_track_badge');
     badge.innerText = track + " Track Selected";
-    badge.className = "badge px-3 py-2 fw-bold text-uppercase " + 
-        (track === 'Government' ? 'bg-primary' : (track === 'International' ? 'bg-warning text-dark' : 'bg-danger'));
+    badge.className = "badge px-4 py-2 fw-bold text-uppercase rounded-pill " + 
+        (track === 'Government' ? 'btn-navy text-white' : (track === 'International' ? 'btn-portal-primary text-white' : 'btn-hero-primary text-white'));
 
     // Highlight the selected option card
     document.querySelectorAll('.option-card').forEach(card => {
-        card.style.borderColor = 'var(--border-light)';
+        card.style.borderColor = '#cbd5e1';
         card.style.boxShadow = 'none';
     });
-    // Style active card
+    // Style active card with signature sky-blue theme
     if (cardEl) {
-        cardEl.style.borderColor = (track === 'Government' ? '#0d6efd' : (track === 'International' ? '#ffc107' : '#dc3545'));
-        cardEl.style.boxShadow = '0 5px 15px rgba(0,0,0,0.1)';
+        cardEl.style.borderColor = '#0284c7';
+        cardEl.style.boxShadow = '0 6px 20px rgba(2, 132, 199, 0.25)';
     }
 }
 

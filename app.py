@@ -85,24 +85,37 @@ def seed_initial_data():
     except Exception as e:
         db.session.rollback()
 
-    # Define dictionary list of institute fields / departments to seed (Matching ivtinstitute.com)
+    # Define list of official FUUAST Islamabad Campus Academic Departments
     departments_data = [
-        {'code': 'IT', 'name': 'IT Field & Programming', 'description': 'Software Development, Python, Java, HTML/CSS, C++, C, Data Structures & Web Tech', 'icon': 'fa-laptop-code'},
-        {'code': 'COMP', 'name': 'Computer Course', 'description': 'Basic Computer Operations, MS Office Suite, DIT 1-Year Diploma, Internet & Typing Mastery', 'icon': 'fa-desktop'},
-        {'code': 'DIGIMKT', 'name': 'Digital Marketing', 'description': 'SEO Optimization, Social Media Ads, Content Strategy, Analytics & Freelancing', 'icon': 'fa-chart-line'},
-        {'code': 'ECOM', 'name': 'E-Commerce', 'description': 'Store Setup, Amazon, Shopify, Drop-shipping & Product Sourcing', 'icon': 'fa-shopping-cart'},
-        {'code': 'GRAPHIC', 'name': 'Graphic Designing', 'description': '3D Animation, Photoshop, Illustrator, UI/UX Design & Branding', 'icon': 'fa-cube'},
-        {'code': 'ART', 'name': 'Creative Art & Craft', 'description': 'Fine Arts, Sketching, Canvas Painting & Creative Crafting', 'icon': 'fa-paint-brush'},
-        {'code': 'COOK', 'name': 'Cooking & Culinary Arts', 'description': 'International Cuisine, Baking Masterclass, Pastry Arts & Commercial Catering', 'icon': 'fa-utensils'},
-        {'code': 'BEAUTY', 'name': 'Beautician & Cosmetology', 'description': 'Skincare Treatments, Hair Styling, Professional Makeup Artistry & Salon Care', 'icon': 'fa-spa'},
-        {'code': 'NAILS', 'name': 'Acrylic Nails & Eyelash Art', 'description': 'Professional Acrylic Nails Art, Eyelash Extensions & Nail Sculpting', 'icon': 'fa-hand-sparkles'},
-        {'code': 'FASHION', 'name': 'Fashion Designing', 'description': 'Garment Design, Textile Studies, Fashion Illustration & Pattern Creation', 'icon': 'fa-tshirt'},
-        {'code': 'STITCH', 'name': 'Stitching & Tailoring', 'description': 'Cutting Techniques, Sewing Machine Operations, Ladies & Gents Tailoring', 'icon': 'fa-cut'},
-        {'code': 'BARBER', 'name': 'Barbering & Male Grooming', 'description': 'Haircuts, Beard Trimming, Shaving Techniques & Salon Management', 'icon': 'fa-user-scissors'},
-        {'code': 'SAFETY', 'name': 'Safety & Technical Courses', 'description': 'Industrial Safety, OSHA Standards, Construction Safety & Technical Skills', 'icon': 'fa-hard-hat'},
-        {'code': 'ENGLISH', 'name': 'Spoken English & IELTS', 'description': 'Fluent English Speaking, Accent Training, Grammar Mastery & IELTS Prep', 'icon': 'fa-comments'},
-        {'code': 'PHOTO', 'name': 'Photography & Videography', 'description': 'DSLR Camera Operation, Studio Lighting, Portrait Photography & Video Editing', 'icon': 'fa-camera'}
+        {'code': 'CS_SE', 'name': 'Department of Computer Science & Software Engineering', 'description': 'HEC & NCEAC accredited degree programs in Computer Science, Software Engineering, and Artificial Intelligence with state-of-the-art computing labs, AI clusters, and research centers.', 'icon': 'fa-laptop-code'},
+        {'code': 'ENG', 'name': 'Department of Electrical & Computer Engineering', 'description': 'Pakistan Engineering Council (PEC) accredited engineering programs focusing on telecommunications, power systems, electronics, embedded systems, and robotics.', 'icon': 'fa-microchip'},
+        {'code': 'BBA', 'name': 'Department of Business Administration', 'description': 'Fostering corporate leadership, strategic management, entrepreneurship, and organizational excellence through modern case studies and corporate linkages.', 'icon': 'fa-briefcase'},
+        {'code': 'COMM', 'name': 'Department of Commerce & Accounting', 'description': 'Comprehensive professional education in corporate accounting, financial analysis, commercial banking, forensic auditing, and digital e-commerce channels.', 'icon': 'fa-coins'},
+        {'code': 'ECON', 'name': 'Department of Economics', 'description': 'Rigorous grounding in microeconomics, macroeconomic policy, econometrics, international trade, public finance, and economic data science.', 'icon': 'fa-chart-line'},
+        {'code': 'PHARM', 'name': 'Department of Pharmacy', 'description': 'Pharmacy Council of Pakistan (PCP) recognized 5-year Doctor of Pharmacy (Pharm-D) professional doctorate with advanced pharmacology and pharmaceutics laboratories.', 'icon': 'fa-prescription-bottle-alt'},
+        {'code': 'PHYS', 'name': 'Department of Applied Physics & Electronics', 'description': 'Exploring fundamental and applied physics, semiconductor technologies, quantum physics, optoelectronics, computational physics, and microelectronics.', 'icon': 'fa-atom'},
+        {'code': 'MATH', 'name': 'Department of Mathematical Sciences', 'description': 'Excellence in pure and applied mathematics, computational data analysis, differential equations, fluid dynamics, and statistical modeling.', 'icon': 'fa-square-root-variable'},
+        {'code': 'ENG_LIT', 'name': 'Department of English', 'description': 'Comprehensive study of English linguistics, classical and modern world literature, discourse analysis, academic rhetoric, and language teaching (ELT/TEFL).', 'icon': 'fa-book-reader'},
+        {'code': 'IR', 'name': 'Department of International Relations', 'description': 'In-depth analysis of global diplomacy, foreign policy, geopolitical strategy, international security, conflict resolution, and international law.', 'icon': 'fa-globe-americas'},
+        {'code': 'MASSCOMM', 'name': 'Department of Mass Communication', 'description': 'Hands-on media training in print journalism, broadcast television production, digital content creation, investigative reporting, and public relations.', 'icon': 'fa-broadcast-tower'},
+        {'code': 'URDU', 'name': 'Department of Urdu', 'description': 'Preserving national linguistic heritage, classical literature, modern poetry, critical research, and lexicography under FUUAST foundational federal charter.', 'icon': 'fa-feather-alt'},
+        {'code': 'ISLAM', 'name': 'Department of Islamic Studies', 'description': 'Classical Islamic sciences including Quranic exegesis (Tafseer), Hadith research, Islamic jurisprudence (Fiqh), and contemporary Islamic banking & finance.', 'icon': 'fa-mosque'}
     ]
+
+    # Clean up any legacy vocational departments
+    legacy_codes = ['IT', 'COMP', 'DIGIMKT', 'ECOM', 'GRAPHIC', 'ART', 'COOK', 'BEAUTY', 'NAILS', 'FASHION', 'STITCH', 'BARBER', 'SAFETY', 'ENGLISH', 'PHOTO']
+    legacy_depts = Department.query.filter(Department.code.in_(legacy_codes)).all()
+    if legacy_depts:
+        cs_fallback = Department.query.filter_by(code='CS_SE').first()
+        fallback_id = cs_fallback.id if cs_fallback else 1
+        for ld in legacy_depts:
+            Course.query.filter_by(department_id=ld.id).delete()
+            User.query.filter_by(department_id=ld.id).update({'department_id': fallback_id})
+            RegistrationApplication.query.filter_by(department_id=ld.id).update({'department_id': fallback_id})
+            Material.query.filter_by(department_id=ld.id).update({'department_id': fallback_id})
+            Quiz.query.filter_by(department_id=ld.id).update({'department_id': fallback_id})
+            db.session.delete(ld)
+        db.session.commit()
 
     # Dictionary mapping department codes to created department objects
     dept_map = {}
@@ -119,6 +132,10 @@ def seed_initial_data():
             )
             db.session.add(dept)
             db.session.flush()
+        else:
+            dept.name = d_data['name']
+            dept.description = d_data['description']
+            dept.icon = d_data['icon']
         dept_map[d_data['code']] = dept
 
     # Commit department additions to database
@@ -140,6 +157,7 @@ def seed_initial_data():
     elif not superadmin.cnic:
         superadmin.cnic = '37405-1111111-1'
         db.session.commit()
+
     # Seed default FeeConfiguration if not exists
     fee_config = FeeConfiguration.query.first()
     if not fee_config:
@@ -157,11 +175,11 @@ def seed_initial_data():
 
     # Seed Department Admin accounts
     admin_accounts = [
-        {'username': 'it_admin', 'email': 'itadmin@ivtinstitute.com', 'full_name': 'IT Department Head', 'dept_code': 'IT', 'cnic': '37405-2222222-2'},
-        {'username': 'comp_admin', 'email': 'compadmin@ivtinstitute.com', 'full_name': 'Computer & DIT Admin', 'dept_code': 'COMP', 'cnic': '37405-3333333-3'},
-        {'username': 'digi_admin', 'email': 'digiadmin@ivtinstitute.com', 'full_name': 'Digital Marketing Admin', 'dept_code': 'DIGIMKT', 'cnic': '37405-4444444-4'},
-        {'username': 'beauty_admin', 'email': 'beautyadmin@ivtinstitute.com', 'full_name': 'Beautician Dept Head', 'dept_code': 'BEAUTY', 'cnic': '37405-5555555-5'},
-        {'username': 'cooking_admin', 'email': 'cookingadmin@ivtinstitute.com', 'full_name': 'Culinary Arts Head', 'dept_code': 'COOK', 'cnic': '37405-6666666-6'}
+        {'username': 'cs_admin', 'email': 'csadmin@fuuastisb.edu.pk', 'full_name': 'CS & SE Department Head', 'dept_code': 'CS_SE', 'cnic': '37405-2222222-2'},
+        {'username': 'eng_admin', 'email': 'engadmin@fuuastisb.edu.pk', 'full_name': 'Electrical Engg Department Head', 'dept_code': 'ENG', 'cnic': '37405-3333333-3'},
+        {'username': 'bba_admin', 'email': 'bbaadmin@fuuastisb.edu.pk', 'full_name': 'Management Sciences Admin', 'dept_code': 'BBA', 'cnic': '37405-4444444-4'},
+        {'username': 'pharm_admin', 'email': 'pharmadmin@fuuastisb.edu.pk', 'full_name': 'Pharmacy Faculty Head', 'dept_code': 'PHARM', 'cnic': '37405-5555555-5'},
+        {'username': 'math_admin', 'email': 'mathadmin@fuuastisb.edu.pk', 'full_name': 'Mathematical Sciences Head', 'dept_code': 'MATH', 'cnic': '37405-6666666-6'}
     ]
 
     for a_data in admin_accounts:
@@ -183,65 +201,35 @@ def seed_initial_data():
 
     db.session.commit()
 
-    # Seed sample courses for multiple departments if no courses exist yet
-    if Course.query.count() == 0:
-        it_dept = dept_map.get('IT')
-        it_adm = User.query.filter_by(username='it_admin').first() or superadmin
-        if it_dept:
-            db.session.add(Course(title='Python Programming Masterclass', description='Learn core Python syntax, OOP, Flask web development & Data Science basics.', fee=18000, department_id=it_dept.id, created_by_id=it_adm.id))
-            db.session.add(Course(title='Full-Stack Web Development', description='HTML5, CSS3, JavaScript, Node.js, and Modern Web Application Architecture.', fee=25000, department_id=it_dept.id, created_by_id=it_adm.id))
-
-        comp_dept = dept_map.get('COMP')
-        if comp_dept:
-            db.session.add(Course(title='DIT 1-Year Diploma in IT', description='Official 1-Year Diploma in Information Technology covering office automation, hardware, and networking.', fee=24000, department_id=comp_dept.id, created_by_id=it_adm.id))
-            db.session.add(Course(title='Computer Application & MS Office', description='Master Word, Excel, PowerPoint, Internet Research, and Professional Typing.', fee=12000, department_id=comp_dept.id, created_by_id=it_adm.id))
-
-        beauty_dept = dept_map.get('BEAUTY')
-        beauty_adm = User.query.filter_by(username='beauty_admin').first() or superadmin
-        if beauty_dept:
-            db.session.add(Course(title='Complete Beautician & Hair Styling Masterclass', description='Skin care, bridal makeup, hair color, cutting, and salon treatment skills.', fee=15000, department_id=beauty_dept.id, created_by_id=beauty_adm.id))
-
-        cook_dept = dept_map.get('COOK')
-        cook_adm = User.query.filter_by(username='cooking_admin').first() or superadmin
-        if cook_dept:
-            db.session.add(Course(title='Commercial Cooking & Culinary Arts', description='Pakistani, Continental & Chinese Cuisine with Commercial Kitchen Training.', fee=20000, department_id=cook_dept.id, created_by_id=cook_adm.id))
-            db.session.add(Course(title='Professional Baking & Pastry Arts', description='Master cakes, pastries, bread baking, and sugar art decoration.', fee=16000, department_id=cook_dept.id, created_by_id=cook_adm.id))
-
-        digi_dept = dept_map.get('DIGIMKT')
-        if digi_dept:
-            db.session.add(Course(title='Digital Marketing & SEO Mastery', description='SEO, Facebook & Instagram Ads, Google Analytics, and Monetization.', fee=15000, department_id=digi_dept.id, created_by_id=superadmin.id))
-
-        db.session.commit()
-
     # Seed sample verification certificates if none exist
     if CertificateVerification.query.count() == 0:
         c1 = CertificateVerification(
-            roll_number='IVT-2026-1001',
-            certificate_code='CERT-IVT-IT-9821',
+            roll_number='FUUAST-ISB-2026-1001',
+            certificate_code='CERT-FUUAST-CS-9821',
             student_name='Muhammad Ali',
-            course_name='DIT 1-Year Diploma in IT',
-            department_name='Computer & DIT Course',
-            duration='1 Year',
+            course_name='BS Computer Science (BSCS)',
+            department_name='Department of Computer Science & Software Engineering',
+            duration='4 Years',
             grade='Grade A+',
             status='VALID'
         )
         c2 = CertificateVerification(
-            roll_number='IVT-2026-1002',
-            certificate_code='CERT-IVT-COOK-4310',
-            student_name='Sara Khan',
-            course_name='Professional Baking & Pastry Arts',
-            department_name='Cooking & Culinary Arts',
-            duration='3 Months',
+            roll_number='FUUAST-ISB-2026-1002',
+            certificate_code='CERT-FUUAST-ENG-4310',
+            student_name='Hamza Ahmed',
+            course_name='BSc Electrical Engineering',
+            department_name='Department of Electrical & Computer Engineering',
+            duration='4 Years',
             grade='Pass with Distinction',
             status='VALID'
         )
         c3 = CertificateVerification(
-            roll_number='IVT-2026-1003',
-            certificate_code='CERT-IVT-BEAUTY-7712',
+            roll_number='FUUAST-ISB-2026-1003',
+            certificate_code='CERT-FUUAST-BBA-7712',
             student_name='Ayesha Tariq',
-            course_name='Complete Beautician & Hair Styling Masterclass',
-            department_name='Beautician & Skincare',
-            duration='6 Months',
+            course_name='Bachelor of Business Administration (BBA)',
+            department_name='Department of Business Administration',
+            duration='4 Years',
             grade='Grade A',
             status='VALID'
         )

@@ -11,7 +11,7 @@ from flask import render_template, redirect, url_for, flash, request, send_from_
 from flask_login import login_required, current_user, login_user
 
 # Import db instance and models
-from models import db, User, Department, Course, Material, Quiz, Question, QuizResult, Assignment, Submission, RegistrationApplication, CertificateVerification, FeeConfiguration
+from models import db, User, Department, Course, Material, Quiz, Question, QuizResult, Assignment, Submission, RegistrationApplication, CertificateVerification, FeeConfiguration, HarassmentComplaint
 
 # Import student blueprint from routes package
 from routes import student_bp
@@ -27,11 +27,126 @@ def index():
     return render_template('index.html', departments=departments, courses=courses)
 
 
-# Route for dedicated About LMS Information & Location Page
-@student_bp.route('/about')
-def about():
+# Route for dedicated About LMS Information & Leadership Page (Separate sections supported)
+@student_bp.route('/about', methods=['GET', 'POST'])
+@student_bp.route('/about/<section>', methods=['GET', 'POST'])
+def about(section='overview'):
+    import random
+    valid_sections = ['overview', 'vc-message', 'organization', 'policies', 'anti-harassment', 'affiliated-colleges', 'affiliated-madaris', 'official-portals', 'services']
+    active_section = request.args.get('section', section).lower().strip()
+    if active_section == 'services':
+        active_section = 'official-portals'
+    if active_section not in valid_sections:
+        active_section = 'overview'
+    
+    madaris_tab = request.args.get('tab', 'about').lower().strip()
     departments = Department.query.all()
-    return render_template('about.html', departments=departments)
+    
+    submitted_code = None
+    if request.method == 'POST' and (active_section == 'anti-harassment' or request.form.get('action') == 'submit_harassment'):
+        is_anon = True if request.form.get('is_anonymous') else False
+        comp_name = "Anonymous Student" if is_anon else request.form.get('complainant_name', '').strip()
+        comp_email = "Confidential (Not Provided)" if is_anon and not request.form.get('complainant_email') else request.form.get('complainant_email', '').strip()
+        comp_phone = request.form.get('complainant_phone', '').strip()
+        student_id = request.form.get('student_id', '').strip()
+        dept_name = request.form.get('department', '').strip()
+        campus_val = request.form.get('campus', 'Islamabad Campus').strip()
+        focal_person = request.form.get('focal_person_recipient', 'Dr. Marium Sultana (Focal Person)').strip()
+        incident_date = request.form.get('incident_date', '').strip()
+        incident_loc = request.form.get('incident_location', '').strip()
+        cat_val = request.form.get('complaint_category', 'Harassment Incident').strip()
+        alleged = request.form.get('alleged_person', '').strip()
+        desc = request.form.get('description', '').strip()
+        
+        if not desc:
+            flash("Please provide incident details in the report description.", "danger")
+        else:
+            tracking_code = f"FUUAST-AHC-{datetime.utcnow().strftime('%y%m%d')}-{random.randint(1000, 9999)}"
+            complaint = HarassmentComplaint(
+                tracking_code=tracking_code,
+                is_anonymous=is_anon,
+                complainant_name=comp_name,
+                complainant_email=comp_email,
+                complainant_phone=comp_phone,
+                student_id=student_id,
+                department=dept_name,
+                campus=campus_val,
+                focal_person_recipient=focal_person,
+                incident_date=incident_date,
+                incident_location=incident_loc,
+                complaint_category=cat_val,
+                alleged_person=alleged,
+                description=desc
+            )
+            db.session.add(complaint)
+            db.session.commit()
+            submitted_code = tracking_code
+            flash(f"Harassment report submitted confidentially to {focal_person}. Your Tracking Code is: {tracking_code}. Full privacy & protection are guaranteed under statutory university regulations.", "success")
+            active_section = 'anti-harassment'
+
+    return render_template('about.html', departments=departments, active_section=active_section, madaris_tab=madaris_tab, submitted_code=submitted_code)
+
+
+# Route for University Admissions Information Page (Morning, Evening, Fee, Foreign, etc.)
+@student_bp.route('/admissions')
+@student_bp.route('/admissions/<section>')
+def admissions(section='overview'):
+    valid_sections = ['overview', 'morning', 'evening', 'postgraduate', 'fee-structure', 'private', 'foreign-students']
+    active_section = request.args.get('section', section).lower().strip()
+    if active_section not in valid_sections:
+        active_section = 'overview'
+    departments = Department.query.all()
+    courses = Course.query.all()
+    fee_config = FeeConfiguration.query.first()
+    return render_template('admissions.html', departments=departments, courses=courses, active_section=active_section, fee_config=fee_config)
+
+
+# Route for University Research & Publications Portal (MSRC, Publications, Journals, Karoonjhar)
+@student_bp.route('/research')
+@student_bp.route('/research/<section>')
+def research(section='overview'):
+    valid_sections = ['overview', 'msrc', 'mini-projects', 'funding', 'science-publications', 'arts-publications', 'journals', 'karoonjhar', 'biology-journal']
+    active_section = request.args.get('section', section).lower().strip()
+    if active_section not in valid_sections:
+        active_section = 'overview'
+    departments = Department.query.all()
+    return render_template('research.html', departments=departments, active_section=active_section)
+
+
+# Route for University Administration Directorate
+@student_bp.route('/administration')
+@student_bp.route('/administration/<section>')
+def administration(section='overview'):
+    valid_sections = ['overview', 'registrar', 'treasurer', 'it-dept', 'oric', 'qec', 'examination', 'pnd', 'medical-audit']
+    active_section = request.args.get('section', section).lower().strip()
+    if active_section not in valid_sections:
+        active_section = 'overview'
+    return render_template('administration.html', active_section=active_section)
+
+
+# Route for Student Affairs, Welfare & Scholarships
+@student_bp.route('/students')
+@student_bp.route('/students/<section>')
+@student_bp.route('/student-affairs')
+@student_bp.route('/student-affairs/<section>')
+@student_bp.route('/students-portal')
+@student_bp.route('/students-portal/<section>')
+def students_portal(section='overview'):
+    valid_sections = ['overview', 'scholarships', 'hec-need-based', 'ehsaas', 'rules', 'alumni', 'dlsei']
+    active_section = request.args.get('section', section).lower().strip()
+    if active_section not in valid_sections:
+        active_section = 'overview'
+    return render_template('students_portal.html', active_section=active_section)
+
+
+# Route for Official Campus Portal & University Directory Hub
+@student_bp.route('/campus-hub')
+@student_bp.route('/university-portal')
+@student_bp.route('/portal-hub')
+def campus_hub():
+    departments = Department.query.all()
+    courses = Course.query.all()
+    return render_template('campus_hub.html', departments=departments, courses=courses)
 
 
 # Route for Contact Page
@@ -46,16 +161,55 @@ def contact():
     return render_template('contact.html')
 
 
-# Route for Our Courses Catalog Page
+# Route for Our Courses Catalog Page / Academic Faculties
 @student_bp.route('/our-courses')
+@student_bp.route('/academics')
+@student_bp.route('/academic-faculties')
 def our_courses():
     departments = Department.query.all()
     selected_dept_id = request.args.get('dept_id', type=int)
+    selected_faculty = request.args.get('faculty', '').lower().strip()
+    
+    # Faculty code mappings matching official FUUAST academic structure
+    faculty_map = {
+        'computing': ['CS_SE'],
+        'cs': ['CS_SE'],
+        'it': ['CS_SE'],
+        'engineering': ['ENG'],
+        'business': ['BBA', 'COMM', 'ECON'],
+        'management': ['BBA', 'COMM', 'ECON'],
+        'commerce': ['COMM'],
+        'economics': ['ECON'],
+        'pharmacy': ['PHARM'],
+        'science': ['PHYS', 'MATH', 'CS_SE', 'ENG'],
+        'sciences': ['PHYS', 'MATH'],
+        'arts': ['ENG_LIT', 'IR', 'MASSCOMM', 'URDU'],
+        'humanities': ['ENG_LIT', 'IR', 'MASSCOMM', 'URDU'],
+        'education': ['ENG_LIT', 'MASSCOMM', 'URDU'],
+        'law': ['IR'],
+        'islamic': ['ISLAM']
+    }
+
     if selected_dept_id:
         courses = Course.query.filter_by(department_id=selected_dept_id).all()
+        filtered_departments = [d for d in departments if d.id == selected_dept_id]
+    elif selected_faculty and selected_faculty in faculty_map:
+        codes = faculty_map[selected_faculty]
+        filtered_departments = [d for d in departments if d.code in codes]
+        dept_ids = [d.id for d in filtered_departments]
+        courses = Course.query.filter(Course.department_id.in_(dept_ids)).all()
     else:
         courses = Course.query.all()
-    return render_template('our_courses.html', departments=departments, courses=courses, selected_dept_id=selected_dept_id)
+        filtered_departments = departments
+
+    return render_template(
+        'our_courses.html',
+        departments=departments,
+        filtered_departments=filtered_departments,
+        courses=courses,
+        selected_dept_id=selected_dept_id,
+        selected_faculty=selected_faculty
+    )
 
 
 # Route for Online Course Registration Form
@@ -293,8 +447,9 @@ def student_lookup(roll_number):
     })
 
 
-# Route for Student public Certificate Application Form
+# Route for Student public Certificate Application Form & Degree Clearance Desk
 @student_bp.route('/certificate-form', methods=['GET', 'POST'])
+@student_bp.route('/degree-clearance', methods=['GET', 'POST'])
 def certificate_form():
     departments = Department.query.all()
     courses = Course.query.all()
@@ -748,6 +903,7 @@ def print_admission_form():
 # Route for public certificate attestation / verification
 @student_bp.route('/verify')
 @student_bp.route('/verify-certificate')
+@student_bp.route('/degree-verification')
 def verify_certificate():
     query = request.args.get('query', '').strip()
     certificate = None

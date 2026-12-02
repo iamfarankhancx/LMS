@@ -1,0 +1,964 @@
+{% extends 'base.html' %}
+
+{% block title %}Campus Hub & Official University Directory – FUUAST Islamabad{% endblock %}
+
+{% block content %}
+<!-- Page Header Hero Banner -->
+<div class="about-hero py-5 text-center text-white" style="background: linear-gradient(135deg, #090e1a 0%, #0f172a 40%, #0369a1 100%);">
+    <div class="container">
+        <span class="badge hero-badge-navy uppercase fw-bold mb-3 px-3.5 py-2 rounded-pill shadow-sm" style="border: 1px solid rgba(56, 189, 248, 0.4); background: rgba(15, 23, 42, 0.85); color: #38bdf8;">
+            <i class="fas fa-university me-1.5"></i> FEDERAL URDU UNIVERSITY OF ARTS, SCIENCE & TECHNOLOGY
+        </span>
+        <h1 class="display-5 fw-bold text-white mb-2">Campus Hub & Official Portal</h1>
+        <p class="lead text-light max-w-750 mx-auto fs-6 mb-4" style="color: #cbd5e1 !important;">
+            جامعہ اردو اسلام آباد کیمپس — مرکزی پورٹل، داخلہ امتحانات، فیکلٹیز، اسکالرشپس اور سرکاری نوٹیفیکیشنز کا مرکزی ڈیش بورڈ
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="#urdu-announcement" class="btn btn-hero-primary fw-bold px-3.5 py-2 rounded-pill shadow">
+                <i class="fas fa-bullhorn me-1.5"></i> تازہ ترین داخلہ ٹیسٹ اعلان
+            </a>
+            <a href="#merit-list-section" class="btn btn-outline-info fw-bold px-3.5 py-2 rounded-pill" style="border-color: #38bdf8; color: #38bdf8;">
+                <i class="fas fa-list-ol me-1.5"></i> 1st Merit List 2027
+            </a>
+            <a href="{{ url_for('student.admissions') }}" class="btn btn-outline-light fw-bold px-3.5 py-2 rounded-pill">
+                <i class="fas fa-graduation-cap me-1.5"></i> Explore Admissions
+            </a>
+            <a href="{{ url_for('student.students_portal', section='scholarships') }}" class="btn btn-outline-light fw-bold px-3.5 py-2 rounded-pill">
+                <i class="fas fa-hand-holding-usd me-1.5"></i> Scholarships Desk
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <!-- Themed Breadcrumb Navigation (Home Theme Aligned) -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <div class="d-inline-flex align-items-center bg-white px-3.5 py-2 rounded-pill shadow-xs border" style="border-color: #e2e8f0 !important;">
+            <ol class="breadcrumb mb-0 fs-7 align-items-center">
+                <li class="breadcrumb-item"><a href="{{ url_for('student.index') }}" class="fw-semibold text-decoration-none" style="color: #0284c7;"><i class="fas fa-home me-1"></i> Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('student.about') }}" class="fw-semibold text-decoration-none" style="color: #0284c7;">About Us</a></li>
+                <li class="breadcrumb-item active fw-bold" style="color: #0f172a;" aria-current="page">University Hub & Directory</li>
+            </ol>
+        </div>
+    </nav>
+
+    <!-- 1. OFFICIAL URDU ANNOUNCEMENT BANNER (Styled with Deep Midnight Slate & Cyan Frame - No Green!) -->
+    <section id="urdu-announcement" class="mb-4">
+        <div class="card shadow-lg border-0 rounded-4 overflow-hidden" style="background: linear-gradient(135deg, #090e1a 0%, #0f172a 45%, #0369a1 100%); border: 2px solid rgba(56, 189, 248, 0.45) !important;">
+            <div class="p-3 p-md-4 position-relative">
+                <!-- Inner Decorative Dashed Border -->
+                <div class="position-absolute top-0 start-0 w-100 h-100 pointer-events-none" style="outline: 1.5px dashed rgba(56, 189, 248, 0.35); outline-offset: -10px; border-radius: 14px;"></div>
+
+                <div class="row align-items-center position-relative" style="z-index: 2;">
+                    <div class="col-12 text-center">
+                        <!-- Top Urdu Slogan with Insignia -->
+                        <div class="d-flex align-items-center justify-content-center gap-3 mb-2 flex-wrap">
+                            <span class="fs-6 fw-bold text-light" style="font-family: 'Noto Nastaliq Urdu', 'Urdu Typesetting', 'Jameel Noori Nastaleeq', serif; text-shadow: 0 1px 3px rgba(0,0,0,0.5);">
+                                قومی ترقی کا ذریعہ
+                            </span>
+                            <div class="bg-white rounded-circle shadow-sm d-inline-flex align-items-center justify-content-center p-1" style="width: 48px; height: 48px; border: 2px solid #38bdf8;">
+                                <img src="{{ url_for('static', filename='logo_crest.png') }}" alt="FUUAST Crest" style="width: 36px; height: 36px; object-fit: contain;">
+                            </div>
+                            <span class="fs-6 fw-bold text-light" style="font-family: 'Noto Nastaliq Urdu', 'Urdu Typesetting', 'Jameel Noori Nastaleeq', serif; text-shadow: 0 1px 3px rgba(0,0,0,0.5);">
+                                قومی زبان میں تعلیم
+                            </span>
+                        </div>
+
+                        <!-- Main Urdu Headline -->
+                        <h2 class="fw-bold mb-3 text-white px-2 px-md-4" style="font-family: 'Noto Nastaliq Urdu', 'Urdu Typesetting', 'Jameel Noori Nastaleeq', serif; line-height: 2; font-size: calc(1.15rem + 0.6vw); text-shadow: 0 2px 10px rgba(0,0,0,0.5);">
+                            ٹیسٹ بیسڈ شعبہ جات کے داخلوں کے لیے فارمیسی، بی بی اے، کمپیوٹر سائنس، سائبر سیکیورٹی، آرٹیفیشل انٹیلیجنس اور ایم بی اے ویک اینڈ پروگرام کے لیے داخلہ ٹیسٹ
+                        </h2>
+
+                        <!-- Test Date & Venue Highlight Box -->
+                        <div class="d-inline-block px-4 py-2.5 rounded-pill shadow-sm mb-3" style="background: rgba(15, 23, 42, 0.85); border: 1.5px solid #38bdf8;">
+                            <span class="fw-bold text-white fs-6" style="font-family: 'Noto Nastaliq Urdu', 'Urdu Typesetting', 'Jameel Noori Nastaleeq', serif;">
+                                <i class="fas fa-calendar-alt text-info me-2"></i>
+                                <span style="color: #38bdf8;">24 نومبر 2026ء</span> بروز منگل دوپہر 
+                                <span style="color: #38bdf8;">2:00 بجے</span> گلشن اقبال کیمپس / اسلام آباد کیمپس میں منعقد ہوگا۔
+                            </span>
+                        </div>
+
+                        <!-- Important Instruction Note -->
+                        <div class="p-3 mx-auto rounded-3 mb-3 text-light" style="max-width: 900px; background: rgba(2, 132, 199, 0.15); border-left: 4px solid #38bdf8; border-right: 4px solid #38bdf8;">
+                            <p class="mb-0 fs-6 fw-medium text-white" style="font-family: 'Noto Nastaliq Urdu', 'Urdu Typesetting', 'Jameel Noori Nastaleeq', serif; line-height: 1.8;">
+                                <i class="fas fa-exclamation-circle text-warning me-1.5"></i>
+                                <strong class="text-warning">نوٹ:</strong> داخلہ ٹیسٹ کی تاریخ پر ایڈمٹ کارڈ کی ہارڈ کاپی ویب سائٹ سے ڈاؤن لوڈ کر لیں یا بینک میں جمع شدہ پروسیسنگ فیس کا واؤچر ساتھ لانا لازمی ہے۔
+                            </p>
+                        </div>
+
+                        <!-- Banner Quick Interactive Action Buttons -->
+                        <div class="d-flex flex-wrap justify-content-center gap-2 pt-1">
+                            <button class="btn btn-primary btn-sm px-3.5 py-2 rounded-pill fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#admitCardModal">
+                                <i class="fas fa-id-card me-1.5"></i> ڈاؤن لوڈ ایڈمٹ کارڈ (Admit Card)
+                            </button>
+                            <button class="btn btn-info btn-sm text-white px-3.5 py-2 rounded-pill fw-bold shadow-sm" style="background-color: #0284c7; border-color: #0284c7;" data-bs-toggle="modal" data-bs-target="#feeChallanModal">
+                                <i class="fas fa-receipt me-1.5"></i> فیس چالان / واؤچر (Fee Voucher)
+                            </button>
+                            <button class="btn btn-outline-light btn-sm px-3.5 py-2 rounded-pill fw-bold" data-bs-toggle="modal" data-bs-target="#testSyllabusModal">
+                                <i class="fas fa-book-reader me-1.5"></i> ٹیسٹ سلیبس و رہنمائی (Syllabus)
+                            </button>
+                            <a href="{{ url_for('student.track_admission') }}" class="btn btn-outline-info btn-sm px-3.5 py-2 rounded-pill fw-bold" style="border-color: #38bdf8; color: #38bdf8;">
+                                <i class="fas fa-search me-1.5"></i> آن لائن درخواست ٹریک کریں
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. MARQUEE / LIVE NOTIFICATION RIBBON -->
+    <section id="merit-list-section" class="mb-4">
+        <div class="alert alert-dismissible fade show p-0 shadow-sm border-0 rounded-3 overflow-hidden d-flex align-items-stretch" style="background: #0f172a; border-left: 5px solid #0284c7 !important;">
+            <div class="bg-primary text-white d-flex align-items-center justify-content-center px-3 py-2.5 fw-bold text-nowrap fs-7">
+                <i class="fas fa-bell me-1.5 animate__animated animate__swing animate__infinite"></i> MERIT ALERT
+            </div>
+            <div class="flex-grow-1 d-flex align-items-center justify-content-between px-3 py-2 overflow-hidden flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge rounded-pill px-2.5 py-1 text-uppercase fw-bold fs-8 animate-pulse text-white shadow-xs" style="background: linear-gradient(135deg, #0284c7, #38bdf8);">Featured</span>
+                    <a href="#" class="text-white text-decoration-none fw-bold fs-7 hover-underline" data-bs-toggle="modal" data-bs-target="#meritListModal">
+                        Admission 2027 Morning 1st Merit List has been published! Click here to view departmental merit quotas & deadline.
+                    </a>
+                </div>
+                <button class="btn btn-outline-info btn-xs rounded-pill fw-bold text-nowrap" data-bs-toggle="modal" data-bs-target="#meritListModal" style="border-color: #38bdf8; color: #38bdf8;">
+                    <i class="fas fa-eye me-1"></i> Check Merit List
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. MAIN PORTAL CONTENT GRID (Left 8 Cols: 6 Category Cards | Right 4 Cols: 19 Navigation Items) -->
+    <div class="row g-4">
+        <!-- LEFT COLUMN: 6 CORE FEATURE CARDS (2 rows x 3 cols) -->
+        <div class="col-lg-8">
+            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                <h4 class="fw-bold mb-0 text-slate-800 fs-5">
+                    <i class="fas fa-th-large text-primary me-2"></i> University Key Portals & Sections
+                </h4>
+                <span class="text-muted fs-8">Direct Access & Student Services</span>
+            </div>
+
+            <div class="row g-3 g-md-4">
+                <!-- CARD 1: STUDENTS -->
+                <div class="col-md-6 col-xl-4">
+                    <div class="card h-100 shadow-sm border rounded-4 overflow-hidden hub-category-card">
+                        <div class="hub-card-header p-2.5 text-center" style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
+                            <h5 class="fw-bold mb-0 text-primary fs-6">
+                                <i class="fas fa-user-graduate me-1"></i> Students
+                            </h5>
+                            <small class="text-muted fs-8" style="font-family: 'Noto Nastaliq Urdu', serif;">طلباء و طالبات</small>
+                        </div>
+                        <div class="hub-card-img-container">
+                            <img src="{{ url_for('static', filename='img/hub/students.jpg') }}" alt="Students Portal" class="hub-card-img">
+                            <div class="hub-img-badge"><i class="fas fa-graduation-cap"></i> Student Desk</div>
+                        </div>
+                        <div class="card-body p-3">
+                            <ul class="list-unstyled hub-links-list mb-0">
+                                <li>
+                                    <a href="{{ url_for('auth.login') }}" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Student Portal Login
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.online_registration') }}" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Enrollment Portal
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="hub-bullet-link" data-bs-toggle="modal" data-bs-target="#privateSectionModal">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Private Section Updates
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.students_portal', section='rules') }}" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Code of Conduct & Policies
+                                    </a>
+                                </li>
+                                <li class="pt-1 text-end border-top mt-2">
+                                    <a href="{{ url_for('student.students_portal') }}" class="hub-more-link fw-bold text-primary">
+                                        more <i class="fas fa-chevron-right small"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 2: ADMISSION -->
+                <div class="col-md-6 col-xl-4">
+                    <div class="card h-100 shadow-sm border rounded-4 overflow-hidden hub-category-card">
+                        <div class="hub-card-header p-2.5 text-center" style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
+                            <h5 class="fw-bold mb-0 text-primary fs-6">
+                                <i class="fas fa-door-open me-1"></i> Admission
+                            </h5>
+                            <small class="text-muted fs-8" style="font-family: 'Noto Nastaliq Urdu', serif;">داخلہ جات</small>
+                        </div>
+                        <div class="hub-card-img-container">
+                            <img src="{{ url_for('static', filename='img/hub/admission.jpg') }}" alt="Admission 2027" class="hub-card-img">
+                            <div class="hub-img-badge"><i class="fas fa-file-alt"></i> Fall / Spring 2027</div>
+                        </div>
+                        <div class="card-body p-3">
+                            <ul class="list-unstyled hub-links-list mb-0">
+                                <li>
+                                    <a href="{{ url_for('student.admissions', section='schedule') }}" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Admission 2027 Morning
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.admissions', section='schedule') }}" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Admission 2027 Evening
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.admissions', section='eligibility') }}" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> MS/MPhil & PhD Admission
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.track_admission') }}" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Track Application Status
+                                    </a>
+                                </li>
+                                <li class="pt-1 text-end border-top mt-2">
+                                    <a href="{{ url_for('student.admissions') }}" class="hub-more-link fw-bold text-primary">
+                                        more <i class="fas fa-chevron-right small"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 3: DEPARTMENTS -->
+                <div class="col-md-6 col-xl-4">
+                    <div class="card h-100 shadow-sm border rounded-4 overflow-hidden hub-category-card">
+                        <div class="hub-card-header p-2.5 text-center" style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
+                            <h5 class="fw-bold mb-0 text-primary fs-6">
+                                <i class="fas fa-building me-1"></i> Departments
+                            </h5>
+                            <small class="text-muted fs-8" style="font-family: 'Noto Nastaliq Urdu', serif;">شعبہ جات</small>
+                        </div>
+                        <div class="hub-card-img-container">
+                            <img src="{{ url_for('static', filename='img/hub/departments.jpg') }}" alt="Academic Departments" class="hub-card-img">
+                            <div class="hub-img-badge"><i class="fas fa-laptop-code"></i> CS & IT Hub</div>
+                        </div>
+                        <div class="card-body p-3">
+                            <ul class="list-unstyled hub-links-list mb-0">
+                                <li>
+                                    <a href="{{ url_for('student.our_courses') }}#fac-science" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> I.T & Computer Science
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.our_courses') }}#fac-pharmacy" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Pharmacy & Medical Dept
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.administration', section='controller-exam') }}" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Examination Department
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.our_courses') }}#fac-business" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Business Administration
+                                    </a>
+                                </li>
+                                <li class="pt-1 text-end border-top mt-2">
+                                    <a href="{{ url_for('student.our_courses') }}" class="hub-more-link fw-bold text-primary">
+                                        more <i class="fas fa-chevron-right small"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 4: FACULTIES -->
+                <div class="col-md-6 col-xl-4">
+                    <div class="card h-100 shadow-sm border rounded-4 overflow-hidden hub-category-card">
+                        <div class="hub-card-header p-2.5 text-center" style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
+                            <h5 class="fw-bold mb-0 text-primary fs-6">
+                                <i class="fas fa-chalkboard-teacher me-1"></i> Faculties
+                            </h5>
+                            <small class="text-muted fs-8" style="font-family: 'Noto Nastaliq Urdu', serif;">فیکلٹیز و ڈینز</small>
+                        </div>
+                        <div class="hub-card-img-container">
+                            <img src="{{ url_for('static', filename='img/hub/faculties.jpg') }}" alt="Faculties" class="hub-card-img">
+                            <div class="hub-img-badge"><i class="fas fa-atom"></i> Science & Tech</div>
+                        </div>
+                        <div class="card-body p-3">
+                            <ul class="list-unstyled hub-links-list mb-0">
+                                <li>
+                                    <a href="{{ url_for('student.our_courses') }}#fac-science" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Science & Technology
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.our_courses') }}#fac-business" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> B.Adm., Com. & Economics
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.our_courses') }}#fac-arts" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Arts & Humanities
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.about', section='affiliated-madaris') }}" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Islamic Studies & Madaris
+                                    </a>
+                                </li>
+                                <li class="pt-1 text-end border-top mt-2">
+                                    <a href="{{ url_for('student.our_courses') }}" class="hub-more-link fw-bold text-primary">
+                                        more <i class="fas fa-chevron-right small"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 5: ABOUT UNIVERSITY -->
+                <div class="col-md-6 col-xl-4">
+                    <div class="card h-100 shadow-sm border rounded-4 overflow-hidden hub-category-card">
+                        <div class="hub-card-header p-2.5 text-center" style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
+                            <h5 class="fw-bold mb-0 text-primary fs-6">
+                                <i class="fas fa-landmark me-1"></i> About University
+                            </h5>
+                            <small class="text-muted fs-8" style="font-family: 'Noto Nastaliq Urdu', serif;">تعارف جامعہ و قیادت</small>
+                        </div>
+                        <div class="hub-card-img-container">
+                            <img src="{{ url_for('static', filename='img/hub/about.jpg') }}" alt="FUUAST University Campus" class="hub-card-img">
+                            <div class="hub-img-badge"><i class="fas fa-map-marker-alt"></i> Islamabad Campus</div>
+                        </div>
+                        <div class="card-body p-3">
+                            <ul class="list-unstyled hub-links-list mb-0">
+                                <li>
+                                    <a href="{{ url_for('student.about', section='overview') }}" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Introduction & Heritage
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.about', section='organization') }}" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> University Organization
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.about', section='vc-message') }}" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Vice Chancellor Message
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.about', section='policies') }}" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Statutory Governance Policies
+                                    </a>
+                                </li>
+                                <li class="pt-1 text-end border-top mt-2">
+                                    <a href="{{ url_for('student.about') }}" class="hub-more-link fw-bold text-primary">
+                                        more <i class="fas fa-chevron-right small"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD 6: QUICK LINKS -->
+                <div class="col-md-6 col-xl-4">
+                    <div class="card h-100 shadow-sm border rounded-4 overflow-hidden hub-category-card">
+                        <div class="hub-card-header p-2.5 text-center" style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
+                            <h5 class="fw-bold mb-0 text-primary fs-6">
+                                <i class="fas fa-link me-1"></i> Quick Links
+                            </h5>
+                            <small class="text-muted fs-8" style="font-family: 'Noto Nastaliq Urdu', serif;">فوری روابط و خدمات</small>
+                        </div>
+                        <div class="hub-card-img-container">
+                            <img src="{{ url_for('static', filename='img/hub/quick_links.jpg') }}" alt="Quick Links" class="hub-card-img">
+                            <div class="hub-img-badge"><i class="fas fa-laptop"></i> Digital Campus</div>
+                        </div>
+                        <div class="card-body p-3">
+                            <ul class="list-unstyled hub-links-list mb-0">
+                                <li>
+                                    <a href="#" class="hub-bullet-link" data-bs-toggle="modal" data-bs-target="#pmLaptopModal">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> PM Laptop Scheme
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.about', section='affiliated-colleges') }}" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Affiliated Colleges
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.about', section='affiliated-madaris') }}" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Affiliated Madaris
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ url_for('student.about', section='anti-harassment') }}" class="hub-bullet-link">
+                                        <i class="fas fa-arrow-right text-primary me-1.5"></i> Anti Harassment Online Cell
+                                    </a>
+                                </li>
+                                <li class="pt-1 text-end border-top mt-2">
+                                    <a href="{{ url_for('student.verify_certificate') }}" class="hub-more-link fw-bold text-primary">
+                                        more <i class="fas fa-chevron-right small"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: QUICK NAVIGATION & SCHOLARSHIPS DIRECTORY (19 items from original screenshot) -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border rounded-4 overflow-hidden hub-sidebar-card">
+                <div class="card-header text-white py-3 px-3.5 d-flex align-items-center justify-content-between" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-bottom: 2px solid #0284c7;">
+                    <div>
+                        <h5 class="fw-bold mb-0 text-white fs-6">
+                            <i class="fas fa-list-check text-info me-2"></i> Campus Quick Links & Welfare
+                        </h5>
+                        <small class="text-light opacity-75 fs-8">Official Portals, Scholarships & Public Services</small>
+                    </div>
+                    <span class="badge bg-primary rounded-pill">21 Services</span>
+                </div>
+
+                <!-- Instant Filter Search Input -->
+                <div class="p-2.5 bg-light border-bottom">
+                    <div class="input-group input-group-sm mb-2">
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-search"></i></span>
+                        <input type="text" id="sidebarQuickSearch" class="form-control border-start-0" placeholder="Search 21 official links..." aria-label="Search Links">
+                    </div>
+                    <!-- Quick Category Pills (Instant Switching, Zero Mess) -->
+                    <div class="d-flex flex-wrap gap-1">
+                        <button type="button" class="hub-filter-pill-sm active-cat-pill" onclick="filterSidebarCategory('all', this)">All (21)</button>
+                        <button type="button" class="hub-filter-pill-sm" onclick="filterSidebarCategory('scholarship', this)"><i class="fas fa-award"></i> Scholarships (10)</button>
+                        <button type="button" class="hub-filter-pill-sm" onclick="filterSidebarCategory('portal', this)"><i class="fas fa-user-graduate"></i> Portals (4)</button>
+                        <button type="button" class="hub-filter-pill-sm" onclick="filterSidebarCategory('govt', this)"><i class="fas fa-flag"></i> Govt & RTI (2)</button>
+                        <button type="button" class="hub-filter-pill-sm" onclick="filterSidebarCategory('service', this)"><i class="fas fa-th-large"></i> Services (5)</button>
+                    </div>
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush hub-sidebar-list" id="sidebarLinksList" style="max-height: 620px; overflow-y: auto;">
+                        <!-- 1. THE Impact Rankings 2025 -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="service" data-bs-toggle="modal" data-bs-target="#theRankingsModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">Achieves International Recognition in THE Impact Rankings 2025</span>
+                            </span>
+                            <span class="badge bg-success-subtle text-success fs-9 rounded-pill px-2">Global</span>
+                        </a>
+
+                        <!-- 2. Press release -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="service" data-bs-toggle="modal" data-bs-target="#pressReleaseModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">Press release</span>
+                            </span>
+                            <i class="fas fa-newspaper text-muted fs-8"></i>
+                        </a>
+
+                        <!-- 3. Student Portal -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="portal" data-bs-toggle="modal" data-bs-target="#studentPortalModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">Student Portal</span>
+                            </span>
+                            <span class="badge bg-primary-subtle text-primary fs-9 rounded-pill px-2">LMS</span>
+                        </a>
+
+                        <!-- 4. Alumni Registration -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="portal" data-bs-toggle="modal" data-bs-target="#alumniModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">Alumni Registration</span>
+                            </span>
+                            <i class="fas fa-user-friends text-muted fs-8"></i>
+                        </a>
+
+                        <!-- 5. Pakistan Citizen Portal -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="govt" data-bs-toggle="modal" data-bs-target="#citizenPortalModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">Pakistan Citizen Portal</span>
+                            </span>
+                            <span class="badge bg-info-subtle text-info fs-9 rounded-pill px-2">PMDU</span>
+                        </a>
+
+                        <!-- 6. Pakistan Information Comision -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="govt" data-bs-toggle="modal" data-bs-target="#picModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">Pakistan Information Comision</span>
+                            </span>
+                            <span class="badge bg-secondary-subtle text-secondary fs-9 rounded-pill px-2">RTI</span>
+                        </a>
+
+                        <!-- 7. Enrollment Portal -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="portal" data-bs-toggle="modal" data-bs-target="#enrollmentPortalModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">Enrollment Portal</span>
+                            </span>
+                            <span class="badge bg-warning-subtle text-warning-emphasis fs-9 rounded-pill px-2">Admit 2027</span>
+                        </a>
+
+                        <!-- 8. HEC-Digital Learning & Skills Enrichment Initiative -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="portal" data-bs-toggle="modal" data-bs-target="#dlseiModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">HEC-Digital Learning & Skills Enrichment Initiative</span>
+                            </span>
+                            <span class="badge bg-primary-subtle text-primary fs-9 rounded-pill px-2">Coursera</span>
+                        </a>
+
+                        <!-- 9. UKAA scholarship -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="scholarship" data-bs-toggle="modal" data-bs-target="#ukaaModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">UKAA scholarship</span>
+                            </span>
+                            <i class="fas fa-award text-warning fs-8"></i>
+                        </a>
+
+                        <!-- 10. AL Kausar scholarship -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="scholarship" data-bs-toggle="modal" data-bs-target="#alKausarModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">AL Kausar scholarship</span>
+                            </span>
+                            <i class="fas fa-hands-helping text-info fs-8"></i>
+                        </a>
+
+                        <!-- 11. Tabeer Scholarship -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="scholarship" data-bs-toggle="modal" data-bs-target="#tabeerModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">Tabeer Scholarship</span>
+                            </span>
+                            <i class="fas fa-star text-warning fs-8"></i>
+                        </a>
+
+                        <!-- 12. PM Laptop Scheme -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="scholarship" data-bs-toggle="modal" data-bs-target="#pmLaptopModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">PM Laptop Scheme</span>
+                            </span>
+                            <i class="fas fa-laptop text-primary fs-8"></i>
+                        </a>
+
+                        <!-- 13. Balochistan Education Endowment Fund(BEEF) -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="scholarship" data-bs-toggle="modal" data-bs-target="#beefModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">Balochistan Education Endowment Fund(BEEF)</span>
+                            </span>
+                            <span class="badge bg-success-subtle text-success fs-9 rounded-pill px-2">Balochistan</span>
+                        </a>
+
+                        <!-- 14. Bait Ul Mall -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="scholarship" data-bs-toggle="modal" data-bs-target="#baitUlMalModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">Bait Ul Mall</span>
+                            </span>
+                            <i class="fas fa-hand-holding-heart text-danger fs-8"></i>
+                        </a>
+
+                        <!-- 15. Prime Minister Fee Reimbursement Program -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="scholarship" data-bs-toggle="modal" data-bs-target="#pmFeeModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">Prime Minister Fee Reimbursement Program</span>
+                            </span>
+                            <i class="fas fa-coins text-warning fs-8"></i>
+                        </a>
+
+                        <!-- 16. Ehsaas Undergraduate Scholarship Program -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="scholarship" data-bs-toggle="modal" data-bs-target="#ehsaasModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">Ehsaas Undergraduate Scholarship Program</span>
+                            </span>
+                            <span class="badge bg-primary-subtle text-primary fs-9 rounded-pill px-2">Federal</span>
+                        </a>
+
+                        <!-- 17. HEC Need-Based Scholarship -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="scholarship" data-bs-toggle="modal" data-bs-target="#hecNeedBasedModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">HEC Need-Based Scholarship</span>
+                            </span>
+                            <span class="badge bg-info-subtle text-info fs-9 rounded-pill px-2">HEC</span>
+                        </a>
+
+                        <!-- 18. Sindh Education Endowment Scholarship (SEEF) -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="scholarship" data-bs-toggle="modal" data-bs-target="#seefModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">Sindh Education Endowment Scholarship (SEEF)</span>
+                            </span>
+                            <span class="badge bg-success-subtle text-success fs-9 rounded-pill px-2">Sindh</span>
+                        </a>
+
+                        <!-- 19. Private Section Updates -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="service" data-bs-toggle="modal" data-bs-target="#privateSectionModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">Private Section Updates</span>
+                            </span>
+                            <i class="fas fa-external-link-alt text-muted fs-8"></i>
+                        </a>
+
+                        <!-- 20. Digital Library -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="service" data-bs-toggle="modal" data-bs-target="#digitalLibraryModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">Digital Library</span>
+                            </span>
+                            <span class="badge bg-primary-subtle text-primary fs-9 rounded-pill px-2">HEC NDLP</span>
+                        </a>
+
+                        <!-- 21. Pension Form -->
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action hub-sidebar-item d-flex align-items-center justify-content-between" data-category="service" data-bs-toggle="modal" data-bs-target="#pensionFormModal">
+                            <span class="d-flex align-items-center">
+                                <i class="fas fa-chevron-right text-primary me-2 hub-arrow"></i>
+                                <span class="fw-semibold fs-7 text-dark">Pension Form</span>
+                            </span>
+                            <span class="badge bg-secondary-subtle text-secondary fs-9 rounded-pill px-2">Staff Welfare</span>
+                        </a>
+                    </div>
+                    <!-- Empty Notice -->
+                    <div id="sidebarEmptyNotice" class="p-3 text-center text-muted small" style="display: none;">
+                        <i class="fas fa-info-circle me-1"></i> No matching service found.
+                    </div>
+                </div>
+
+                <div class="card-footer bg-light p-3 text-center">
+                    <small class="text-muted d-block mb-2">Need assistance with scholarships or registrations?</small>
+                    <a href="{{ url_for('student.contact') }}" class="btn btn-outline-primary btn-sm rounded-pill w-100 fw-bold">
+                        <i class="fas fa-headset me-1.5"></i> Contact Campus Student Helpdesk
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- INTERACTIVE MODALS FOR ALL SIDEBAR & CARDS -->
+<!-- ========================================== -->
+
+<!-- 1. ADMIT CARD MODAL -->
+<div class="modal fade" id="admitCardModal" tabindex="-1" aria-labelledby="admitCardModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header text-white" style="background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);">
+                <h5 class="modal-title fw-bold text-white" style="color: #ffffff !important;" id="admitCardModalLabel"><i class="fas fa-id-card me-2"></i> Entrance Test Admit Card</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="text-muted small mb-3">Download admit card for Test-Based Programs (Pharmacy, BBA, Computer Science, Cyber Security, Artificial Intelligence, MBA Weekend).</p>
+                <form onsubmit="handleAdmitCardSearch(event)">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Enter CNIC / B-Form (without dashes)</label>
+                        <input type="text" id="admitCnicInput" class="form-control rounded-3" placeholder="e.g. 6110112345678" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Select Test Department</label>
+                        <select class="form-select rounded-3">
+                            <option>Department of Computer Science & IT</option>
+                            <option>Department of Cyber Security</option>
+                            <option>Department of Artificial Intelligence</option>
+                            <option>Department of Pharmacy (Pharm-D)</option>
+                            <option>Department of Business Administration (BBA / MBA)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-bold shadow-sm">
+                        <i class="fas fa-download me-1.5"></i> Generate & Print Admit Card
+                    </button>
+                </form>
+                <div id="admitCardResult" class="mt-3 d-none">
+                    <div class="alert alert-success p-3 rounded-3 mb-0">
+                        <h6 class="fw-bold mb-1"><i class="fas fa-check-circle me-1"></i> Admit Card Verified!</h6>
+                        <p class="small mb-2">Applicant: <strong>Muhammad Usman (CS-2027-0482)</strong><br>Test Date: <strong>24 Nov 2026, 2:00 PM</strong> | Venue: <strong>Academic Block A, Hall-1</strong></p>
+                        <button class="btn btn-dark btn-sm rounded-pill w-100" onclick="window.print()"><i class="fas fa-print me-1"></i> Print Official Card</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. FEE CHALLAN MODAL -->
+<div class="modal fade" id="feeChallanModal" tabindex="-1" aria-labelledby="feeChallanModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header text-white" style="background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);">
+                <h5 class="modal-title fw-bold text-white" style="color: #ffffff !important;" id="feeChallanModalLabel"><i class="fas fa-receipt me-2"></i> Bank Processing Fee Challan</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="text-muted small mb-3">Entrance test processing fee can be deposited in any designated online branch of <strong>Habib Bank Limited (HBL)</strong> or <strong>National Bank of Pakistan (NBP)</strong>.</p>
+                <div class="bg-light p-3 rounded-3 mb-3 border">
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-1"><strong>Account Title:</strong> Federal Urdu University of Arts, Science & Technology</li>
+                        <li class="mb-1"><strong>HBL Account No:</strong> 00427991823103</li>
+                        <li class="mb-1"><strong>Processing Fee:</strong> PKR 1,500/- (Test-based departments)</li>
+                        <li><strong>Note:</strong> Original bank paid slip must be presented on the test day.</li>
+                    </ul>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('student.print_admission_form') }}" class="btn btn-primary flex-grow-1 rounded-pill fw-bold">
+                        <i class="fas fa-download me-1.5"></i> Download Bank Challan PDF
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. TEST SYLLABUS & INSTRUCTIONS MODAL -->
+<div class="modal fade" id="testSyllabusModal" tabindex="-1" aria-labelledby="testSyllabusModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header text-white" style="background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);">
+                <h5 class="modal-title fw-bold text-white" style="color: #ffffff !important;" id="testSyllabusModalLabel"><i class="fas fa-book-reader me-2"></i> Entrance Test Guidelines & Syllabus Pattern</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped small align-middle">
+                        <thead style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; color: #ffffff !important;">
+                            <tr>
+                                <th class="text-white py-2.5" style="color: #ffffff !important; background: #0f172a !important;">Department / Program</th>
+                                <th class="text-white py-2.5" style="color: #ffffff !important; background: #0f172a !important;">English (30%)</th>
+                                <th class="text-white py-2.5" style="color: #ffffff !important; background: #0f172a !important;">Analytical (30%)</th>
+                                <th class="text-white py-2.5" style="color: #ffffff !important; background: #0f172a !important;">Subject Domain (40%)</th>
+                                <th class="text-white py-2.5" style="color: #ffffff !important; background: #0f172a !important;">Total & Passing</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>CS, Cyber Security & AI</strong></td>
+                                <td>Grammar, Vocabulary, Comprehension</td>
+                                <td>Logical Reasoning, Pattern Match</td>
+                                <td>Mathematics, Basic Programming, Physics</td>
+                                <td>100 Marks (50% passing)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Pharmacy (Pharm-D)</strong></td>
+                                <td>English Comprehension</td>
+                                <td>Analytical Reasoning</td>
+                                <td>Biology (20%), Chemistry (20%)</td>
+                                <td>100 Marks (60% passing)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>BBA / MBA Weekend</strong></td>
+                                <td>Verbal & Business English</td>
+                                <td>Problem Solving & Data Interpretation</td>
+                                <td>General Knowledge, Basic Math & Economics</td>
+                                <td>100 Marks (50% passing)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-info py-2 px-3 rounded-3 small mb-0">
+                    <i class="fas fa-info-circle me-1.5"></i> <strong>Duration:</strong> 120 Minutes (2 Hours). No negative marking. Bring original CNIC and Admit Card.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. MERIT LIST MODAL -->
+<div class="modal fade" id="meritListModal" tabindex="-1" aria-labelledby="meritListModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header text-white" style="background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);">
+                <div>
+                    <h5 class="modal-title fw-bold text-white" style="color: #ffffff !important;" id="meritListModalLabel"><i class="fas fa-list-ol me-2"></i> Admission 2027 Morning 1st Merit List</h5>
+                    <small class="text-info">Published Official Merit Standings – FUUAST Islamabad Campus</small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-2 mb-3 align-items-center">
+                    <div class="col-md-6">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+                            <input type="text" id="meritTableSearch" class="form-control" placeholder="Search by Candidate Name, Roll Number or CNIC...">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <select id="meritDeptFilter" class="form-select form-select-sm">
+                            <option value="">All Departments</option>
+                            <option value="BS Computer Science">BS Computer Science</option>
+                            <option value="BS Software Engineering">BS Software Engineering</option>
+                            <option value="BS Artificial Intelligence">BS Artificial Intelligence</option>
+                            <option value="BS Cyber Security">BS Cyber Security</option>
+                            <option value="BBA (Honors)">BBA (Honors)</option>
+                            <option value="Doctor of Pharmacy">Doctor of Pharmacy (Pharm-D)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <span class="badge bg-primary px-3 py-2 rounded-pill">Fee Due: 05 Dec 2026</span>
+                    </div>
+                </div>
+
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-hover table-bordered small align-middle" id="meritListTable">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th>#</th>
+                                <th>Form No / Roll</th>
+                                <th>Applicant Name</th>
+                                <th>Father Name</th>
+                                <th>Department Program</th>
+                                <th>Aggregate %</th>
+                                <th>Quota Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td><span class="badge bg-dark">FUU-2027-0101</span></td>
+                                <td><strong>Muhammad Usman</strong></td>
+                                <td>Tariq Mahmood</td>
+                                <td>BS Computer Science</td>
+                                <td><span class="badge bg-success">92.4%</span></td>
+                                <td>Open Merit (Islamabad)</td>
+                                <td><a href="{{ url_for('student.print_admission_form') }}" class="btn btn-outline-primary btn-xs rounded-pill">Fee Challan</a></td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td><span class="badge bg-dark">FUU-2027-0108</span></td>
+                                <td><strong>Ayesha Fatima</strong></td>
+                                <td>Abdul Rasheed</td>
+                                <td>BS Software Engineering</td>
+                                <td><span class="badge bg-success">90.8%</span></td>
+                                <td>Open Merit</td>
+                                <td><a href="{{ url_for('student.print_admission_form') }}" class="btn btn-outline-primary btn-xs rounded-pill">Fee Challan</a></td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td><span class="badge bg-dark">FUU-2027-0115</span></td>
+                                <td><strong>Zainab Bibi</strong></td>
+                                <td>Muhammad Aslam</td>
+                                <td>Doctor of Pharmacy</td>
+                                <td><span class="badge bg-success">89.6%</span></td>
+                                <td>Open Merit (Punjab)</td>
+                                <td><a href="{{ url_for('student.print_admission_form') }}" class="btn btn-outline-primary btn-xs rounded-pill">Fee Challan</a></td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td><span class="badge bg-dark">FUU-2027-0122</span></td>
+                                <td><strong>Bilal Ahmed</strong></td>
+                                <td>Saeed Ahmed</td>
+                                <td>BS Artificial Intelligence</td>
+                                <td><span class="badge bg-success">88.5%</span></td>
+                                <td>Open Merit</td>
+                                <td><a href="{{ url_for('student.print_admission_form') }}" class="btn btn-outline-primary btn-xs rounded-pill">Fee Challan</a></td>
+                            </tr>
+                            <tr>
+                                <td>5</td>
+                                <td><span class="badge bg-dark">FUU-2027-0140</span></td>
+                                <td><strong>Hamza Khan</strong></td>
+                                <td>Noor Muhammad</td>
+                                <td>BS Cyber Security</td>
+                                <td><span class="badge bg-success">87.9%</span></td>
+                                <td>Balochistan Quota</td>
+                                <td><a href="{{ url_for('student.print_admission_form') }}" class="btn btn-outline-primary btn-xs rounded-pill">Fee Challan</a></td>
+                            </tr>
+                            <tr>
+                                <td>6</td>
+                                <td><span class="badge bg-dark">FUU-2027-0155</span></td>
+                                <td><strong>Sana Mir</strong></td>
+                                <td>Mir Ghulam</td>
+                                <td>BBA (Honors)</td>
+                                <td><span class="badge bg-success">86.4%</span></td>
+                                <td>Open Merit (Sindh)</td>
+                                <td><a href="{{ url_for('student.print_admission_form') }}" class="btn btn-outline-primary btn-xs rounded-pill">Fee Challan</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'partials/official_21_modals.html' %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Category & Search filter for 21 official sidebar links
+    let currentSidebarCategory = 'all';
+
+    function filterSidebarCategory(cat, btn) {
+        currentSidebarCategory = cat;
+        document.querySelectorAll('.hub-filter-pill-sm').forEach(b => b.classList.remove('active-cat-pill'));
+        if (btn) btn.classList.add('active-cat-pill');
+        applySidebarFilters();
+    }
+
+    function applySidebarFilters() {
+        const q = (document.getElementById('sidebarQuickSearch')?.value || '').toLowerCase().trim();
+        const items = document.querySelectorAll('#sidebarLinksList .hub-sidebar-item');
+        let visibleCount = 0;
+        
+        items.forEach(item => {
+            const itemCat = item.getAttribute('data-category') || 'all';
+            const itemText = item.textContent.toLowerCase();
+            
+            const matchesCategory = (currentSidebarCategory === 'all' || itemCat === currentSidebarCategory);
+            const matchesSearch = !q || itemText.includes(q);
+            
+            if (matchesCategory && matchesSearch) {
+                item.style.setProperty('display', 'flex', 'important');
+                visibleCount++;
+            } else {
+                item.style.setProperty('display', 'none', 'important');
+            }
+        });
+
+        const emptyNotice = document.getElementById('sidebarEmptyNotice');
+        if (emptyNotice) {
+            emptyNotice.style.display = (visibleCount === 0) ? 'block' : 'none';
+        }
+    }
+
+    document.getElementById('sidebarQuickSearch')?.addEventListener('input', applySidebarFilters);
+
+    // Handle admit card search mock demo
+    function handleAdmitCardSearch(e) {
+        e.preventDefault();
+        const res = document.getElementById('admitCardResult');
+        if (res) {
+            res.classList.remove('d-none');
+        }
+    }
+
+    // Filter Merit List Table by Department & Search
+    const meritSearch = document.getElementById('meritTableSearch');
+    const meritFilter = document.getElementById('meritDeptFilter');
+    function filterMeritTable() {
+        const q = (meritSearch?.value || '').toLowerCase().trim();
+        const dept = (meritFilter?.value || '').toLowerCase().trim();
+        const rows = document.querySelectorAll('#meritListTable tbody tr');
+        rows.forEach(r => {
+            const text = r.textContent.toLowerCase();
+            const matchesQuery = !q || text.includes(q);
+            const matchesDept = !dept || text.includes(dept);
+            r.style.display = (matchesQuery && matchesDept) ? '' : 'none';
+        });
+    }
+    meritSearch?.addEventListener('input', filterMeritTable);
+    meritFilter?.addEventListener('change', filterMeritTable);
+</script>
+{% endblock %}

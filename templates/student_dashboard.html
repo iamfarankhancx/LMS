@@ -6,22 +6,22 @@
 <div class="container py-5">
     <!-- Welcome Header Banner -->
     <div class="card border-0 shadow-lg rounded-4 mb-4 overflow-hidden" 
-         style="background: linear-gradient(135deg, #0f172a, #1e3a8a); border: 1px solid rgba(255, 255, 255, 0.08) !important;">
+         style="background: linear-gradient(135deg, #0f172a, #1e293b); border: 1px solid rgba(56, 189, 248, 0.25) !important;">
         <div class="card-body p-4 p-md-5 position-relative">
             <div class="row align-items-center">
                 <div class="col-md-8">
-                    <span class="badge bg-warning text-dark px-3 py-2 fw-bold text-uppercase mb-3">Student Portal</span>
+                    <span class="badge bg-primary text-white px-3 py-2 fw-bold text-uppercase mb-3"><i class="fas fa-university me-1"></i> Student Portal</span>
                     <h1 class="display-6 fw-bold mb-2 text-white">
                         <i class="fas fa-graduation-cap me-2 text-warning"></i>Welcome Back, {{ current_user.full_name }}!
                         {% if roll_number %}
                             <span class="badge bg-danger ms-lg-2 font-monospace" style="font-size: 0.95rem; vertical-align: middle;">Roll No: {{ roll_number }}</span>
                         {% endif %}
                     </h1>
-                    <p class="text-light-50 mb-0">Manage your learning journey, access study materials, and track your online test results here.</p>
+                    <p class="text-light mb-0">Manage your learning journey, access study materials, and track your online test results here.</p>
                     {% if certificates %}
                         <div class="mt-3">
                             {% for cert in certificates %}
-                                <div class="d-inline-flex align-items-center gap-2 bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-1.5 rounded-pill me-2 mb-2" style="font-size: 0.85rem;">
+                                <div class="d-inline-flex align-items-center gap-2 bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-1.5 rounded-pill me-2 mb-2" style="font-size: 0.85rem;">
                                     <i class="fas fa-award"></i>
                                     <span><strong>{{ cert.certificate_type }}:</strong> Code: <code class="text-warning fw-bold bg-dark bg-opacity-25 px-1.5 py-0.5 rounded">{{ cert.certificate_code }}</code> (<span class="text-capitalize">{{ cert.status }}</span>)</span>
                                 </div>

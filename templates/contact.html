@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Contact & About Us - IVT Institute{% endblock %}
+{% block title %}Contact & About Us - FUUAST Islamabad{% endblock %}
 
 {% block content %}
 <!-- Custom Brochure-Style Styles -->
@@ -12,12 +12,14 @@
         overflow: hidden;
         border: 1px solid var(--border-light);
     }
+
     .brochure-header {
         background: linear-gradient(135deg, var(--primary-navy), var(--primary-blue));
         color: #ffffff !important;
         position: relative;
         padding: 3rem 2rem;
     }
+
     .brochure-header h1,
     .brochure-header h2,
     .brochure-header h3,
@@ -29,12 +31,15 @@
     .brochure-header i {
         color: #ffffff !important;
     }
+
     .brochure-header .text-warning {
         color: var(--accent-gold) !important;
     }
+
     .brochure-header .text-light {
         color: rgba(255, 255, 255, 0.95) !important;
     }
+
     .brochure-badge-since {
         background-color: var(--accent-gold);
         color: var(--primary-navy);
@@ -44,12 +49,14 @@
         font-size: 0.9rem;
         display: inline-block;
     }
+
     .brochure-points .point-item {
         display: flex;
         align-items: center;
         gap: 15px;
         margin-bottom: 1.25rem;
     }
+
     .brochure-points .point-icon {
         width: 45px;
         height: 45px;
@@ -62,69 +69,91 @@
         font-size: 1.2rem;
         flex-shrink: 0;
     }
+
     .brochure-points .point-text {
         font-weight: 600;
         color: var(--primary-navy);
         font-size: 1rem;
     }
+
     /* Diamond / Hexagon collage representation */
     .collage-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 15px;
     }
+
     .collage-card {
-        background: #ecfeff; /* Soft Aqua/Cyan tint matching theme */
-        border: 1px solid #cffafe; /* Soft Aqua border */
+        background: #ecfeff;
+        /* Soft Aqua/Cyan tint matching theme */
+        border: 1px solid #cffafe;
+        /* Soft Aqua border */
         border-radius: 12px;
         padding: 1.5rem;
         text-align: center;
         transition: var(--transition);
     }
+
     .collage-card:hover {
         transform: translateY(-5px);
         box-shadow: var(--shadow-md);
     }
+
     .collage-card-primary {
         background: linear-gradient(135deg, var(--accent-red), var(--primary-blue)) !important;
         color: white !important;
         border: none !important;
     }
-    .collage-card-primary h6, .collage-card-primary i {
+
+    .collage-card-primary h6,
+    .collage-card-primary i {
         color: white !important;
     }
+
     .collage-card-gold {
         background: var(--accent-gold) !important;
         color: var(--primary-navy) !important;
         border: none !important;
     }
-    .collage-card-gold h6, .collage-card-gold i {
+
+    .collage-card-gold h6,
+    .collage-card-gold i {
         color: var(--primary-navy) !important;
     }
+
     .collage-card-teal {
         background-color: var(--primary-blue) !important;
         color: white !important;
         border: none !important;
     }
-    .collage-card-teal h6, .collage-card-teal i {
+
+    .collage-card-teal h6,
+    .collage-card-teal i {
         color: white !important;
     }
+
     .collage-card-aqua {
         background-color: var(--accent-red) !important;
         color: white !important;
         border: none !important;
     }
-    .collage-card-aqua h6, .collage-card-aqua i {
+
+    .collage-card-aqua h6,
+    .collage-card-aqua i {
         color: white !important;
     }
+
     .collage-card-navy {
         background-color: var(--primary-navy) !important;
         color: white !important;
         border: 1px solid rgba(255, 255, 255, 0.1) !important;
     }
-    .collage-card-navy h6, .collage-card-navy i {
+
+    .collage-card-navy h6,
+    .collage-card-navy i {
         color: white !important;
     }
+
     /* Partner styling */
     .partner-card {
         background: white;
@@ -135,15 +164,18 @@
         height: 100%;
         transition: var(--transition);
     }
+
     .partner-card:hover {
         transform: translateY(-3px);
         box-shadow: var(--shadow-sm);
     }
+
     .partner-icon {
         font-size: 2rem;
         color: var(--teal-accent);
         margin-bottom: 10px;
     }
+
     /* Footer ribbon */
     .ribbon-bar {
         background-color: var(--accent-gold);
@@ -154,16 +186,35 @@
         border-radius: 8px;
         font-size: 1.1rem;
     }
+
     .social-hover-link {
         transition: transform 0.2s ease, opacity 0.2s ease;
     }
+
     .social-hover-link:hover {
         transform: translateY(-2px);
         opacity: 0.85;
     }
-    
-
 </style>
+
+<!-- Page Header Hero Banner -->
+<div class="about-hero py-5">
+    <div class="container">
+        <span class="badge hero-badge-navy uppercase fw-bold mb-3 px-3.5 py-2 rounded-pill">
+            <i class="fas fa-headset me-1.5"></i> Campus Contact & Information Desk
+        </span>
+        <h1 class="display-4 fw-bold text-white mb-2">Contact & <span style="color: #38bdf8;">Campus Information</span></h1>
+        <p class="lead text-light max-w-700 mx-auto">Get in touch with FUUAST Islamabad Campus administration, academic faculties, admission helpline, and location assistance.</p>
+        <div class="mt-4 d-flex justify-content-center gap-3">
+            <a href="tel:+92519252861" class="btn btn-hero-primary fw-bold px-4 py-2.5 rounded-pill shadow-lg">
+                <i class="fas fa-phone-alt me-1.5"></i> +92-51-9252861 - 64
+            </a>
+            <button type="button" class="btn btn-outline-light fw-bold px-4 py-2.5 rounded-pill" data-bs-toggle="modal" data-bs-target="#locationMapModal">
+                <i class="fas fa-map-marked-alt me-1.5 text-info"></i> View Location Map
+            </button>
+        </div>
+    </div>
+</div>
 
 <div class="container py-5">
     <!-- Section 1: University Brochure / Presentation -->
@@ -174,7 +225,8 @@
                     <span class="brochure-badge-since mb-2">ESTABLISHED 2002</span>
                     <h1 class="display-4 fw-bold mb-1 text-white">FUUAST Islamabad</h1>
                     <h4 class="text-warning fw-semibold mb-3">FEDERAL URDU UNIVERSITY OF ARTS, SCIENCE & TECHNOLOGY</h4>
-                    <p class="lead text-light mb-0"><i class="fas fa-check-circle text-success me-2"></i>Chartered by Govt. of Pakistan & Recognized by HEC</p>
+                    <p class="lead text-light mb-0"><i class="fas fa-check-circle text-success me-2"></i>Chartered by
+                        Govt. of Pakistan & Recognized by HEC</p>
                     <p class="text-light opacity-75">QUALITY EDUCATION, SCIENTIFIC INNOVATION & RESEARCH</p>
                 </div>
                 <div class="col-md-5 text-center text-md-end">
@@ -214,7 +266,8 @@
                     </div>
 
                     <div class="mt-4 p-3 bg-theme-teal rounded-3 text-center">
-                        <span class="fw-bold text-white"><i class="fas fa-star text-warning me-2"></i>Education for Progress & Knowledge</span>
+                        <span class="fw-bold text-white"><i class="fas fa-star text-warning me-2"></i>Education for
+                            Progress & Knowledge</span>
                     </div>
                 </div>
 
@@ -261,7 +314,10 @@
                     <h3 class="fw-bold text-navy mb-2">Empowering Education, Shaping Leaders</h3>
                     <h6 class="text-danger fw-semibold mb-3">Academic Rigor & Social Responsibility</h6>
                     <p class="text-secondary leading-relaxed">
-                        The Federal Urdu University of Arts, Science & Technology Islamabad Campus is dedicated to academic excellence, innovation, and research. Established by Presidential Ordinance No. CXIX of 2002, FUUAST provides a rich learning environment that equips students for global competitiveness and national advancement.
+                        The Federal Urdu University of Arts, Science & Technology Islamabad Campus is dedicated to
+                        academic excellence, innovation, and research. Established by Presidential Ordinance No. CXIX of
+                        2002, FUUAST provides a rich learning environment that equips students for global
+                        competitiveness and national advancement.
                     </p>
                 </div>
             </div>
@@ -273,7 +329,9 @@
                     <span class="badge bg-teal text-white mb-2">CAMPUS HIGHLIGHTS</span>
                     <h3 class="fw-bold text-navy mb-3">Research & Industry Linkages</h3>
                     <p class="text-secondary leading-relaxed">
-                        FUUAST Islamabad features state-of-the-art computing clusters, electronics laboratories, a rich central digital library, dynamic sports and co-curricular societies, and competitive career placement networks to ensure students achieve academic and professional success.
+                        FUUAST Islamabad features state-of-the-art computing clusters, electronics laboratories, a rich
+                        central digital library, dynamic sports and co-curricular societies, and competitive career
+                        placement networks to ensure students achieve academic and professional success.
                     </p>
                 </div>
             </div>
@@ -286,22 +344,26 @@
         <div class="col-lg-6">
             <div class="card shadow-sm border border-light rounded-3 h-100">
                 <div class="card-body p-4 p-md-5">
-                    <h4 class="fw-bold text-navy mb-4"><i class="fas fa-paper-plane text-danger me-2"></i>Send Inquiry to Admissions</h4>
+                    <h4 class="fw-bold text-navy mb-4"><i class="fas fa-paper-plane text-danger me-2"></i>Send Inquiry
+                        to Admissions</h4>
                     <form action="{{ url_for('student.contact') }}" method="POST">
                         <div class="mb-3">
                             <label for="full_name" class="form-label fw-semibold">Full Name</label>
-                            <input type="text" class="form-control" id="full_name" name="full_name" placeholder="Your full name" required>
+                            <input type="text" class="form-control" id="full_name" name="full_name"
+                                placeholder="Your full name" required>
                         </div>
                         <div class="mb-3">
                             <label for="email" class="form-label fw-semibold">Email Address</label>
-                            <input type="email" class="form-control" id="email" name="email" placeholder="Your email address" required>
+                            <input type="email" class="form-control" id="email" name="email"
+                                placeholder="Your email address" required>
                         </div>
                         <div class="mb-3">
                             <label for="message" class="form-label fw-semibold">Your Message / Inquiry</label>
-                            <textarea class="form-control" id="message" name="message" rows="5" placeholder="Inquire about degree programs, admissions, or fees..." required></textarea>
+                            <textarea class="form-control" id="message" name="message" rows="5"
+                                placeholder="Inquire about degree programs, admissions, or fees..." required></textarea>
                         </div>
-                        <button type="submit" class="btn btn-danger w-100 py-2.5 fw-bold">
-                            Submit Inquiry
+                        <button type="submit" class="btn btn-hero-primary w-100 py-2.5 fw-bold rounded-pill shadow-sm">
+                            <i class="fas fa-paper-plane me-1.5"></i> Submit Inquiry
                         </button>
                     </form>
                 </div>
@@ -312,13 +374,24 @@
         <div class="col-lg-6">
             <div class="card shadow-sm border border-light rounded-3 h-100 bg-light text-navy">
                 <div class="card-body p-4 p-md-5">
-                    <h4 class="fw-bold mb-4"><i class="fas fa-address-book text-danger me-2"></i>Campus Contact Details</h4>
-                    
+                    <h4 class="fw-bold mb-4"><i class="fas fa-address-book text-primary me-2"></i>Campus Contact Details
+                    </h4>
+
                     <div class="mb-4 d-flex align-items-start gap-3">
-                        <span class="fs-4"><i class="fas fa-map-marker-alt" style="color: #ef4444 !important;"></i></span>
+                        <span class="fs-4"><i class="fas fa-map-marker-alt"
+                                style="color: #ef4444 !important;"></i></span>
                         <div>
                             <h6 class="fw-bold mb-1">Campus Address</h6>
-                            <p class="text-muted mb-0">Federal Urdu University of Arts, Science & Technology<br>Kuri Road Islamabad, 45570, Pakistan</p>
+                            <p class="text-muted mb-0">Federal Urdu University of Arts, Science & Technology<br>Kuri
+                                Road Islamabad, 45570, Pakistan</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 d-flex align-items-start gap-3">
+                        <span class="fs-4"><i class="fas fa-clock" style="color: #38bdf8 !important;"></i></span>
+                        <div>
+                            <h6 class="fw-bold mb-1">Office Hours</h6>
+                            <p class="text-muted mb-0"><strong>Monday – Saturday:</strong> 8:30 AM – 4:30 PM<br><small class="text-secondary">(Sunday: Closed | Friday Prayer Break: 1:00 PM – 2:00 PM)</small></p>
                         </div>
                     </div>
 
@@ -327,8 +400,10 @@
                         <div>
                             <h6 class="fw-bold mb-1">Telephone Exchange & Helpline</h6>
                             <p class="text-muted mb-0">
-                                <a href="tel:+92519252861" class="text-decoration-none text-muted">+92-51-9252861 - 64</a><br>
-                                <a href="tel:+92519252864" class="text-decoration-none text-muted">+92-51-9252861 (Ext. 64)</a>
+                                <a href="tel:+92519252861" class="text-decoration-none text-muted">+92-51-9252861 -
+                                    64</a><br>
+                                <a href="tel:+92519252864" class="text-decoration-none text-muted">+92-51-9252861 (Ext.
+                                    64)</a>
                             </p>
                         </div>
                     </div>
@@ -338,44 +413,79 @@
                         <div>
                             <h6 class="fw-bold mb-1">Email Information</h6>
                             <p class="text-muted mb-0">
-                                <a href="mailto:info@fuuastisb.edu.pk" class="text-decoration-none text-muted">info@fuuastisb.edu.pk</a>
+                                <a href="mailto:info@fuuastisb.edu.pk"
+                                    class="text-decoration-none text-muted">info@fuuastisb.edu.pk</a>
                             </p>
                         </div>
                     </div>
 
                     <div class="mb-4 d-flex align-items-start gap-3">
-                        <span class="fs-4"><i class="fas fa-globe" style="color: #14b8a6 !important;"></i></span>
+                        <span class="fs-4"><i class="fas fa-university" style="color: #14b8a6 !important;"></i></span>
                         <div>
-                            <h6 class="fw-bold mb-1">Official University Website</h6>
+                            <h6 class="fw-bold mb-1">Campus LMS Portal</h6>
                             <p class="text-muted mb-0">
-                                <a href="https://www.fuuastisb.edu.pk" target="_blank" class="text-decoration-none text-muted">www.fuuastisb.edu.pk</a>
+                                <a href="{{ url_for('student.index') }}"
+                                    class="text-decoration-none text-muted">FUUAST Islamabad Portal</a>
                             </p>
                         </div>
                     </div>
 
                     <!-- Media & Online Channels -->
                     <div class="border-top pt-4">
-                        <h6 class="fw-bold mb-3"><i class="fas fa-share-alt text-warning me-2"></i>Official Media Channels</h6>
+                        <h6 class="fw-bold mb-3"><i class="fas fa-share-alt text-warning me-2"></i>Official Media
+                            Channels</h6>
                         <div class="row g-2">
                             <div class="col-6">
-                                <a href="https://www.youtube.com/@FUUASTISBCAMPUS" target="_blank" rel="noopener noreferrer" class="text-decoration-none d-flex align-items-center gap-2 social-hover-link">
+                                <a href="https://www.youtube.com/@FUUASTISBCAMPUS" target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="text-decoration-none d-flex align-items-center gap-2 social-hover-link">
                                     <i class="fab fa-youtube fs-5" style="color: #ff0000 !important;"></i>
                                     <span class="text-muted small">FUUAST Media Cell</span>
                                 </a>
                             </div>
                             <div class="col-6">
-                                <a href="https://www.fuuastisb.edu.pk" target="_blank" rel="noopener noreferrer" class="text-decoration-none d-flex align-items-center gap-2 social-hover-link">
-                                    <i class="fas fa-globe text-primary fs-5"></i>
-                                    <span class="text-muted small">fuuastisb.edu.pk</span>
+                                <a href="{{ url_for('student.online_registration') }}"
+                                    class="text-decoration-none d-flex align-items-center gap-2 social-hover-link">
+                                    <i class="fas fa-user-plus text-primary fs-5"></i>
+                                    <span class="text-muted small">Online Admission</span>
                                 </a>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- Location Map Quick Button -->
+                    <div class="mt-4 pt-3 border-top d-flex gap-2">
+                        <button type="button" class="btn btn-navy text-white fw-bold w-100 py-2.5 rounded-pill shadow-sm" data-bs-toggle="modal" data-bs-target="#locationMapModal">
+                            <i class="fas fa-map-marked-alt text-info me-1.5"></i> Open Campus Google Map
+                        </button>
                     </div>
 
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Embedded Google Map on Contact Page -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mt-4" id="map" style="border: 1px solid #cbd5e1 !important;">
+        <div class="card-header bg-navy text-white px-4 py-3 d-flex align-items-center justify-content-between" style="background: linear-gradient(135deg, #0f172a, #1e293b); border-bottom: 2px solid #0284c7 !important;">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-map-marker-alt text-danger fs-5"></i>
+                <h5 class="fw-bold text-white mb-0" style="font-size: 1.1rem;">FUUAST Islamabad Campus Location Map</h5>
+            </div>
+            <a href="https://maps.google.com/?q=Federal+Urdu+University+of+Arts,+Sciences+&+Technology,+Islamabad" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-bold">
+                <i class="fas fa-external-link-alt me-1"></i> Open in Google Maps
+            </a>
+        </div>
+        <div class="ratio ratio-21x9" style="min-height: 380px;">
+            <iframe 
+                src="https://maps.google.com/maps?q=Federal+Urdu+University+of+Arts,+Sciences+and+Technology,+Islamabad&t=&z=15&ie=UTF8&iwloc=&output=embed" 
+                style="border:0; width: 100%; height: 100%;" 
+                allowfullscreen="" 
+                loading="lazy" 
+                referrerpolicy="no-referrer-when-downgrade"
+                title="FUUAST Islamabad Campus Map">
+            </iframe>
+        </div>
+    </div>
 </div>
 {% endblock %}
-

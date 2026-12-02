@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{% if active_section == 'scholarships' %}Student Scholarships & Financial Aid – FUUAST Islamabad
+{% elif active_section == 'hec-need-based' %}HEC Need-Based Scholarship – FUUAST Islamabad
+{% elif active_section == 'ehsaas' %}Ehsaas Undergraduate Scholarship – FUUAST Islamabad
+{% elif active_section == 'rules' %}Student Code of Conduct & Academic Regulations – FUUAST
+{% elif active_section == 'alumni' %}Alumni Network & Career Association – FUUAST Islamabad
+{% elif active_section == 'dlsei' %}HEC Digital Learning & Skills Initiative (DLSEI) – FUUAST
+{% else %}Student Affairs & Welfare Directorate – FUUAST Islamabad{% endif %}
+{% endblock %}
+
+{% block content %}
+{% set section_meta = {
+    'overview': ('Directorate of Student Affairs & Welfare', 'Official Student Affairs Directorate (DSA) – Welfare, HEC Scholarships, Financial Assistance, Code of Conduct & Student Services at FUUAST Islamabad.', 'Student Affairs Directorate'),
+    'scholarships': ('Scholarships & Financial Assistance', 'Subsidized education opportunities, merit awards, and public welfare scholarships for talented and deserving students.', 'Financial Aid Office'),
+    'hec-need-based': ('HEC Need-Based Scholarship Program', 'Full tuition fee waiver and monthly stipend for financially challenged undergraduate scholars.', 'HEC Scholarship Desk'),
+    'ehsaas': ('Ehsaas Undergraduate Scholarship Program', 'Federal higher education poverty alleviation initiative providing tuition support and living stipends.', 'Federal Welfare Scheme'),
+    'rules': ('Rules, Regulations & Code of Conduct', 'Academic probation guidelines, examination rules, disciplinary regulations, and student attendance policies.', 'Statutory Compliance'),
+    'alumni': ('FUUAST Alumni Association & Network', 'Connecting graduates worldwide for industry networking, campus mentorship, and career placement.', 'Alumni Relations'),
+    'dlsei': ('Digital Learning & Skills Initiative (DLSEI)', 'Free access to world-class Coursera international certification courses sponsored by HEC Pakistan.', 'Digital Skills Enhancement')
+} %}
+{% set sec_info = section_meta.get(active_section, section_meta['overview']) %}
+
+<!-- Page Header Hero Banner -->
+<div class="about-hero py-5">
+    <div class="container">
+        <span class="badge hero-badge-navy uppercase fw-bold mb-3 px-3.5 py-2 rounded-pill">
+            <i class="fas fa-user-graduate me-1"></i> {{ sec_info[2] }}
+        </span>
+        <h1 class="display-4 fw-bold text-white mb-2">{{ sec_info[0] }}</h1>
+        <p class="lead text-light max-w-700 mx-auto">{{ sec_info[1] }}</p>
+        <div class="mt-4 d-flex justify-content-center gap-3">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-hero-primary fw-bold px-4 py-2.5 rounded-pill shadow-lg">
+                <i class="fas fa-sign-in-alt me-1.5"></i> Student LMS Login
+            </a>
+            <a href="{{ url_for('student.contact') }}" class="btn btn-outline-light fw-bold px-4 py-2.5 rounded-pill">
+                <i class="fas fa-hands-helping me-1.5"></i> Student Helpdesk
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <!-- Interactive Section Tabs Switcher -->
+    <div class="dept-filters-panel p-2.5 rounded-pill shadow-sm mb-5 d-flex flex-wrap justify-content-center gap-2" style="background: rgba(255, 255, 255, 0.95); border: 1.5px solid #cbd5e1;">
+        <a href="{{ url_for('student.students_portal', section='overview') }}" class="dept-filter-pill {% if active_section == 'overview' %}active-filter{% endif %}">
+            <i class="fas fa-th-large me-1.5"></i> Overview
+        </a>
+        <a href="{{ url_for('student.students_portal', section='scholarships') }}" class="dept-filter-pill {% if active_section == 'scholarships' %}active-filter{% endif %}">
+            <i class="fas fa-hand-holding-usd me-1.5"></i> Scholarships
+        </a>
+        <a href="{{ url_for('student.students_portal', section='hec-need-based') }}" class="dept-filter-pill {% if active_section == 'hec-need-based' %}active-filter{% endif %}">
+            <i class="fas fa-award me-1.5"></i> HEC Need-Based
+        </a>
+        <a href="{{ url_for('student.students_portal', section='ehsaas') }}" class="dept-filter-pill {% if active_section == 'ehsaas' %}active-filter{% endif %}">
+            <i class="fas fa-medal me-1.5"></i> Ehsaas Program
+        </a>
+        <a href="{{ url_for('student.students_portal', section='rules') }}" class="dept-filter-pill {% if active_section == 'rules' %}active-filter{% endif %}">
+            <i class="fas fa-gavel me-1.5"></i> Rules & Policies
+        </a>
+        <a href="{{ url_for('student.students_portal', section='alumni') }}" class="dept-filter-pill {% if active_section == 'alumni' %}active-filter{% endif %}">
+            <i class="fas fa-users me-1.5"></i> Alumni Network
+        </a>
+        <a href="{{ url_for('student.students_portal', section='dlsei') }}" class="dept-filter-pill {% if active_section == 'dlsei' %}active-filter{% endif %}">
+            <i class="fas fa-laptop-code me-1.5"></i> DLSEI (Coursera)
+        </a>
+    </div>
+
+    <!-- Overview Content -->
+    {% if active_section == 'overview' %}
+    <div class="row g-4 mb-5">
+        <div class="col-lg-8">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0f172a !important;">
+                <span class="badge bg-primary uppercase fw-bold mb-2 px-3 py-1.5 align-self-start">
+                    <i class="fas fa-university me-1"></i> Student Welfare Directorate
+                </span>
+                <h2 class="fw-bold text-navy mb-3">Empowering Student Life & Academic Growth</h2>
+                <p class="text-secondary">Federal Urdu University of Arts, Science & Technology (Islamabad Campus) provides an inclusive, intellectually stimulating, and career-driven campus environment for all undergraduate and graduate scholars.</p>
+                <p class="text-secondary">From modern computing labs and digital library facilities to extensive scholarship coverage and grievance support, our priority is supporting each student toward academic success and personal growth.</p>
+
+                <div class="row g-3 mt-3">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 border text-center">
+                            <i class="fas fa-hand-holding-usd text-primary fs-3 mb-2"></i>
+                            <h6 class="fw-bold text-navy mb-1">Scholarships</h6>
+                            <small class="text-muted">HEC & Merit Financial Aid</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 border text-center">
+                            <i class="fas fa-book-reader text-primary fs-3 mb-2"></i>
+                            <h6 class="fw-bold text-navy mb-1">Digital Library</h6>
+                            <small class="text-muted">HEC PERN & IEEE Resources</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 border text-center">
+                            <i class="fas fa-laptop text-primary fs-3 mb-2"></i>
+                            <h6 class="fw-bold text-navy mb-1">Online LMS</h6>
+                            <small class="text-muted">Automated Quizzes & Grades</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 bg-white" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0284c7 !important;">
+                <h5 class="fw-bold text-navy mb-3"><i class="fas fa-key text-primary me-2"></i> Quick Student Actions</h5>
+                <div class="d-grid gap-2.5 mb-4">
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-navy text-white fw-bold py-2.5 rounded-3 text-start">
+                        <i class="fas fa-sign-in-alt me-2 text-info"></i> Student Portal Login
+                    </a>
+                    <a href="{{ url_for('student.certificate_form') }}" class="btn btn-light border fw-bold py-2.5 rounded-3 text-start text-dark">
+                        <i class="fas fa-file-signature me-2 text-primary"></i> Degree Clearance Request
+                    </a>
+                    <a href="{{ url_for('student.verify_certificate') }}" class="btn btn-light border fw-bold py-2.5 rounded-3 text-start text-dark">
+                        <i class="fas fa-shield-alt me-2 text-primary"></i> Verify Issued Certificate
+                    </a>
+                    <a href="{{ url_for('student.track_admission') }}" class="btn btn-light border fw-bold py-2.5 rounded-3 text-start text-dark">
+                        <i class="fas fa-search me-2 text-primary"></i> Track Admission Application
+                    </a>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 border">
+                    <small class="fw-bold text-muted d-block mb-1">Financial Aid Helpline</small>
+                    <p class="mb-0 text-navy fw-bold small"><i class="fas fa-envelope text-primary me-1"></i> financialaid@fuuastisb.edu.pk</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Detailed Specific Student Section -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-5" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0f172a !important;">
+        <span class="badge bg-primary uppercase fw-bold mb-2 px-3 py-1.5 align-self-start">
+            <i class="fas fa-user-graduate me-1"></i> {{ sec_info[2] }}
+        </span>
+        <h2 class="display-6 fw-bold text-navy mb-3">{{ sec_info[0] }}</h2>
+        <p class="lead text-secondary mb-4">{{ sec_info[1] }}</p>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="p-4 bg-light rounded-3 border">
+                    <h5 class="fw-bold text-navy mb-2"><i class="fas fa-check-circle text-primary me-2"></i> Eligibility & Benefits</h5>
+                    <ul class="text-secondary small mb-0 ps-3">
+                        <li class="mb-2">Applicable to enrolled undergraduate and graduate students in regular shifts.</li>
+                        <li class="mb-2">Merit-based and need-based fee remission according to official criteria.</li>
+                        <li class="mb-2">Direct online application submission through official university desks.</li>
+                        <li>HEC guidelines and institutional oversight compliance.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-4 bg-light rounded-3 border">
+                    <h5 class="fw-bold text-navy mb-2"><i class="fas fa-info-circle text-primary me-2"></i> How to Apply</h5>
+                    <p class="text-secondary small mb-2">Applications are officially processed at the start of each Fall and Spring semester.</p>
+                    <p class="text-secondary small mb-2">Submit required academic transcripts, utility bills, and income documentation to the Student Welfare Desk.</p>
+                    <p class="text-secondary small mb-0"><strong>Inquiry:</strong> Room 104, Student Affairs Block, Islamabad Campus.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-top d-flex gap-3">
+            <a href="{{ url_for('student.contact') }}" class="btn btn-primary fw-bold px-4 py-2 rounded-pill">
+                <i class="fas fa-envelope me-1.5"></i> Contact Student Helpdesk
+            </a>
+            <a href="{{ url_for('student.students_portal', section='overview') }}" class="btn btn-outline-secondary fw-bold px-4 py-2 rounded-pill">
+                <i class="fas fa-arrow-left me-1.5"></i> Back to Student Welfare
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

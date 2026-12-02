@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{% if active_section == 'msrc' %}Mathematical Sciences Research Centre (MSRC) – FUUAST Islamabad
+{% elif active_section == 'mini-projects' %}Mini Projects & Innovation Incubator – FUUAST Islamabad
+{% elif active_section == 'funding' %}Research Funding Streams & Grants – FUUAST Islamabad
+{% elif active_section == 'science-publications' %}Faculty of Science Research Publications – FUUAST Islamabad
+{% elif active_section == 'arts-publications' %}Faculty of Arts Research Publications – FUUAST Islamabad
+{% elif active_section == 'karoonjhar' %}Karoonjhar Research Journal (HEC Recognized) – FUUAST
+{% elif active_section == 'biology-journal' %}Journal of Biological Sciences – FUUAST
+{% else %}Research, Innovation & Academic Journals – FUUAST Islamabad{% endif %}
+{% endblock %}
+
+{% block content %}
+{% set section_meta = {
+    'overview': ('Research & Innovation Directorate', 'Advancing cutting-edge scientific inquiries, multidisciplinary innovations, and HEC-recognized scholarly research.', 'Office of Research & Innovation (ORIC)'),
+    'msrc': ('Mathematical Sciences Research Centre (MSRC)', 'Pioneering mathematical modeling, computational cryptography, data analysis, and quantum algorithms.', 'Advanced Research Centre'),
+    'mini-projects': ('Mini Projects & Innovation Incubation', 'Student and faculty prototypes, patent development, and industry-sponsored commercialization projects.', 'Innovation & Development'),
+    'funding': ('Research Funding Streams & Grants', 'National and international research funding opportunities through HEC, PSF, and private industrial consortiums.', 'Grants & Funding Cell'),
+    'science-publications': ('Science & Technology Publications', 'High-impact research publications in IEEE, Springer, Elsevier, and top SCI international journals.', 'Faculty of Science & Technology'),
+    'arts-publications': ('Arts & Humanities Publications', 'Scholarly papers in linguistics, literature, social policy, Islamic jurisprudence, and regional history.', 'Faculty of Arts & Humanities'),
+    'journals': ('Official University Academic Journals', 'Peer-reviewed, open-access, HEC-recognized research journals published under the seal of FUUAST.', 'Scholarly Publishing'),
+    'karoonjhar': ('Karoonjhar Research Journal', 'Prestigious biannual research journal recognized by the Higher Education Commission (HEC) of Pakistan.', 'HEC Recognized Journal'),
+    'biology-journal': ('Journal of Biological Sciences', 'Specialized scientific journal focusing on pharmacology, cellular biology, and medical biotechnology.', 'Life Sciences Journal')
+} %}
+{% set sec_info = section_meta.get(active_section, section_meta['overview']) %}
+
+<!-- Page Header Hero Banner -->
+<div class="about-hero py-5">
+    <div class="container">
+        <span class="badge hero-badge-navy uppercase fw-bold mb-3 px-3.5 py-2 rounded-pill">
+            <i class="fas fa-microscope me-1"></i> {{ sec_info[2] }}
+        </span>
+        <h1 class="display-4 fw-bold text-white mb-2">{{ sec_info[0] }}</h1>
+        <p class="lead text-light max-w-700 mx-auto">{{ sec_info[1] }}</p>
+        <div class="mt-4 d-flex justify-content-center gap-3">
+            <a href="{{ url_for('student.research', section='journals') }}" class="btn btn-hero-primary fw-bold px-4 py-2.5 rounded-pill shadow-lg">
+                <i class="fas fa-book-reader me-1.5"></i> Explore University Journals
+            </a>
+            <a href="{{ url_for('student.contact') }}" class="btn btn-outline-light fw-bold px-4 py-2.5 rounded-pill">
+                <i class="fas fa-envelope me-1.5"></i> Research Inquiries
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+
+    <!-- Interactive Navigation Tabs Switcher -->
+    <div class="dept-filters-panel p-2.5 rounded-pill shadow-sm mb-5 d-flex flex-wrap justify-content-center gap-2" style="background: rgba(255, 255, 255, 0.95); border: 1.5px solid #cbd5e1;">
+        <a href="{{ url_for('student.research', section='overview') }}" class="dept-filter-pill {% if active_section == 'overview' %}active-filter{% endif %}">
+            <i class="fas fa-th-large me-1.5"></i> Overview
+        </a>
+        <a href="{{ url_for('student.research', section='msrc') }}" class="dept-filter-pill {% if active_section == 'msrc' %}active-filter{% endif %}">
+            <i class="fas fa-calculator me-1.5"></i> Math Research Centre
+        </a>
+        <a href="{{ url_for('student.research', section='mini-projects') }}" class="dept-filter-pill {% if active_section == 'mini-projects' %}active-filter{% endif %}">
+            <i class="fas fa-lightbulb me-1.5"></i> Mini Projects
+        </a>
+        <a href="{{ url_for('student.research', section='funding') }}" class="dept-filter-pill {% if active_section == 'funding' %}active-filter{% endif %}">
+            <i class="fas fa-hand-holding-usd me-1.5"></i> Funding Streams
+        </a>
+        <a href="{{ url_for('student.research', section='science-publications') }}" class="dept-filter-pill {% if active_section == 'science-publications' %}active-filter{% endif %}">
+            <i class="fas fa-atom me-1.5"></i> Science Publications
+        </a>
+        <a href="{{ url_for('student.research', section='arts-publications') }}" class="dept-filter-pill {% if active_section == 'arts-publications' %}active-filter{% endif %}">
+            <i class="fas fa-feather-alt me-1.5"></i> Arts Publications
+        </a>
+        <a href="{{ url_for('student.research', section='karoonjhar') }}" class="dept-filter-pill {% if active_section == 'karoonjhar' %}active-filter{% endif %}">
+            <i class="fas fa-award me-1.5"></i> Karoonjhar Journal
+        </a>
+        <a href="{{ url_for('student.research', section='biology-journal') }}" class="dept-filter-pill {% if active_section == 'biology-journal' %}active-filter{% endif %}">
+            <i class="fas fa-dna me-1.5"></i> Biology Journal
+        </a>
+    </div>
+
+    <!-- ==========================================
+         TAB 1: RESEARCH OVERVIEW
+         ========================================== -->
+    {% if active_section == 'overview' %}
+    <div class="row g-4 mb-5">
+        <div class="col-lg-7">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0284c7 !important;">
+                <span class="badge bg-primary uppercase fw-bold mb-2 px-3 py-1.5 align-self-start"><i class="fas fa-award me-1"></i> Scholarly Impact</span>
+                <h2 class="display-6 fw-bold text-navy mb-3">Office of Research, Innovation & Commercialization (ORIC)</h2>
+                <p class="text-secondary">The Research Directorate at FUUAST Islamabad Campus is dedicated to spearheading transformational discoveries across Artificial Intelligence, Computing, Pharmaceutical Drug Development, Applied Physics, Nanotechnology, and Social Sciences.</p>
+                <p class="text-secondary">Our faculty members and postgraduate scholars regularly contribute to top-tier peer-reviewed international journals, securing competitive national research grants and filing intellectual property patents.</p>
+
+                <div class="row g-3 mt-3">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 text-center border">
+                            <h3 class="fw-bold text-navy mb-0">250+</h3>
+                            <small class="text-muted">Annual Publications</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 border text-center">
+                            <h3 class="fw-bold text-primary mb-0">PKR 50M+</h3>
+                            <small class="text-muted">Active R&D Grants</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 border text-center">
+                            <h3 class="fw-bold text-info mb-0">2</h3>
+                            <small class="text-muted">HEC Recognized Journals</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4" style="border: 1px solid #e2e8f0 !important; border-top: 4px solid #0284c7 !important;">
+                <h5 class="fw-bold text-navy mb-3"><i class="fas fa-compass text-primary me-2"></i> Key Research Centers</h5>
+                <ul class="list-unstyled mb-0">
+                    <li class="p-3 bg-light rounded-3 border mb-2.5">
+                        <strong class="text-navy d-block">Mathematical Sciences Research Centre (MSRC)</strong>
+                        <small class="text-muted">Computational mathematics, cryptography, data science simulations.</small>
+                    </li>
+                    <li class="p-3 bg-light rounded-3 border mb-2.5">
+                        <strong class="text-navy d-block">AI & Deep Learning Laboratory</strong>
+                        <small class="text-muted">Computer vision, NLP for Urdu, predictive analytics.</small>
+                    </li>
+                    <li class="p-3 bg-light rounded-3 border">
+                        <strong class="text-navy d-block">Pharmaceutical Research & Bio-assay Lab</strong>
+                        <small class="text-muted">Drug design, clinical pharmacology, toxicological analysis.</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ==========================================
+         TAB 2: MATHEMATICAL SCIENCES RESEARCH CENTRE (MSRC)
+         ========================================== -->
+    {% if active_section == 'msrc' %}
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-lg-5 bg-white mb-5" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0284c7 !important;">
+        <span class="badge hero-badge-navy uppercase fw-bold mb-2 px-3 py-1.5 align-self-start rounded-pill"><i class="fas fa-calculator me-1"></i> Computational Excellence</span>
+        <h2 class="display-6 fw-bold text-navy mb-3">Mathematical Sciences Research Centre (MSRC)</h2>
+        <p class="text-secondary">The Mathematical Sciences Research Centre (MSRC) at FUUAST Islamabad Campus is an established hub for advanced scientific computation, analytical mathematics, numerical methods, fluid dynamics, and statistical algorithms.</p>
+        
+        <div class="row g-4 mt-2">
+            <div class="col-lg-6">
+                <h5 class="fw-bold text-navy mb-3">Core Research Domains</h5>
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item px-0"><strong>Computational Fluid Dynamics:</strong> Heat and mass transfer modeling, nanofluid dynamics in industrial pipelines.</li>
+                    <li class="list-group-item px-0"><strong>Cryptography & Information Security:</strong> Elliptic curve cryptography, post-quantum algebraic encryption.</li>
+                    <li class="list-group-item px-0"><strong>Data Modeling & Biomathematics:</strong> Epidemiological disease models, stochastic differential equations.</li>
+                    <li class="list-group-item px-0"><strong>Fuzzy Logic & Machine Learning:</strong> Advanced decision-making frameworks for robotics and automation.</li>
+                </ul>
+            </div>
+            <div class="col-lg-6">
+                <div class="p-4 bg-light rounded-3 border h-100">
+                    <h6 class="fw-bold text-navy mb-2"><i class="fas fa-users text-primary me-2"></i> Research Collaborations</h6>
+                    <p class="small text-secondary">MSRC faculty maintain active collaborative ties with international universities across Germany, China, Malaysia, and the UK, resulting in joint research publications and PhD scholar mobility.</p>
+                    <div class="mt-3">
+                        <a href="{{ url_for('student.contact') }}" class="btn btn-sm btn-hero-primary text-white px-3 py-2 rounded-pill fw-bold shadow-xs">
+                            <i class="fas fa-handshake me-1 text-info"></i> Inquire for Research Fellowship
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ==========================================
+         TAB 3: MINI PROJECTS
+         ========================================== -->
+    {% if active_section == 'mini-projects' %}
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-lg-5 bg-white mb-5" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0f172a !important;">
+        <span class="badge bg-dark text-white uppercase fw-bold mb-2 px-3 py-1.5 align-self-start"><i class="fas fa-lightbulb me-1"></i> Student & Faculty Innovation</span>
+        <h2 class="display-6 fw-bold text-navy mb-3">Mini Projects & Innovation Incubator</h2>
+        <p class="text-secondary">To bridge the gap between academic theory and real-world industrial practice, FUUAST provides seed funding and incubator facilities for undergraduate and graduate mini-projects.</p>
+
+        <div class="row g-4 mt-2">
+            <div class="col-md-4">
+                <div class="p-3.5 bg-light rounded-3 border h-100">
+                    <div class="badge bg-primary mb-2">Computing & IT</div>
+                    <h6 class="fw-bold text-navy">Urdu OCR & Voice Recognition</h6>
+                    <p class="small text-secondary mb-0">Deep learning model enabling accurate optical character recognition for classical Urdu literature and voice transcription.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3.5 bg-light rounded-3 border h-100">
+                    <div class="badge bg-success mb-2">Engineering & IoT</div>
+                    <h6 class="fw-bold text-navy">Smart Grid Monitoring System</h6>
+                    <p class="small text-secondary mb-0">Microcontroller-based telemetry unit for real-time load shedding reduction and power factor optimization in solar grids.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3.5 bg-light rounded-3 border h-100">
+                    <div class="badge bg-danger mb-2">Pharmacy & Biotech</div>
+                    <h6 class="fw-bold text-navy">Herbal Nanoparticle Synthesis</h6>
+                    <p class="small text-secondary mb-0">Biomedical synthesis of silver nanoparticles using indigenous Pakistani flora for antibacterial wound dressing applications.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ==========================================
+         TAB 4: FUNDING STREAMS
+         ========================================== -->
+    {% if active_section == 'funding' %}
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-lg-5 bg-white mb-5" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0284c7 !important;">
+        <span class="badge bg-primary text-white uppercase fw-bold mb-2 px-3 py-1.5 align-self-start"><i class="fas fa-hand-holding-usd me-1"></i> Research Grants</span>
+        <h2 class="display-6 fw-bold text-navy mb-3">Research Funding Streams & Competitive Grants</h2>
+        <p class="text-secondary">The University Grants Cell assists investigators in writing proposals, budgeting, and securing research funding from national and international sponsors.</p>
+
+        <div class="row g-4 mt-2">
+            <div class="col-md-6">
+                <div class="p-4 bg-light rounded-3 border h-100">
+                    <h5 class="fw-bold text-navy mb-2"><i class="fas fa-university text-danger me-2"></i> HEC NRPU Grants</h5>
+                    <p class="small text-secondary">National Research Program for Universities (NRPU) grants awarded up to PKR 20 Million per project for high-priority scientific and technological challenges.</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-4 bg-light rounded-3 border h-100">
+                    <h5 class="fw-bold text-navy mb-2"><i class="fas fa-cogs text-warning me-2"></i> Ignite Technology Fund</h5>
+                    <p class="small text-secondary">Funding for commercializable software applications, AI startup prototypes, and industrial patent filings under the Ministry of IT.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ==========================================
+         TAB 5: KAROONJHAR JOURNAL
+         ========================================== -->
+    {% if active_section == 'karoonjhar' or active_section == 'journals' %}
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-lg-5 bg-white mb-5" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0284c7 !important;">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+            <div>
+                <span class="badge hero-badge-navy uppercase fw-bold mb-1 px-3 py-1.5 rounded-pill"><i class="fas fa-award me-1"></i> HEC Recognized Journal</span>
+                <h2 class="display-6 fw-bold text-navy mb-1">Karoonjhar Research Journal</h2>
+                <p class="text-secondary mb-0">Official Multidisciplinary Peer-Reviewed Academic Research Journal published by FUUAST.</p>
+            </div>
+            <a href="https://fuuast.edu.pk/islamabad-campus/#" target="_blank" rel="noopener noreferrer" class="btn btn-hero-primary text-white fw-bold px-4 py-2.5 rounded-pill shadow-sm">
+                <i class="fas fa-external-link-alt me-1 text-info"></i> Call for Papers
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <h5 class="fw-bold text-navy mb-3"><i class="fas fa-book-open text-primary me-2"></i> About Karoonjhar Journal</h5>
+                <p class="text-secondary">Karoonjhar is a premier peer-reviewed scholarly journal devoted to publishing cutting-edge research across Social Sciences, Literature, Linguistics, History, Economics, and Islamic Jurisprudence.</p>
+                <p class="text-secondary">Indexed in national and international scientific databases, the journal adheres to rigorous double-blind peer review protocols ensuring the highest standards of academic integrity and citation impact.</p>
+            </div>
+            <div class="col-lg-6">
+                <div class="p-4 bg-light rounded-3 border">
+                    <h6 class="fw-bold text-navy mb-3">Journal Specifications</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="py-1.5 border-bottom d-flex justify-content-between"><span>Frequency:</span><strong>Biannual (June & December)</strong></li>
+                        <li class="py-1.5 border-bottom d-flex justify-content-between"><span>Review Process:</span><strong>Double-Blind Peer Review</strong></li>
+                        <li class="py-1.5 border-bottom d-flex justify-content-between"><span>Recognition:</span><strong class="text-primary">HEC Approved Category</strong></li>
+                        <li class="py-1.5 d-flex justify-content-between"><span>Access:</span><strong>Open Access Online</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ==========================================
+         TAB 6: JOURNAL OF BIOLOGICAL SCIENCES
+         ========================================== -->
+    {% if active_section == 'biology-journal' %}
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-lg-5 bg-white mb-5" style="border: 1px solid #e2e8f0 !important; border-top: 5px solid #0284c7 !important;">
+        <span class="badge hero-badge-navy uppercase fw-bold mb-2 px-3 py-1.5 align-self-start rounded-pill"><i class="fas fa-dna me-1"></i> Life Sciences Research</span>
+        <h2 class="display-6 fw-bold text-navy mb-3">Journal of Biological Sciences & Technology</h2>
+        <p class="text-secondary">Specialized academic journal published under the Department of Pharmacy and Faculty of Science, covering pharmacology, pharmaceutical chemistry, microbial biology, and natural medicine.</p>
+        
+        <div class="row g-4 mt-2">
+            <div class="col-md-6">
+                <div class="p-4 bg-light rounded-3 border">
+                    <h6 class="fw-bold text-navy mb-2">Scope of Publication</h6>
+                    <ul class="small text-secondary ps-3 mb-0">
+                        <li>Novel drug delivery systems & formulation design</li>
+                        <li>Pharmacognosy & medicinal plant extracts</li>
+                        <li>Biomedical toxicology and pharmacokinetics</li>
+                        <li>Microbiology & infectious disease epidemiology</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-4 bg-light rounded-3 border">
+                    <h6 class="fw-bold text-navy mb-2">Author Submission Desk</h6>
+                    <p class="small text-secondary mb-3">Authors are invited to submit their original research manuscripts and critical reviews formatted according to Vancouver referencing style.</p>
+                    <a href="{{ url_for('student.contact') }}" class="btn btn-sm btn-hero-primary text-white px-3 py-2 rounded-pill fw-bold shadow-xs">
+                        <i class="fas fa-paper-plane me-1 text-info"></i> Submit Manuscript for Review
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

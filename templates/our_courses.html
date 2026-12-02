@@ -1,196 +1,266 @@
 {% extends "base.html" %}
 
-{% block title %}Academic Degree Programs - FUUAST Islamabad{% endblock %}
+{% block title %}Academics & Degree Programs - FUUAST Islamabad{% endblock %}
 
 {% block content %}
 <!-- Page Header -->
-<div class="about-hero py-5" style="background: linear-gradient(135deg, var(--primary-navy), var(--primary-blue)); text-align: center; color: white;">
+<div class="about-hero py-5">
     <div class="container">
-        <span class="badge bg-warning text-dark uppercase fw-bold mb-2 px-3 py-2">University Academic Catalog</span>
-        <h1 class="display-5 fw-bold">Academic Degree Programs & Courses</h1>
-        <p class="lead text-light max-w-700 mx-auto">Explore HEC-recognized undergraduate and graduate programs across our university faculties.</p>
+        <span class="badge hero-badge-navy uppercase fw-bold mb-3 px-3.5 py-2 rounded-pill">
+            <i class="fas fa-graduation-cap me-1.5"></i> FUUAST Islamabad Academics
+        </span>
+        <h1 class="display-4 fw-bold text-white mb-2">Academic Faculties & <span style="color: #38bdf8;">Degree Programs</span></h1>
+        <p class="lead text-light max-w-700 mx-auto">Official HEC-accredited undergraduate, graduate, and doctoral academic degree programs at Federal Urdu University Islamabad Campus.</p>
+        <div class="mt-4 d-flex justify-content-center gap-3">
+            <a href="{{ url_for('student.online_registration') }}" class="btn btn-hero-primary fw-bold px-4 py-2.5 rounded-pill shadow-lg">
+                <i class="fas fa-user-plus me-1.5"></i> Apply for Admission
+            </a>
+            <a href="{{ url_for('student.contact') }}" class="btn btn-outline-light fw-bold px-4 py-2.5 rounded-pill">
+                <i class="fas fa-headset me-1.5"></i> Academic Inquiries
+            </a>
+        </div>
         {% if current_user.is_authenticated and current_user.role == 'superadmin' %}
-            <div class="mt-3">
-                <a href="{{ url_for('admin.create_course', next=request.full_path) }}" class="btn btn-warning text-navy fw-bold px-4 py-2 rounded-pill shadow-sm">
-                    <i class="fas fa-plus-circle me-1"></i>Add New Course (SuperAdmin)
-                </a>
-            </div>
+        <div class="mt-3">
+            <a href="{{ url_for('admin.create_course', next=request.full_path) }}"
+                class="btn btn-hero-primary fw-bold px-4 py-2 rounded-pill shadow-sm">
+                <i class="fas fa-plus-circle me-1"></i>Add New Course (SuperAdmin)
+            </a>
+        </div>
         {% endif %}
     </div>
 </div>
 
 <div class="container py-5">
+    <!-- Faculty Level Filters (Matching Home Page Signature Theme) -->
+    <div class="dept-filters-panel p-3 rounded-4 shadow-sm mb-4" style="background: rgba(255, 255, 255, 0.95); border: 1px solid #cbd5e1;">
+        <div class="text-center mb-2.5">
+            <span class="badge hero-badge-navy uppercase fw-bold px-3 py-1.5 rounded-pill"><i class="fas fa-university me-1"></i> Academic Faculties</span>
+            <p class="text-secondary small mb-0 mt-1">Select a faculty stream to explore specialized degree departments.</p>
+        </div>
+        <div class="d-flex flex-wrap justify-content-center gap-2 pt-1">
+            <a href="{{ url_for('student.our_courses') }}"
+                class="dept-filter-pill {% if not selected_dept_id and not selected_faculty %}active-filter{% endif %}">
+                <i class="fas fa-th-large me-1.5"></i> All Faculties (13)
+            </a>
+            <a href="{{ url_for('student.our_courses', faculty='computing') }}"
+                class="dept-filter-pill {% if selected_faculty in ['computing', 'cs', 'it'] %}active-filter{% endif %}">
+                <i class="fas fa-laptop-code me-1.5"></i> Computing & IT
+            </a>
+            <a href="{{ url_for('student.our_courses', faculty='engineering') }}"
+                class="dept-filter-pill {% if selected_faculty == 'engineering' %}active-filter{% endif %}">
+                <i class="fas fa-microchip me-1.5"></i> Engineering
+            </a>
+            <a href="{{ url_for('student.our_courses', faculty='business') }}"
+                class="dept-filter-pill {% if selected_faculty in ['business', 'management'] %}active-filter{% endif %}">
+                <i class="fas fa-chart-line me-1.5"></i> Business & Economics
+            </a>
+            <a href="{{ url_for('student.our_courses', faculty='science') }}"
+                class="dept-filter-pill {% if selected_faculty in ['science', 'sciences'] %}active-filter{% endif %}">
+                <i class="fas fa-atom me-1.5"></i> Sciences & Pharmacy
+            </a>
+            <a href="{{ url_for('student.our_courses', faculty='arts') }}"
+                class="dept-filter-pill {% if selected_faculty in ['arts', 'humanities'] %}active-filter{% endif %}">
+                <i class="fas fa-feather-alt me-1.5"></i> Arts & Humanities
+            </a>
+            <a href="{{ url_for('student.our_courses', faculty='islamic') }}"
+                class="dept-filter-pill {% if selected_faculty == 'islamic' %}active-filter{% endif %}">
+                <i class="fas fa-quran me-1.5"></i> Islamic Studies
+            </a>
+        </div>
+    </div>
+
     <!-- Department Filter Tabs -->
-    <div class="row mb-5">
-        <div class="col-12 text-center">
-            <h4 class="fw-bold mb-3">Filter by Department:</h4>
-            <div class="d-flex flex-wrap justify-content-center gap-2">
-                <a href="{{ url_for('student.our_courses') }}" 
-                   class="btn {% if not selected_dept_id %}btn-danger{% else %}btn-outline-secondary{% endif %} px-4 rounded-pill">
-                    All Departments
-                </a>
-                {% for dept in departments %}
-                    <a href="{{ url_for('student.our_courses', dept_id=dept.id) }}" 
-                       class="btn {% if selected_dept_id == dept.id %}btn-danger{% else %}btn-outline-secondary{% endif %} px-4 rounded-pill">
-                        <i class="fas {{ dept.icon | default('fa-graduation-cap') }} me-1"></i> {{ dept.name }}
-                    </a>
-                {% endfor %}
-            </div>
+    <div class="dept-filters-panel p-4 rounded-4 shadow-sm mb-5" style="background: rgba(255, 255, 255, 0.95); border: 1px solid #e2e8f0;">
+        <div class="text-center mb-3">
+            <span class="badge hero-badge-navy uppercase fw-bold mb-1 px-3 py-1.5 rounded-pill"><i class="fas fa-filter me-1"></i> Academic Navigation</span>
+            <h4 class="fw-bold text-navy mb-1">Filter Academic Programs by Department</h4>
+            <p class="text-secondary small mb-0">Select an academic department below to view its accredited undergraduate & graduate degree programs.</p>
+        </div>
+        <div class="d-flex flex-wrap justify-content-center gap-2 pt-2">
+            <a href="{{ url_for('student.our_courses') }}"
+                class="dept-filter-pill {% if not selected_dept_id %}active-filter{% endif %}">
+                <i class="fas fa-th-large me-1.5"></i> All Academic Departments
+            </a>
+            {% for dept in departments %}
+            <a href="{{ url_for('student.our_courses', dept_id=dept.id) }}"
+                class="dept-filter-pill {% if selected_dept_id == dept.id %}active-filter{% endif %}"
+                title="{{ dept.name }}">
+                <i class="fas {{ dept.icon | default('fa-graduation-cap') }} me-1.5"></i> {{ dept.name }}
+            </a>
+            {% endfor %}
         </div>
     </div>
 
     {% set dept_images = {
-        'IT': 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=500&auto=format&fit=crop&q=60',
-        'COMP': 'https://images.unsplash.com/photo-1547082299-de196ea013d6?w=500&auto=format&fit=crop&q=60',
-        'DIGIMKT': 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=500&auto=format&fit=crop&q=60',
-        'ECOM': 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&auto=format&fit=crop&q=80',
-        'GRAPHIC': 'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=500&auto=format&fit=crop&q=60',
-        'ART': 'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=500&auto=format&fit=crop&q=60',
-        'COOK': 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=500&auto=format&fit=crop&q=60',
-        'BEAUTY': 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=500&auto=format&fit=crop&q=60',
-        'NAILS': 'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=500&auto=format&fit=crop&q=60',
-        'FASHION': 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=500&auto=format&fit=crop&q=60',
-        'STITCH': 'https://images.unsplash.com/photo-1524234107056-1c1f48f64ab8?w=500&auto=format&fit=crop&q=60',
-        'BARBER': 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=500&auto=format&fit=crop&q=60',
-        'SAFETY': 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=500&auto=format&fit=crop&q=60',
-        'ENGLISH': 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=500&auto=format&fit=crop&q=60',
-        'PHOTO': 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=500&auto=format&fit=crop&q=60'
+    'CS_SE': 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1000&auto=format&fit=crop&q=80',
+    'ENG': 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=1000&auto=format&fit=crop&q=80',
+    'BBA': 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1000&auto=format&fit=crop&q=80',
+    'COMM': 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=1000&auto=format&fit=crop&q=80',
+    'ECON': 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=1000&auto=format&fit=crop&q=80',
+    'PHARM': 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=1000&auto=format&fit=crop&q=80',
+    'PHYS': 'https://images.unsplash.com/photo-1636466497217-26a8cbeaf0aa?w=1000&auto=format&fit=crop&q=80',
+    'MATH': 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=1000&auto=format&fit=crop&q=80',
+    'ENG_LIT': 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?w=1000&auto=format&fit=crop&q=80',
+    'IR': 'https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?w=1000&auto=format&fit=crop&q=80',
+    'MASSCOMM': 'https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=1000&auto=format&fit=crop&q=80',
+    'URDU': 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=1000&auto=format&fit=crop&q=80',
+    'ISLAM': 'https://images.unsplash.com/photo-1564769625905-50e93615e769?w=1000&auto=format&fit=crop&q=80'
     } %}
     <!-- Department Banner (Only shown if a department is filtered) -->
     {% if selected_dept_id %}
-        {% for dept in departments if dept.id == selected_dept_id %}
-            {% set active_img = dept_images.get(dept.code) %}
-            {% if active_img %}
-                <div class="row mb-4">
-                    <div class="col-12">
-                        <div class="card border-0 rounded-3 overflow-hidden shadow-sm" style="height: 220px; position: relative;">
-                            <img src="{{ active_img }}" alt="{{ dept.name }}" class="banner-zoom-entry" style="width: 100%; height: 100%; object-fit: cover; filter: brightness(0.65);">
-                            <div class="card-img-overlay d-flex flex-column justify-content-end p-4 text-white">
-                                <h3 class="fw-bold mb-1"><i class="fas {{ dept.icon | default('fa-graduation-cap') }} text-warning me-2"></i>{{ dept.name }}</h3>
-                                <p class="mb-0 text-light small" style="max-width: 700px; opacity: 0.95;">{{ dept.description }}</p>
-                            </div>
-                        </div>
-                    </div>
+    {% for dept in departments if dept.id == selected_dept_id %}
+    {% set active_img = dept_images.get(dept.code) %}
+    {% if active_img %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 rounded-3 overflow-hidden shadow-sm" style="height: 220px; position: relative;">
+                <img src="{{ active_img }}" alt="{{ dept.name }}" class="banner-zoom-entry"
+                    style="width: 100%; height: 100%; object-fit: cover; filter: brightness(0.65);">
+                <div class="card-img-overlay d-flex flex-column justify-content-end p-4 text-white">
+                    <h3 class="fw-bold mb-1"><i
+                            class="fas {{ dept.icon | default('fa-graduation-cap') }} text-warning me-2"></i>{{
+                        dept.name }}</h3>
+                    <p class="mb-0 text-light small" style="max-width: 700px; opacity: 0.95;">{{ dept.description }}</p>
                 </div>
-            {% endif %}
-        {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
     {% endif %}
 
     <!-- Courses Grid or Departments Grid -->
     <div class="row g-4">
         {% if selected_dept_id %}
-            <!-- Show courses under selected department -->
-            {% if courses %}
-                {% for course in courses %}
-                    <div class="col-md-6 col-lg-4">
-                        <div class="card h-100 shadow-sm border border-light rounded-3 transition-hover" style="transition: transform 0.2s, box-shadow 0.2s;">
-                            <div class="card-body d-flex flex-column p-4">
-                                <!-- Department Tag -->
-                                <div class="mb-2">
-                                    <span class="badge bg-light border px-2.5 py-1.5 fw-semibold" style="color: #0f172a !important; border-color: var(--border-light) !important;">
-                                        <i class="fas {{ course.department.icon | default('fa-graduation-cap') }} text-danger me-1"></i>
-                                        {{ course.department.name }}
-                                    </span>
-                                </div>
-                                
-                                <!-- Course Title -->
-                                <h5 class="card-title fw-bold text-navy mb-2">{{ course.title }}</h5>
-                                
-                                <!-- Description -->
-                                <p class="card-text text-muted flex-grow-1" style="font-size: 0.95rem;">
-                                    {{ course.description | default('No description available for this course.') | truncate(120) }}
-                                </p>
-                                
-                                <!-- Actions -->
-                                <div class="mt-4 pt-3 border-top d-flex gap-2">
-                                    <a href="{{ url_for('student.view_course', course_id=course.id) }}" class="btn btn-outline-danger btn-sm flex-grow-1">
-                                        <i class="fas fa-info-circle me-1"></i>View Details
-                                    </a>
-                                    <a href="{{ url_for('student.online_registration') }}" class="btn btn-danger btn-sm flex-grow-1">
-                                        <i class="fas fa-user-plus me-1"></i>Register
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
+        <!-- Show courses under selected department -->
+        {% if courses %}
+        {% for course in courses %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border border-light rounded-3 transition-hover"
+                style="transition: transform 0.2s, box-shadow 0.2s;">
+                <div class="card-body d-flex flex-column p-4">
+                    <!-- Department Tag -->
+                    <div class="mb-2">
+                        <span class="badge bg-light border px-2.5 py-1.5 fw-semibold"
+                            style="color: #0f172a !important; border-color: var(--border-light) !important;">
+                            <i
+                                class="fas {{ course.department.icon | default('fa-graduation-cap') }} text-primary me-1"></i>
+                            {{ course.department.name }}
+                        </span>
                     </div>
-                {% endfor %}
-            {% else %}
-                <div class="col-12 text-center py-5">
-                    <div class="text-muted mb-3" style="font-size: 3rem;">
-                        <i class="fas fa-folder-open"></i>
+
+                    <!-- Course Title -->
+                    <h5 class="card-title fw-bold text-navy mb-2">{{ course.title }}</h5>
+
+                    <!-- Description -->
+                    <p class="card-text text-muted flex-grow-1" style="font-size: 0.95rem;">
+                        {{ course.description | default('No description available for this course.') | truncate(120) }}
+                    </p>
+
+                    <!-- Actions -->
+                    <div class="mt-4 pt-3 border-top d-flex gap-2">
+                        <a href="{{ url_for('student.view_course', course_id=course.id) }}"
+                            class="btn btn-outline-primary btn-sm flex-grow-1 fw-bold rounded-pill">
+                            <i class="fas fa-info-circle me-1"></i>View Details
+                        </a>
+                        <a href="{{ url_for('student.online_registration') }}"
+                            class="btn btn-hero-primary btn-sm flex-grow-1 fw-bold rounded-pill text-white shadow-xs">
+                            <i class="fas fa-user-plus me-1"></i>Register
+                        </a>
                     </div>
-                    <h5 class="fw-bold text-muted">No courses found in this category.</h5>
-                    <p class="text-muted">Please choose another department or check back later.</p>
                 </div>
-            {% endif %}
+            </div>
+        </div>
+        {% endfor %}
         {% else %}
-            <!-- Show all departments as clickable grid cards first -->
-            {% for dept in departments %}
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 shadow-sm border border-light rounded-3 transition-hover overflow-hidden" style="transition: transform 0.2s, box-shadow 0.2s;">
-                        <!-- Portrait Image Header for Department Card -->
-                        {% set dept_img = dept_images.get(dept.code, 'https://images.unsplash.com/photo-1523050854-010df375a5cd?w=500&auto=format&fit=crop&q=60') %}
-                        <div style="height: 190px; overflow: hidden; position: relative;">
-                            <img src="{{ dept_img }}" alt="{{ dept.name }}" class="dept-card-img" style="width: 100%; height: 100%; object-fit: cover;">
-                        </div>
-                        <div class="card-body p-4 text-center d-flex flex-column">
-                            <h5 class="fw-bold text-navy mb-2">{{ dept.name }}</h5>
-                            <p class="text-muted small flex-grow-1">{{ dept.description | default('Explore professional skills in this field.') | truncate(120) }}</p>
-                            <div class="mt-4 pt-3 border-top">
-                                <a href="{{ url_for('student.our_courses', dept_id=dept.id) }}" class="btn btn-danger btn-sm w-100 py-2 fw-semibold">
-                                    <i class="fas fa-search me-1"></i> View Courses
-                                </a>
-                            </div>
-                        </div>
+        <div class="col-12 text-center py-5">
+            <div class="text-muted mb-3" style="font-size: 3rem;">
+                <i class="fas fa-folder-open text-info"></i>
+            </div>
+            <h5 class="fw-bold text-navy">No academic programs found in this department or faculty.</h5>
+            <p class="text-secondary small">Please select another academic faculty or department above.</p>
+            <a href="{{ url_for('student.our_courses') }}" class="btn btn-hero-primary fw-bold px-4 py-2 rounded-pill text-white shadow-xs">
+                <i class="fas fa-th-large me-1.5"></i> View All Academic Programs
+            </a>
+        </div>
+        {% endif %}
+        {% else %}
+        <!-- Show departments as clickable grid cards -->
+        {% for dept in filtered_departments | default(departments) %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border border-light rounded-3 transition-hover overflow-hidden"
+                style="transition: transform 0.2s, box-shadow 0.2s;">
+                <!-- Portrait Image Header for Department Card -->
+                {% set dept_img = dept_images.get(dept.code,
+                'https://images.unsplash.com/photo-1523050854-010df375a5cd?w=500&auto=format&fit=crop&q=60') %}
+                <div style="height: 190px; overflow: hidden; position: relative;">
+                    <img src="{{ dept_img }}" alt="{{ dept.name }}" class="dept-card-img"
+                        style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div class="card-body p-4 text-center d-flex flex-column">
+                    <h5 class="fw-bold text-navy mb-2">{{ dept.name }}</h5>
+                    <p class="text-muted small flex-grow-1">{{ dept.description | default('Explore professional academic programs in this faculty.') | truncate(120) }}</p>
+                    <div class="mt-4 pt-3 border-top">
+                        <a href="{{ url_for('student.our_courses', dept_id=dept.id) }}"
+                            class="btn btn-hero-primary text-white fw-bold w-100 py-2.5 rounded-3 shadow-sm d-flex align-items-center justify-content-center">
+                            <i class="fas fa-graduation-cap me-2 text-info"></i> View Degree Programs
+                        </a>
                     </div>
                 </div>
-            {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
         {% endif %}
     </div>
 </div>
 
 <style>
-.transition-hover:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-lg) !important;
-}
-.dept-card-img {
-    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.transition-hover:hover .dept-card-img {
-    transform: scale(1.08);
-}
-@keyframes zoomInBanner {
-    from {
+    .transition-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg) !important;
+    }
+
+    .dept-card-img {
+        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .transition-hover:hover .dept-card-img {
         transform: scale(1.08);
     }
-    to {
-        transform: scale(1);
+
+    @keyframes zoomInBanner {
+        from {
+            transform: scale(1.08);
+        }
+
+        to {
+            transform: scale(1);
+        }
     }
-}
-.banner-zoom-entry {
-    animation: zoomInBanner 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
+
+    .banner-zoom-entry {
+        animation: zoomInBanner 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
 </style>
 
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-    // Restore scroll position if returning
-    var savedScroll = sessionStorage.getItem("courses_scroll_y");
-    if (savedScroll) {
-        // Delay scroll slightly to ensure page assets are loaded
-        setTimeout(function() {
-            window.scrollTo(0, parseInt(savedScroll));
-            sessionStorage.removeItem("courses_scroll_y");
-        }, 100);
-    }
+    document.addEventListener("DOMContentLoaded", function () {
+        // Restore scroll position if returning
+        var savedScroll = sessionStorage.getItem("courses_scroll_y");
+        if (savedScroll) {
+            // Delay scroll slightly to ensure page assets are loaded
+            setTimeout(function () {
+                window.scrollTo(0, parseInt(savedScroll));
+                sessionStorage.removeItem("courses_scroll_y");
+            }, 100);
+        }
 
-    // Save scroll position when clicking on details or filters
-    document.querySelectorAll("a[href*='/course/'], a[href*='our-courses'], a[href*='dept_id']").forEach(function(link) {
-        link.addEventListener("click", function() {
-            sessionStorage.setItem("courses_scroll_y", window.scrollY);
+        // Save scroll position when clicking on details or filters
+        document.querySelectorAll("a[href*='/course/'], a[href*='our-courses'], a[href*='dept_id']").forEach(function (link) {
+            link.addEventListener("click", function () {
+                sessionStorage.setItem("courses_scroll_y", window.scrollY);
+            });
         });
     });
-});
 </script>
 {% endblock %}

@@ -9,8 +9,12 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Noto Nastaliq Urdu -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=1.4">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=4.3">
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo_crest.png') }}">
     
@@ -20,77 +24,378 @@
 
     <!-- Top Contact & Information Bar -->
     <div class="top-info-bar d-none d-md-block">
-        <div class="container">
-            <div class="top-contact-info">
-                <a href="tel:+92519252861"><i class="fas fa-phone-alt text-warning"></i> +92-51-9252861 - 64</a>
-                <a href="mailto:info@fuuastisb.edu.pk"><i class="fas fa-envelope text-warning"></i> info@fuuastisb.edu.pk</a>
-                <span><i class="fas fa-map-marker-alt text-danger"></i> Kuri Road, Islamabad, 45570, Pakistan</span>
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="top-contact-info d-flex align-items-center gap-3">
+                <a href="tel:+92519252861"><i class="fas fa-phone-alt me-1" style="color: #38bdf8;"></i> +92-51-9252861 - 64</a>
+                <a href="mailto:info@fuuastisb.edu.pk"><i class="fas fa-envelope me-1" style="color: #38bdf8;"></i> info@fuuastisb.edu.pk</a>
+                <span><i class="fas fa-map-marker-alt text-info me-1"></i> Kuri Road, Islamabad</span>
             </div>
-            <div class="top-social-links">
-                <a href="https://www.fuuastisb.edu.pk" target="_blank" title="Official Website"><i class="fas fa-globe"></i></a>
-                <a href="https://www.youtube.com/@FUUASTISBCAMPUS" target="_blank" title="YouTube Channel"><i class="fab fa-youtube"></i></a>
-                <a href="https://www.facebook.com" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <div class="top-announcement-badge d-flex align-items-center gap-3">
+                <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#locationMapModal" class="text-white-50 small text-decoration-none hover-sky" role="button" title="View Campus Location Map"><i class="fas fa-map-marked-alt me-1" style="color: #38bdf8;"></i> Location Map</a>
+                <span class="text-white-50">|</span>
+                <a href="{{ url_for('student.research') }}" class="text-white-50 small text-decoration-none hover-sky"><i class="fas fa-book-reader me-1" style="color: #38bdf8;"></i> Digital Library</a>
+                <span class="text-white-50">|</span>
+                <a href="https://webmail.fuuastisb.edu.pk" target="_blank" rel="noopener noreferrer" class="text-white-50 small text-decoration-none hover-sky"><i class="fas fa-mail-bulk me-1" style="color: #38bdf8;"></i> Webmail</a>
+                <span class="text-white-50">|</span>
+                <span class="badge px-2.5 py-1 font-monospace" style="background: rgba(2, 132, 199, 0.2); color: #38bdf8; border: 1px solid rgba(2, 132, 199, 0.4); font-size: 0.72rem;">
+                    <i class="fas fa-university me-1"></i> Federal Chartered (Est. 2002)
+                </span>
             </div>
         </div>
     </div>
 
-    <!-- Main Navigation Bar -->
+    <!-- Main Navigation Bar (Clean White Slate Theme - Zero Green) -->
     <nav class="navbar navbar-expand-lg navbar-custom">
-        <div class="container">
-            <a class="navbar-brand-logo d-flex flex-row align-items-center gap-2" href="{{ url_for('student.index') }}">
-                <img src="{{ url_for('static', filename='logo_crest.png') }}" alt="FUUAST Crest" style="height: 44px; width: auto; object-fit: contain;">
+        <div class="container-fluid px-lg-4">
+            <a class="navbar-brand-logo d-flex flex-row align-items-center gap-2.5" href="{{ url_for('student.index') }}">
+                <div class="brand-crest-frame" style="background: #ffffff; padding: 4px; border-radius: 10px; border: 2px solid #0f172a; box-shadow: 0 2px 10px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; width: 48px; height: 48px;">
+                    <img src="{{ url_for('static', filename='logo_crest.png') }}" alt="FUUAST Crest" style="height: 40px; width: 40px; object-fit: contain;">
+                </div>
                 <div class="text-start d-flex flex-column">
-                    <span class="fw-bold" style="font-size: 1.15rem; color: var(--primary-navy); line-height: 1.1; letter-spacing: -0.3px;">FUUAST</span>
-                    <span class="text-muted fw-bold" style="font-size: 0.68rem; letter-spacing: 0.8px; line-height: 1;">ISLAMABAD CAMPUS</span>
+                    <span class="fw-bold" style="font-size: 1.25rem; color: #0f172a; line-height: 1.1; letter-spacing: -0.3px;">FUUAST</span>
+                    <span class="fw-bold" style="font-size: 0.68rem; color: #0284c7; letter-spacing: 0.8px; line-height: 1;">ISLAMABAD CAMPUS</span>
                 </div>
             </a>
             
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+            <button class="navbar-toggler border-0 text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             
             <div class="collapse navbar-collapse" id="navbarMain">
                 <ul class="navbar-menu navbar-nav mx-auto align-items-center">
+                    <!-- 1. Home -->
                     <li class="nav-item">
-                        <a href="{{ url_for('student.index') }}" class="nav-link {% if request.endpoint == 'student.index' %}active{% endif %}"><i class="fas fa-home me-1"></i> Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ url_for('student.our_courses') }}" class="nav-link {% if request.endpoint == 'student.our_courses' or request.endpoint == 'student.view_course' %}active{% endif %}"><i class="fas fa-book me-1"></i> Our Courses</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ url_for('student.about') }}" class="nav-link {% if request.endpoint == 'student.about' %}active{% endif %}"><i class="fas fa-building me-1"></i> About Us</a>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {% if request.endpoint in ['student.online_registration', 'student.track_admission'] %}active{% endif %}" href="#" id="navbarAdmission" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-user-plus me-1"></i> Admissions
+                        <a href="{{ url_for('student.index') }}" class="nav-link {% if request.endpoint == 'student.index' %}active{% endif %}">
+                            <i class="fas fa-home"></i> Home
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end shadow border-light rounded-3" aria-labelledby="navbarAdmission">
-                            <li><a class="dropdown-item py-2 fw-semibold" href="{{ url_for('student.online_registration') }}"><i class="fas fa-edit text-danger me-2"></i>Apply Online Admission</a></li>
-                            <li><a class="dropdown-item py-2 fw-semibold" href="{{ url_for('student.track_admission') }}"><i class="fas fa-search text-danger me-2"></i>Track Application Status</a></li>
+                    </li>
+
+                    <!-- 2. About Us (Multi-Level Dropdown with Madaris Flyout) -->
+                    <li class="nav-item dropdown dropdown-mega-parent">
+                        <a class="nav-link dropdown-toggle {% if request.endpoint == 'student.about' %}active{% endif %}" href="#" id="navbarAbout" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                            <i class="fas fa-university"></i> About Us
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-glass shadow-lg" aria-labelledby="navbarAbout">
+                            <!-- 1. Campus Portal & Hub (First Item as Requested by User) -->
+                            <li>
+                                <a class="dropdown-item fw-bold text-primary" href="{{ url_for('student.campus_hub') }}">
+                                    <i class="fas fa-th-large me-2 text-info"></i> Campus Portal & Hub (جامعہ پورٹل)
+                                </a>
+                            </li>
+                            <!-- 2. Overview & Vision (Second Item as Requested by User) -->
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('student.about', section='overview', _anchor='about-sections-panel') }}">
+                                    <i class="fas fa-landmark me-2 text-primary"></i> Overview & Vision (تعارف اور وژن)
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <!-- 3. Vice Chancellor Message -->
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('student.about', section='vc-message', _anchor='about-sections-panel') }}">
+                                    <i class="fas fa-user-tie me-2 text-primary"></i> Vice Chancellor Message
+                                </a>
+                            </li>
+                            <!-- 4. University Organization -->
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('student.about', section='organization', _anchor='about-sections-panel') }}">
+                                    <i class="fas fa-sitemap me-2 text-primary"></i> University Organization
+                                </a>
+                            </li>
+                            <!-- 5. University Policies -->
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('student.about', section='policies', _anchor='about-sections-panel') }}">
+                                    <i class="fas fa-file-contract me-2 text-primary"></i> University Policies
+                                </a>
+                            </li>
+                            <!-- 6. Anti Harassment Committee -->
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('student.about', section='anti-harassment', _anchor='about-sections-panel') }}">
+                                    <i class="fas fa-shield-alt me-2 text-primary"></i> Anti Harassment Committee
+                                </a>
+                            </li>
+                            <!-- 7. Affiliated Colleges -->
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('student.about', section='affiliated-colleges', _anchor='about-sections-panel') }}">
+                                    <i class="fas fa-school me-2 text-primary"></i> Affiliated College
+                                </a>
+                            </li>
+                            <!-- 8. Affiliated Madaris with Nested Submenu -->
+                            <li class="dropdown-submenu">
+                                <a class="dropdown-item dropdown-toggle d-flex justify-content-between align-items-center" href="{{ url_for('student.about', section='affiliated-madaris', _anchor='about-sections-panel') }}">
+                                    <span><i class="fas fa-mosque me-2 text-primary"></i> Affiliated Madaris</span>
+                                    <i class="fas fa-chevron-right submenu-arrow small"></i>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-sub shadow-lg">
+                                    <li><a class="dropdown-item" href="{{ url_for('student.about', section='affiliated-madaris', tab='about', _anchor='about-sections-panel') }}"><i class="fas fa-info-circle me-2"></i> About Madaris</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('student.about', section='affiliated-madaris', tab='form', _anchor='about-sections-panel') }}"><i class="fas fa-file-download me-2"></i> Affiliation Form</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('student.about', section='affiliated-madaris', tab='ba', _anchor='about-sections-panel') }}"><i class="fas fa-user-graduate me-2"></i> Madaris BA</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('student.about', section='affiliated-madaris', tab='ma1', _anchor='about-sections-panel') }}"><i class="fas fa-award me-2"></i> Madaris M.A 1st Year</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('student.about', section='affiliated-madaris', tab='ma2', _anchor='about-sections-panel') }}"><i class="fas fa-award me-2"></i> Madaris M.A 2nd Year</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('student.about', section='affiliated-madaris', tab='books', _anchor='about-sections-panel') }}"><i class="fas fa-book me-2"></i> Madaris Book & Syllabi</a></li>
+                                </ul>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <!-- 9. Official Portals & Schemes (21 Services) -->
+                            <li>
+                                <a class="dropdown-item fw-bold text-info" href="{{ url_for('student.about', section='official-portals', _anchor='about-sections-panel') }}">
+                                    <i class="fas fa-list-check me-2 text-info"></i> Official Portals & Schemes (21 Services)
+                                </a>
+                            </li>
                         </ul>
                     </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {% if request.endpoint in ['student.certificate_form', 'student.verify_certificate'] %}active{% endif %}" href="#" id="navbarCertificates" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-award me-1"></i> Certificates
+
+                    <!-- 3. Academics (Multi-Level Dropdowns with 4-Level Nested Submenus) -->
+                    <li class="nav-item dropdown dropdown-mega-parent">
+                        <a class="nav-link dropdown-toggle {% if request.endpoint in ['student.our_courses', 'student.view_course'] %}active{% endif %}" href="#" id="navbarAcademics" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                            <i class="fas fa-graduation-cap"></i> Academics
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end shadow border-light rounded-3" aria-labelledby="navbarCertificates">
-                            <li><a class="dropdown-item py-2 fw-semibold" href="{{ url_for('student.certificate_form') }}"><i class="fas fa-file-signature text-danger me-2"></i>Apply Certificate/Diploma</a></li>
-                            <li><a class="dropdown-item py-2 fw-semibold" href="{{ url_for('student.verify_certificate') }}"><i class="fas fa-shield-alt text-danger me-2"></i>Verify Issued Certificate</a></li>
+                        <ul class="dropdown-menu dropdown-menu-glass shadow-lg" aria-labelledby="navbarAcademics">
+                            <li class="dropdown-submenu">
+                                <a class="dropdown-item dropdown-toggle d-flex justify-content-between align-items-center" href="{{ url_for('student.our_courses') }}">
+                                    <span><i class="fas fa-th-large me-2"></i> Faculties & Departments</span>
+                                    <i class="fas fa-chevron-right submenu-arrow small"></i>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-sub shadow-lg">
+                                    <!-- Faculty 1: Arts (with 3rd level flyout) -->
+                                    <li class="dropdown-submenu-nested">
+                                        <a class="dropdown-item dropdown-toggle d-flex justify-content-between align-items-center" href="{{ url_for('student.our_courses', faculty='arts') }}">
+                                            <span><i class="fas fa-feather-alt me-2"></i> Arts & Humanities</span>
+                                            <i class="fas fa-chevron-right submenu-arrow small"></i>
+                                        </a>
+                                        <ul class="dropdown-menu dropdown-menu-sub-nested shadow-lg">
+                                            <li><a class="dropdown-item text-info fw-bold" href="{{ url_for('student.our_courses', faculty='arts') }}"><i class="fas fa-user-tie me-2"></i> Dean of Arts & Humanities</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=9) }}"><i class="fas fa-book-reader me-2"></i> English (Language & Lit)</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=10) }}"><i class="fas fa-globe-americas me-2"></i> International Relations</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=11) }}"><i class="fas fa-broadcast-tower me-2"></i> Mass Communication</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=12) }}"><i class="fas fa-pen-fancy me-2"></i> Department of Urdu</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=9) }}"><i class="fas fa-landmark me-2"></i> General History & Pak Studies</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=9) }}"><i class="fas fa-brain me-2"></i> Psychology & Social Work</a></li>
+                                        </ul>
+                                    </li>
+
+                                    <!-- Faculty 2: Education -->
+                                    <li class="dropdown-submenu-nested">
+                                        <a class="dropdown-item dropdown-toggle d-flex justify-content-between align-items-center" href="{{ url_for('student.our_courses', faculty='education') }}">
+                                            <span><i class="fas fa-chalkboard-teacher me-2"></i> Education</span>
+                                            <i class="fas fa-chevron-right submenu-arrow small"></i>
+                                        </a>
+                                        <ul class="dropdown-menu dropdown-menu-sub-nested shadow-lg">
+                                            <li><a class="dropdown-item text-info fw-bold" href="{{ url_for('student.our_courses', faculty='education') }}"><i class="fas fa-user-tie me-2"></i> Dean of Education</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', faculty='education') }}"><i class="fas fa-graduation-cap me-2"></i> Education (B.Ed / M.Ed)</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', faculty='education') }}"><i class="fas fa-user-edit me-2"></i> Teachers' Education & Training</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', faculty='education') }}"><i class="fas fa-child me-2"></i> Special Education Studies</a></li>
+                                        </ul>
+                                    </li>
+
+                                    <!-- Faculty 3: Business Administration, Commerce & Economics -->
+                                    <li class="dropdown-submenu-nested">
+                                        <a class="dropdown-item dropdown-toggle d-flex justify-content-between align-items-center" href="{{ url_for('student.our_courses', faculty='business') }}">
+                                            <span><i class="fas fa-chart-line me-2"></i> B.Adm., Com. & Eco.</span>
+                                            <i class="fas fa-chevron-right submenu-arrow small"></i>
+                                        </a>
+                                        <ul class="dropdown-menu dropdown-menu-sub-nested shadow-lg">
+                                            <li><a class="dropdown-item text-info fw-bold" href="{{ url_for('student.our_courses', faculty='business') }}"><i class="fas fa-user-tie me-2"></i> Dean of B.Adm., Com. & Eco.</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=3) }}"><i class="fas fa-briefcase me-2"></i> Business Administration (BBA/MBA)</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=4) }}"><i class="fas fa-file-invoice-dollar me-2"></i> Commerce & Accounting</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=5) }}"><i class="fas fa-coins me-2"></i> Economics & Economic Data Science</a></li>
+                                        </ul>
+                                    </li>
+
+                                    <!-- Faculty 4: Law -->
+                                    <li class="dropdown-submenu-nested">
+                                        <a class="dropdown-item dropdown-toggle d-flex justify-content-between align-items-center" href="{{ url_for('student.our_courses', faculty='law') }}">
+                                            <span><i class="fas fa-balance-scale me-2"></i> Law</span>
+                                            <i class="fas fa-chevron-right submenu-arrow small"></i>
+                                        </a>
+                                        <ul class="dropdown-menu dropdown-menu-sub-nested shadow-lg">
+                                            <li><a class="dropdown-item text-info fw-bold" href="{{ url_for('student.our_courses', faculty='law') }}"><i class="fas fa-user-tie me-2"></i> Dean of Law</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', faculty='law') }}"><i class="fas fa-gavel me-2"></i> Department of Law (LLB 5-Year)</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', faculty='law') }}"><i class="fas fa-scale-balanced me-2"></i> Jurisprudence & Legal Studies</a></li>
+                                        </ul>
+                                    </li>
+
+                                    <!-- Faculty 5: Pharmacy -->
+                                    <li class="dropdown-submenu-nested">
+                                        <a class="dropdown-item dropdown-toggle d-flex justify-content-between align-items-center" href="{{ url_for('student.our_courses', faculty='pharmacy') }}">
+                                            <span><i class="fas fa-pills me-2"></i> Pharmacy</span>
+                                            <i class="fas fa-chevron-right submenu-arrow small"></i>
+                                        </a>
+                                        <ul class="dropdown-menu dropdown-menu-sub-nested shadow-lg">
+                                            <li><a class="dropdown-item text-info fw-bold" href="{{ url_for('student.our_courses', faculty='pharmacy') }}"><i class="fas fa-user-tie me-2"></i> Dean of Pharmacy</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=6) }}"><i class="fas fa-capsules me-2"></i> Doctor of Pharmacy (Pharm-D 5-Yr)</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=6) }}"><i class="fas fa-prescription me-2"></i> Pharmacology & Therapeutics</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=6) }}"><i class="fas fa-vial me-2"></i> Pharmaceutics & Clinical Labs</a></li>
+                                        </ul>
+                                    </li>
+
+                                    <!-- Faculty 6: Science & Technology -->
+                                    <li class="dropdown-submenu-nested">
+                                        <a class="dropdown-item dropdown-toggle d-flex justify-content-between align-items-center" href="{{ url_for('student.our_courses', faculty='science') }}">
+                                            <span><i class="fas fa-atom me-2"></i> Science & Technology</span>
+                                            <i class="fas fa-chevron-right submenu-arrow small"></i>
+                                        </a>
+                                        <ul class="dropdown-menu dropdown-menu-sub-nested shadow-lg">
+                                            <li><a class="dropdown-item text-info fw-bold" href="{{ url_for('student.our_courses', faculty='science') }}"><i class="fas fa-user-tie me-2"></i> Dean of Science & Tech</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=1) }}"><i class="fas fa-laptop-code me-2"></i> Computer Science (BSCS / BSSE / BSAI)</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=2) }}"><i class="fas fa-microchip me-2"></i> Electrical & Computer Engg (PEC)</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=7) }}"><i class="fas fa-bolt me-2"></i> Applied Physics & Electronics</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=8) }}"><i class="fas fa-calculator me-2"></i> Mathematical Sciences & Data Science</a></li>
+                                        </ul>
+                                    </li>
+
+                                    <!-- Faculty 7: Islamic Studies -->
+                                    <li class="dropdown-submenu-nested">
+                                        <a class="dropdown-item dropdown-toggle d-flex justify-content-between align-items-center" href="{{ url_for('student.our_courses', faculty='islamic') }}">
+                                            <span><i class="fas fa-quran me-2"></i> Islamic Studies</span>
+                                            <i class="fas fa-chevron-right submenu-arrow small"></i>
+                                        </a>
+                                        <ul class="dropdown-menu dropdown-menu-sub-nested shadow-lg">
+                                            <li><a class="dropdown-item text-info fw-bold" href="{{ url_for('student.our_courses', faculty='islamic') }}"><i class="fas fa-user-tie me-2"></i> Dean of Islamic Studies</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=13) }}"><i class="fas fa-kaaba me-2"></i> Islamic Studies & Usul-ud-Din</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('student.our_courses', dept_id=13) }}"><i class="fas fa-coins me-2"></i> Islamic Banking & Finance</a></li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </li>
+                            <li class="dropdown-submenu">
+                                <a class="dropdown-item dropdown-toggle d-flex justify-content-between align-items-center" href="{{ url_for('student.our_courses') }}">
+                                    <span><i class="fas fa-layer-group me-2"></i> Academic Program</span>
+                                    <i class="fas fa-chevron-right submenu-arrow small"></i>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-sub shadow-lg">
+                                    <li><a class="dropdown-item" href="{{ url_for('student.our_courses') }}"><i class="fas fa-user-graduate me-2"></i> Under Graduate Program (BS)</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('student.our_courses') }}"><i class="fas fa-award me-2"></i> Post Graduate Program (MS/PhD)</a></li>
+                                </ul>
+                            </li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.research') }}"><i class="fas fa-atom me-2"></i> Graduate & Research Council (GRMC)</a></li>
+                            <li><hr class="dropdown-divider my-1 border-secondary"></li>
+                            <li><a class="dropdown-item fw-bold text-info" href="{{ url_for('student.our_courses') }}"><i class="fas fa-list-alt me-2"></i> Browse Complete Academic Catalog</a></li>
                         </ul>
                     </li>
+
+                    <!-- 4. Admission (Official Menu Structure) -->
+                    <li class="nav-item dropdown dropdown-mega-parent">
+                        <a class="nav-link dropdown-toggle {% if request.endpoint in ['student.admissions', 'student.online_registration', 'student.track_admission'] %}active{% endif %}" href="#" id="navbarAdmission" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                            <i class="fas fa-user-plus"></i> Admission
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-glass shadow-lg" aria-labelledby="navbarAdmission">
+                            <li><a class="dropdown-item" href="{{ url_for('student.admissions', section='morning') }}"><i class="fas fa-sun me-2"></i> Admission Morning 2026-2027</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.admissions', section='evening') }}"><i class="fas fa-moon me-2"></i> Admission Evening 2026-2027</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.admissions', section='postgraduate') }}"><i class="fas fa-user-graduate me-2"></i> Admission 2026 MS/MPhil & PhD</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.admissions', section='private') }}"><i class="fas fa-user-clock me-2"></i> Private Registration</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.admissions', section='fee-structure') }}"><i class="fas fa-file-invoice-dollar me-2"></i> Evening Fee Structure</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.admissions', section='fee-structure') }}"><i class="fas fa-coins me-2"></i> Morning Fee Structure</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.admissions', section='foreign-students') }}"><i class="fas fa-globe me-2"></i> Admission for Foreign Student</a></li>
+                            <li><hr class="dropdown-divider my-1 border-secondary"></li>
+                            <li><a class="dropdown-item fw-bold text-info" href="{{ url_for('student.online_registration') }}"><i class="fas fa-edit me-2"></i> Online Admission Portal</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.track_admission') }}"><i class="fas fa-search me-2"></i> Track Admission Status</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- 5. Research (Official Research Menu Structure) -->
+                    <li class="nav-item dropdown dropdown-mega-parent">
+                        <a class="nav-link dropdown-toggle {% if request.endpoint == 'student.research' %}active{% endif %}" href="#" id="navbarResearch" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                            <i class="fas fa-microscope"></i> Research
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-glass shadow-lg" aria-labelledby="navbarResearch">
+                            <li><a class="dropdown-item" href="{{ url_for('student.research', section='msrc') }}"><i class="fas fa-calculator me-2"></i> Mathematical Sciences Research Centre</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.research', section='mini-projects') }}"><i class="fas fa-lightbulb me-2"></i> Mini Project & Innovation Labs</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.research', section='funding') }}"><i class="fas fa-hand-holding-usd me-2"></i> Funding Streams & Grants</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.research', section='science-publications') }}"><i class="fas fa-atom me-2"></i> Research Publication by Faculty of Science</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.research', section='arts-publications') }}"><i class="fas fa-feather-alt me-2"></i> Research Publication by Faculty of Arts</a></li>
+                            <li><hr class="dropdown-divider my-1 border-secondary"></li>
+                            <li><a class="dropdown-item fw-bold text-info" href="{{ url_for('student.research', section='journals') }}"><i class="fas fa-book-reader me-2"></i> Academic Research Journals</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.research', section='karoonjhar') }}"><i class="fas fa-award me-2"></i> Karoonjhar Research Journal (HEC)</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.research', section='biology-journal') }}"><i class="fas fa-dna me-2"></i> Journal of Biological Sciences</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- 6. Administration (Official University Directorate) -->
+                    <li class="nav-item dropdown dropdown-mega-parent">
+                        <a class="nav-link dropdown-toggle {% if request.endpoint == 'student.administration' %}active{% endif %}" href="#" id="navbarAdministration" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                            <i class="fas fa-sitemap"></i> Administration
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-glass shadow-lg" aria-labelledby="navbarAdministration">
+                            <li><a class="dropdown-item" href="{{ url_for('student.administration', section='registrar') }}"><i class="fas fa-user-shield me-2"></i> Registrar Office</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.administration', section='treasurer') }}"><i class="fas fa-coins me-2"></i> Treasurer Office</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.administration', section='it-dept') }}"><i class="fas fa-server me-2"></i> IT Directorate & Data Center</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.administration', section='oric') }}"><i class="fas fa-microscope me-2"></i> ORIC (Research & Commercialization)</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.administration', section='qec') }}"><i class="fas fa-award me-2"></i> Quality Enhancement Cell (QEC)</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.administration', section='examination') }}"><i class="fas fa-poll-h me-2"></i> Examination Directorate</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.administration', section='pnd') }}"><i class="fas fa-drafting-compass me-2"></i> Director P&D (Infrastructure)</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.administration', section='medical-audit') }}"><i class="fas fa-clinic-medical me-2"></i> Medical Center & Internal Audit</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- 7. Student Affairs (Scholarships, Welfare & Services) -->
+                    <li class="nav-item dropdown dropdown-mega-parent">
+                        <a class="nav-link dropdown-toggle {% if request.endpoint == 'student.students_portal' %}active{% endif %}" href="#" id="navbarStudents" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                            <i class="fas fa-user-graduate"></i> Student Affairs
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-glass shadow-lg" aria-labelledby="navbarStudents">
+                            <li><a class="dropdown-item" href="{{ url_for('student.students_portal', section='scholarships') }}"><i class="fas fa-hand-holding-usd me-2"></i> Scholarships & Financial Aid</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.students_portal', section='hec-need-based') }}"><i class="fas fa-medal me-2"></i> HEC Need-Based Scholarships</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.students_portal', section='ehsaas') }}"><i class="fas fa-award me-2"></i> Ehsaas Undergraduate Scheme</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.students_portal', section='rules') }}"><i class="fas fa-gavel me-2"></i> Rules, Code of Conduct & Policies</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.students_portal', section='alumni') }}"><i class="fas fa-users me-2"></i> Alumni Association & Network</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.students_portal', section='dlsei') }}"><i class="fas fa-laptop-code me-2"></i> HEC DLSEI Coursera Initiative</a></li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li><a class="dropdown-item fw-bold text-primary" href="{{ url_for('student.campus_hub') }}"><i class="fas fa-bullhorn me-2"></i> Campus Hub & Notice Board (جامعہ پورٹل)</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- 8. Certificates & Verification -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if request.endpoint in ['student.certificate_form', 'student.verify_certificate'] %}active{% endif %}" href="#" id="navbarCertificates" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                            <i class="fas fa-certificate"></i> Certificates
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-glass shadow-lg" aria-labelledby="navbarCertificates">
+                            <li><a class="dropdown-item" href="{{ url_for('student.certificate_form') }}"><i class="fas fa-file-signature me-2"></i> Degree Clearance & Verification</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('student.verify_certificate') }}"><i class="fas fa-shield-alt me-2"></i> Verify Issued Certificate</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- 9. Contact Us -->
                     <li class="nav-item">
-                        <a href="{{ url_for('student.contact') }}" class="nav-link {% if request.endpoint == 'student.contact' %}active{% endif %}"><i class="fas fa-headset me-1"></i> Contact Us</a>
+                        <a href="{{ url_for('student.contact') }}" class="nav-link {% if request.endpoint == 'student.contact' %}active{% endif %}">
+                            <i class="fas fa-headset"></i> Contact
+                        </a>
                     </li>
                 </ul>
+
                 <ul class="navbar-nav align-items-center">
+                    <!-- Global Multi-Language Switcher -->
+                    <li class="nav-item ms-lg-1 my-1 my-lg-0">
+                        <div class="dropdown">
+                            <button class="btn btn-sm dropdown-toggle d-flex align-items-center gap-1.5 rounded-pill px-3 py-1.5 border" type="button" id="navbarLangBtn" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" style="background: #f8fafc; color: #0f172a; border-color: #cbd5e1 !important; font-weight: 600;">
+                                <i class="fas fa-language me-1 fs-6" style="color: #0284c7;"></i>
+                                <span class="small" id="currentLangNavbar">Language / زبان</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-glass shadow-lg py-2" aria-labelledby="navbarLangBtn" style="min-width: 210px; max-height: 320px; overflow-y: auto;">
+                                <li><h6 class="dropdown-header text-uppercase small text-info">Select Language / زبان چنیں</h6></li>
+                                <li><button type="button" class="dropdown-item py-1.5 d-flex align-items-center justify-content-between" onclick="changeLmsLanguage('en')"><span>🇬🇧 English</span> <small class="text-white-50">EN</small></button></li>
+                                <li><button type="button" class="dropdown-item py-1.5 d-flex align-items-center justify-content-between" onclick="changeLmsLanguage('ur')"><span>🇵🇰 اردو (Urdu)</span> <small class="badge bg-primary text-white">UR</small></button></li>
+                                <li><button type="button" class="dropdown-item py-1.5 d-flex align-items-center justify-content-between" onclick="changeLmsLanguage('ar')"><span>🇸🇦 العربية (Arabic)</span> <small class="text-white-50">AR</small></button></li>
+                                <li><button type="button" class="dropdown-item py-1.5 d-flex align-items-center justify-content-between" onclick="changeLmsLanguage('ps')"><span>🇦🇫 پښتو (Pashto)</span> <small class="text-white-50">PS</small></button></li>
+                                <li><button type="button" class="dropdown-item py-1.5 d-flex align-items-center justify-content-between" onclick="changeLmsLanguage('sd')"><span>🇵🇰 سنڌي (Sindhi)</span> <small class="text-white-50">SD</small></button></li>
+                                <li><button type="button" class="dropdown-item py-1.5 d-flex align-items-center justify-content-between" onclick="changeLmsLanguage('zh-CN')"><span>🇨🇳 中文 (Chinese)</span> <small class="text-white-50">ZH</small></button></li>
+                                <li><button type="button" class="dropdown-item py-1.5 d-flex align-items-center justify-content-between" onclick="changeLmsLanguage('fr')"><span>🇫🇷 Français</span> <small class="text-white-50">FR</small></button></li>
+                                <li><button type="button" class="dropdown-item py-1.5 d-flex align-items-center justify-content-between" onclick="changeLmsLanguage('tr')"><span>🇹🇷 Türkçe</span> <small class="text-white-50">TR</small></button></li>
+                                <li><button type="button" class="dropdown-item py-1.5 d-flex align-items-center justify-content-between" onclick="changeLmsLanguage('de')"><span>🇩🇪 Deutsch</span> <small class="text-white-50">DE</small></button></li>
+                                <li><button type="button" class="dropdown-item py-1.5 d-flex align-items-center justify-content-between" onclick="changeLmsLanguage('es')"><span>🇪🇸 Español</span> <small class="text-white-50">ES</small></button></li>
+                                <li><button type="button" class="dropdown-item py-1.5 d-flex align-items-center justify-content-between" onclick="changeLmsLanguage('fa')"><span>🇮🇷 فارسی (Persian)</span> <small class="text-white-50">FA</small></button></li>
+                                <li><button type="button" class="dropdown-item py-1.5 d-flex align-items-center justify-content-between" onclick="changeLmsLanguage('ru')"><span>🇷🇺 Русский</span> <small class="text-white-50">RU</small></button></li>
+                            </ul>
+                        </div>
+                    </li>
                     {% if current_user.is_authenticated %}
                         {% if current_user.role in ['admin', 'superadmin'] %}
                             <li class="nav-item ms-lg-2">
-                                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-warning text-dark fw-bold btn-sm"><i class="fas fa-user-shield me-1"></i> Admin Panel</a>
+                                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary btn-sm"><i class="fas fa-user-shield me-1"></i> Admin Panel</a>
                             </li>
                         {% else %}
                             <li class="nav-item ms-lg-2">
-                                <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-tachometer-alt me-1"></i> Dashboard</a>
+                                <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-dark btn-sm"><i class="fas fa-tachometer-alt me-1"></i> Dashboard</a>
                             </li>
                         {% endif %}
                         <li class="nav-item ms-lg-2">
@@ -98,7 +403,7 @@
                         </li>
                     {% else %}
                         <li class="nav-item ms-lg-2">
-                            <a href="{{ url_for('auth.login') }}" class="btn btn-accent-nav ms-2"><i class="fas fa-sign-in-alt me-1"></i> Portal Login</a>
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-portal-primary fw-bold px-3.5 py-1.5 rounded-pill shadow-sm"><i class="fas fa-sign-in-alt me-1.5"></i> Portal Login</a>
                         </li>
                     {% endif %}
                 </ul>
@@ -132,48 +437,51 @@
             <div class="row g-4">
                 <div class="col-lg-4 col-md-6">
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        <img src="{{ url_for('static', filename='logo_crest.png') }}" alt="FUUAST Crest" style="height: 46px; width: auto; object-fit: contain;">
+                        <img src="{{ url_for('static', filename='logo_crest.png') }}" alt="FUUAST Crest" style="height: 50px; width: auto; object-fit: contain; border: none !important; border-radius: 0 !important;">
                         <div>
                             <h4 class="text-white mb-0 font-weight-bold">FUUAST Islamabad</h4>
                             <small class="text-light-50">Federal Urdu University of Arts, Science & Technology</small>
                         </div>
                     </div>
                     <p class="text-light small">Federal Urdu University of Arts, Science & Technology (Islamabad Campus) aims at providing quality higher education and research under Ordinance No. CXIX of 2002 promulgated by the President of Pakistan.</p>
-                    <div class="d-flex gap-3 mt-3">
-                        <a href="https://www.fuuastisb.edu.pk" target="_blank" class="btn btn-outline-light btn-sm rounded-circle" title="Website"><i class="fas fa-globe"></i></a>
-                        <a href="https://www.youtube.com/@FUUASTISBCAMPUS" target="_blank" class="btn btn-outline-light btn-sm rounded-circle" title="YouTube"><i class="fab fa-youtube"></i></a>
-                        <a href="tel:+92519252861" class="btn btn-outline-light btn-sm rounded-circle" title="Call"><i class="fas fa-phone"></i></a>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <a href="https://www.youtube.com/@FUUASTISBCAMPUS" target="_blank" rel="noopener noreferrer" class="social-icon-btn youtube" title="YouTube Official Channel"><i class="fab fa-youtube"></i></a>
+                        <a href="https://www.facebook.com/fuuastisb" target="_blank" rel="noopener noreferrer" class="social-icon-btn facebook" title="Facebook Official Page"><i class="fab fa-facebook-f"></i></a>
+                        <a href="https://x.com/fuuastofficial" target="_blank" rel="noopener noreferrer" class="social-icon-btn twitter" title="Twitter / X Official"><i class="fab fa-twitter"></i></a>
+                        <a href="https://www.instagram.com/fuuastofficial/" target="_blank" rel="noopener noreferrer" class="social-icon-btn instagram" title="Instagram Official"><i class="fab fa-instagram"></i></a>
+                        <a href="https://www.linkedin.com/school/fuuast/" target="_blank" rel="noopener noreferrer" class="social-icon-btn linkedin" title="LinkedIn Official"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="https://wa.me/92519252861" target="_blank" rel="noopener noreferrer" class="social-icon-btn whatsapp" title="FUUAST WhatsApp Support"><i class="fab fa-whatsapp"></i></a>
                     </div>
                 </div>
 
                 <div class="col-lg-2 col-md-6">
                     <h5>Quick Links</h5>
                     <ul class="ps-0">
-                        <li><a href="{{ url_for('student.index') }}"><i class="fas fa-chevron-right text-danger me-1"></i> Home</a></li>
-                        <li><a href="{{ url_for('student.our_courses') }}"><i class="fas fa-chevron-right text-danger me-1"></i> Degree Programs</a></li>
-                        <li><a href="{{ url_for('student.about') }}"><i class="fas fa-chevron-right text-danger me-1"></i> About University</a></li>
-                        <li><a href="{{ url_for('student.online_registration') }}"><i class="fas fa-chevron-right text-danger me-1"></i> Online Admission</a></li>
-                        <li><a href="{{ url_for('student.certificate_form') }}"><i class="fas fa-chevron-right text-danger me-1"></i> Degree Clearance</a></li>
+                        <li><a href="{{ url_for('student.index') }}"><i class="fas fa-chevron-right footer-arrow me-1"></i> Home</a></li>
+                        <li><a href="{{ url_for('student.our_courses') }}"><i class="fas fa-chevron-right footer-arrow me-1"></i> Academics & Programs</a></li>
+                        <li><a href="{{ url_for('student.about') }}"><i class="fas fa-chevron-right footer-arrow me-1"></i> About University & Policies</a></li>
+                        <li><a href="{{ url_for('student.online_registration') }}"><i class="fas fa-chevron-right footer-arrow me-1"></i> Online Admission</a></li>
+                        <li><a href="{{ url_for('student.certificate_form') }}"><i class="fas fa-chevron-right footer-arrow me-1"></i> Degree Clearance</a></li>
                     </ul>
                 </div>
 
                 <div class="col-lg-3 col-md-6">
                     <h5>Faculties</h5>
                     <ul class="ps-0">
-                        <li><a href="{{ url_for('student.our_courses') }}">Computer Science & SE</a></li>
-                        <li><a href="{{ url_for('student.our_courses') }}">Electrical Engineering</a></li>
-                        <li><a href="{{ url_for('student.our_courses') }}">Business Administration</a></li>
-                        <li><a href="{{ url_for('student.our_courses') }}">Pharmacy (Pharm-D)</a></li>
-                        <li><a href="{{ url_for('student.our_courses') }}">Applied Physics & Math</a></li>
+                        <li><a href="{{ url_for('student.our_courses', faculty='computing') }}"><i class="fas fa-chevron-right footer-arrow me-1"></i> Computing & Software Engg</a></li>
+                        <li><a href="{{ url_for('student.our_courses', faculty='engineering') }}"><i class="fas fa-chevron-right footer-arrow me-1"></i> Electrical Engineering</a></li>
+                        <li><a href="{{ url_for('student.our_courses', faculty='business') }}"><i class="fas fa-chevron-right footer-arrow me-1"></i> Business & Economics</a></li>
+                        <li><a href="{{ url_for('student.our_courses', faculty='science') }}"><i class="fas fa-chevron-right footer-arrow me-1"></i> Sciences & Pharmacy (Pharm-D)</a></li>
+                        <li><a href="{{ url_for('student.our_courses', faculty='arts') }}"><i class="fas fa-chevron-right footer-arrow me-1"></i> Arts, Social Sciences & IR</a></li>
                     </ul>
                 </div>
 
                 <div class="col-lg-3 col-md-6">
                     <h5>Campus Location</h5>
-                    <p class="mb-2"><i class="fas fa-map-marker-alt text-danger me-2"></i> Kuri Road Islamabad, 45570, Pakistan</p>
-                    <p class="mb-2"><i class="fas fa-phone-alt text-warning me-2"></i> +92-51-9252861 - 64</p>
-                    <p class="mb-2"><i class="fas fa-envelope text-warning me-2"></i> info@fuuastisb.edu.pk</p>
-                    <p class="mb-0"><i class="fas fa-clock text-info me-2"></i> Mon - Fri: 8:30 AM - 4:30 PM</p>
+                    <p class="mb-2"><a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#locationMapModal" class="text-decoration-none text-light hover-sky" title="Open Google Maps"><i class="fas fa-map-marker-alt text-info me-2"></i> Kuri Road Islamabad, 45570, Pakistan <small class="badge bg-primary text-white ms-1" style="font-size: 0.68rem;">View Map</small></a></p>
+                    <p class="mb-2"><i class="fas fa-phone-alt text-info me-2"></i> +92-51-9252861 - 64</p>
+                    <p class="mb-2"><i class="fas fa-envelope text-info me-2"></i> info@fuuastisb.edu.pk</p>
+                    <p class="mb-0"><i class="fas fa-clock text-info me-2"></i> Mon - Sat: 8:30 AM - 4:30 PM</p>
                 </div>
             </div>
 
@@ -183,13 +491,84 @@
         </div>
     </footer>
 
-    <!-- Floating Quick-Help Widget -->
-    <a href="tel:+92519252861" 
+    <!-- FUUAST Islamabad Campus Interactive Location Google Map Modal -->
+    <div class="modal fade" id="locationMapModal" tabindex="-1" aria-labelledby="locationMapModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden" style="border: 1px solid #cbd5e1 !important;">
+                <!-- Modal Header -->
+                <div class="modal-header text-white px-4 py-3 border-0 d-flex align-items-center justify-content-between" style="background: linear-gradient(135deg, #0f172a, #1e293b); border-bottom: 2px solid #0284c7 !important;">
+                    <div class="d-flex align-items-center gap-2.5">
+                        <div style="background: rgba(2, 132, 199, 0.2); padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.4);">
+                            <i class="fas fa-map-marked-alt fs-5" style="color: #38bdf8;"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title fw-bold text-white mb-0" id="locationMapModalLabel" style="font-size: 1.15rem;">FUUAST Islamabad Campus Location</h5>
+                            <small class="text-white-50" style="font-size: 0.76rem;">Federal Urdu University of Arts, Science & Technology</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <!-- Modal Body with Live Embedded Google Map -->
+                <div class="modal-body p-0 position-relative">
+                    <!-- Floating Campus Info Card (Matching official website screenshot) -->
+                    <div class="position-absolute top-0 start-0 m-3 p-3 bg-white rounded-3 shadow-lg border" style="z-index: 10; max-width: 320px; border: 1px solid #cbd5e1 !important; border-left: 4px solid #0284c7 !important;">
+                        <h6 class="fw-bold text-navy mb-1" style="font-size: 0.92rem; line-height: 1.3;">Federal Urdu University of Arts, Sciences & Technology, Islamabad</h6>
+                        <p class="text-secondary small mb-2" style="font-size: 0.75rem; line-height: 1.4;">
+                            <i class="fas fa-map-marker-alt text-info me-1"></i> Kuri Model Village, M5HV+QXC, Mozah-5B, near Bahria Enclave Road, Mohrian, Islamabad, Pakistan
+                        </p>
+                        <div class="d-flex align-items-center justify-content-between gap-2 pt-1 border-top">
+                            <span class="badge hero-badge-navy uppercase font-monospace" style="font-size: 0.72rem;">
+                                4.2 <i class="fas fa-star text-info"></i> <small class="text-light">(749+ Reviews)</small>
+                            </span>
+                            <a href="https://maps.google.com/?q=Federal+Urdu+University+of+Arts,+Sciences+&+Technology,+Islamabad" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-hero-primary py-1 px-2.5 fw-bold rounded-pill" style="font-size: 0.75rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important; border: 1px solid #38bdf8 !important; color: #ffffff !important;">
+                                <i class="fas fa-external-link-alt me-1 text-white"></i> Open in Maps
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Responsive Google Maps Embed -->
+                    <div class="ratio ratio-16x9" style="min-height: 420px;">
+                        <iframe 
+                            src="https://maps.google.com/maps?q=Federal+Urdu+University+of+Arts,+Sciences+and+Technology,+Islamabad&t=&z=15&ie=UTF8&iwloc=&output=embed" 
+                            style="border:0; width: 100%; height: 100%;" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade"
+                            title="FUUAST Islamabad Campus Google Map">
+                        </iframe>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="modal-footer bg-light px-4 py-3 d-flex flex-wrap align-items-center justify-content-between border-top">
+                    <div class="d-flex align-items-center gap-3 text-muted small">
+                        <span><i class="fas fa-phone-alt text-primary me-1"></i> +92-51-9252861 - 64</span>
+                        <span class="d-none d-sm-inline">|</span>
+                        <span class="d-none d-sm-inline"><i class="fas fa-bus text-info me-1"></i> University Transport Routes Available</span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="https://www.google.com/maps/dir/?api=1&destination=Federal+Urdu+University+of+Arts,+Sciences+and+Technology,+Islamabad" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-dark fw-bold rounded-pill px-3">
+                            <i class="fas fa-directions me-1 text-primary"></i> Get Directions
+                        </a>
+                        <button type="button" class="btn btn-sm btn-navy text-white fw-bold rounded-pill px-3" data-bs-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Quick-Help WhatsApp Widget -->
+    <a href="https://wa.me/92519252861" 
+       target="_blank"
+       rel="noopener noreferrer"
        class="floating-whatsapp-btn" 
-       title="Call FUUAST Islamabad Campus Helpline"
-       aria-label="Helpline">
-        <i class="fas fa-phone-alt"></i>
-        <span class="whatsapp-tooltip d-none d-md-inline">FUUAST Helpline: +92-51-9252861</span>
+       title="FUUAST WhatsApp Support (+92-51-9252861)"
+       aria-label="WhatsApp Support">
+        <i class="fab fa-whatsapp"></i>
+        <span class="whatsapp-tooltip d-none d-md-inline">FUUAST WhatsApp: +92-51-9252861</span>
     </a>
 
     <!-- Bootstrap 5 JS Bundle -->
@@ -236,6 +615,183 @@
             });
         });
     </script>
+
+    <!-- Multi-Language LMS Translation Engine (Google Translate API) -->
+    <div id="google_translate_element" style="display: none;"></div>
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'ur,en,ar,ps,sd,zh-CN,fr,tr,de,es,fa,ru,hi',
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+
+        function changeLmsLanguage(langCode) {
+            var hostname = window.location.hostname;
+            var domain = hostname;
+            var parts = hostname.split('.');
+            if (parts.length > 1 && !/^[0-9.]+$/.test(hostname)) {
+                domain = '.' + parts.slice(-2).join('.');
+            }
+
+            var cookieVal = "/en/" + langCode;
+            if (langCode === 'en') {
+                document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + domain;
+                document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/";
+                document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+                localStorage.removeItem("fuuast_lms_lang");
+            } else {
+                document.cookie = "googtrans=" + cookieVal + "; path=/; domain=" + domain;
+                document.cookie = "googtrans=" + cookieVal + "; path=/";
+                document.cookie = "googtrans=" + cookieVal;
+                localStorage.setItem("fuuast_lms_lang", langCode);
+            }
+
+            // Update DOM select if already loaded
+            var combo = document.querySelector(".goog-te-combo");
+            if (combo) {
+                combo.value = langCode;
+                combo.dispatchEvent(new Event('change'));
+            }
+
+            updateLangLabels(langCode);
+
+            // Smooth reload to apply translation across all page components
+            setTimeout(function() {
+                window.location.reload();
+            }, 180);
+        }
+
+        function updateLangLabels(langCode) {
+            var names = {
+                'en': '🇬🇧 English',
+                'ur': '🇵🇰 اردو',
+                'ar': '🇸🇦 العربية',
+                'ps': '🇦🇫 پښتو',
+                'sd': '🇵🇰 سنڌي',
+                'zh-CN': '🇨🇳 中文',
+                'fr': '🇫🇷 Français',
+                'tr': '🇹🇷 Türkçe',
+                'de': '🇩🇪 Deutsch',
+                'es': '🇪🇸 Español',
+                'fa': '🇮🇷 فارسی',
+                'ru': '🇷🇺 Русский'
+            };
+            var label = names[langCode] || 'Language / زبان';
+            var navbarEl = document.getElementById('currentLangNavbar');
+            if (navbarEl) navbarEl.innerText = label;
+
+            // Highlight active button on hero if present
+            document.querySelectorAll(".btn-lang-pill").forEach(function(btn) {
+                if (btn.getAttribute("onclick") && btn.getAttribute("onclick").indexOf("'" + langCode + "'") !== -1) {
+                    btn.classList.add("active-lang");
+                } else {
+                    btn.classList.remove("active-lang");
+                }
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            var saved = localStorage.getItem("fuuast_lms_lang");
+            if (saved) {
+                updateLangLabels(saved);
+            }
+
+            // Mobile click / tap handler for multi-level submenus (Level 2)
+            document.querySelectorAll('.dropdown-submenu > a').forEach(function(item) {
+                item.addEventListener('click', function(e) {
+                    if (window.innerWidth < 992) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        var parent = this.closest('.dropdown-submenu');
+                        var siblings = parent.parentElement.querySelectorAll('.dropdown-submenu');
+                        siblings.forEach(function(sib) {
+                            if (sib !== parent) sib.classList.remove('open-sub');
+                        });
+                        parent.classList.toggle('open-sub');
+                    }
+                });
+            });
+
+            // Mobile click / tap handler for nested multi-level submenus (Level 3)
+            document.querySelectorAll('.dropdown-submenu-nested > a').forEach(function(item) {
+                item.addEventListener('click', function(e) {
+                    if (window.innerWidth < 992) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        var parent = this.closest('.dropdown-submenu-nested');
+                        var siblings = parent.parentElement.querySelectorAll('.dropdown-submenu-nested');
+                        siblings.forEach(function(sib) {
+                            if (sib !== parent) sib.classList.remove('open-nested-sub');
+                        });
+                        parent.classList.toggle('open-nested-sub');
+                    }
+                });
+            });
+
+            // Desktop Hover Dropdown Support (Instant reveal with smooth grace period)
+            if (window.innerWidth >= 992) {
+                document.querySelectorAll('.navbar-custom .nav-item.dropdown').forEach(function(drop) {
+                    var toggle = drop.querySelector('.dropdown-toggle');
+                    var menu = drop.querySelector('.dropdown-menu');
+                    var hoverTimer;
+                    drop.addEventListener('mouseenter', function() {
+                        clearTimeout(hoverTimer);
+                        if (toggle && menu) {
+                            toggle.setAttribute('aria-expanded', 'true');
+                            menu.classList.add('show');
+                            menu.style.top = '100%';
+                            menu.style.bottom = 'auto';
+                            menu.style.transform = 'none';
+                        }
+                    });
+                    drop.addEventListener('mouseleave', function() {
+                        hoverTimer = setTimeout(function() {
+                            if (toggle && menu) {
+                                toggle.setAttribute('aria-expanded', 'false');
+                                menu.classList.remove('show');
+                            }
+                        }, 180);
+                    });
+                });
+            }
+
+            // Always enforce top: 100% and bottom: auto on Bootstrap dropdown events
+            document.querySelectorAll('.navbar-custom .nav-item.dropdown').forEach(function(drop) {
+                drop.addEventListener('show.bs.dropdown', function() {
+                    var menu = drop.querySelector('.dropdown-menu');
+                    if (menu) {
+                        menu.style.top = '100%';
+                        menu.style.bottom = 'auto';
+                        menu.style.transform = 'none';
+                    }
+                });
+            });
+
+            // Global open campus map modal helper function
+            window.openCampusLocationMap = function(e) {
+                if (e) e.preventDefault();
+                var mapModalEl = document.getElementById('locationMapModal');
+                if (mapModalEl) {
+                    var mapModal = bootstrap.Modal.getOrCreateInstance(mapModalEl);
+                    mapModal.show();
+                }
+            };
+
+            // Auto open Location Map Modal if #map or #location-map hash is present in URL
+            if (window.location.hash === '#map' || window.location.hash === '#location-map') {
+                var mapModalEl = document.getElementById('locationMapModal');
+                if (mapModalEl) {
+                    setTimeout(function() {
+                        var mapModal = bootstrap.Modal.getOrCreateInstance(mapModalEl);
+                        mapModal.show();
+                    }, 250);
+                }
+            }
+        });
+    </script>
+    <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
     {% block extra_js %}{% endblock %}
 </body>
