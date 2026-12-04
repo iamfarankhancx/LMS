@@ -19,7 +19,7 @@
         </div>
 
         <!-- Course Edit Form posting to admin.edit_course endpoint -->
-        <form action="{{ url_for('admin.edit_course', course_id=course.id) }}" method="POST">
+        <form action="{{ url_for('admin.edit_course', course_id=course.id) }}" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <!-- Course Title input field -->
             <div class="form-group">
                 <label class="form-label" for="title">Course Title</label>

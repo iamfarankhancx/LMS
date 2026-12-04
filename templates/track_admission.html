@@ -45,7 +45,7 @@
                                     
                                     <div class="text-center position-relative z-2" style="flex: 1;">
                                         <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 {{ 'bg-warning text-dark' if application.status == 'pending' else ('bg-success text-white' if application.status in ['approved', 'rejected'] else 'bg-light text-muted') }}" style="width: 45px; height: 45px; border: 2px solid #ffc107;">
-                                            <i class="fas fa-sync-alt fa-spin"></i>
+                                            <i class="fas fa-sync-alt{{ ' fa-spin' if application.status == 'pending' else '' }}"></i>
                                         </div>
                                         <div class="fw-bold text-navy small">Under Review</div>
                                         <div class="text-muted" style="font-size: 0.7rem;">Admissions Office</div>
@@ -82,7 +82,7 @@
                                             </tr>
                                             <tr>
                                                 <td class="fw-bold text-muted">Course Applied:</td>
-                                                <td class="text-dark">{{ application.course.title }}</td>
+                                                <td class="text-dark">{{ application.course.title if application.course else 'General' }}</td>
                                             </tr>
                                             <tr>
                                                 <td class="fw-bold text-muted">Department:</td>
@@ -107,19 +107,9 @@
                                                     <td class="font-monospace fw-bold text-danger">{{ application.roll_number }}</td>
                                                 </tr>
                                                 {% endif %}
-                                                {% if user %}
-                                                <tr class="table-success">
-                                                    <td class="fw-bold text-success"><i class="fas fa-user-circle me-1"></i>Portal Username:</td>
-                                                    <td class="font-monospace fw-bold text-navy" style="color: #0b1d33 !important;">{{ user.username }}</td>
-                                                </tr>
-                                                <tr class="table-success">
-                                                    <td class="fw-bold text-success"><i class="fas fa-key me-1"></i>Portal Password:</td>
-                                                    <td class="font-monospace fw-bold text-navy" style="color: #0b1d33 !important;">{{ user.plain_password or '********' }}</td>
-                                                </tr>
-                                                {% endif %}
                                                 <tr class="table-success">
                                                     <td class="fw-bold text-success"><i class="fas fa-info-circle me-1"></i>LMS Portal Account:</td>
-                                                    <td class="text-dark font-semibold">Your account has been created. Please use the credentials above to log in to the student dashboard.</td>
+                                                    <td class="text-dark font-semibold">Your account has been created. Please log in with the username and password given to you by the admission office.</td>
                                                 </tr>
                                             {% elif application.status == 'pending' %}
                                                 <tr class="table-warning">

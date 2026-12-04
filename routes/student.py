@@ -1,26 +1,25 @@
-# Import os module for checking file existence on local storage
 import os
+import re
+import secrets
+import time
 import uuid
 from datetime import datetime
-from werkzeug.utils import secure_filename
 
-# Import render_template, redirect, url_for, flash, request, send_from_directory, current_app, session, jsonify from Flask
 from flask import render_template, redirect, url_for, flash, request, send_from_directory, current_app, session, jsonify
+from flask_login import login_required, current_user
 
-# Import login_required, current_user, and login_user from Flask-Login
-from flask_login import login_required, current_user, login_user
-
-# Import db instance and models
-from models import db, User, Department, Course, Material, Quiz, Question, QuizResult, Assignment, Submission, RegistrationApplication, CertificateVerification, FeeConfiguration, HarassmentComplaint
-
-# Import student blueprint from routes package
+from models import (db, User, Department, Course, Material, Quiz, QuizResult, Assignment, Submission,
+                    RegistrationApplication, CertificateVerification, FeeConfiguration, HarassmentComplaint,
+                    ContactMessage)
 from routes import student_bp
+from routes.helpers import digits, has_department_access, is_blocked, is_staff, phone_digits, record_failure, save_image
+from routes.quiz_logic import grade_quiz, save_result
 
 
 # Define route handler for main landing page at URL endpoint '/'
 @student_bp.route('/')
 def index():
-    # Fetch all institute departments from database for department cards showcase
+    # Fetch all university departments from database for department cards showcase
     departments = Department.query.all()
     courses = Course.query.all()
     # Render index.html landing page template with departments list
@@ -31,7 +30,6 @@ def index():
 @student_bp.route('/about', methods=['GET', 'POST'])
 @student_bp.route('/about/<section>', methods=['GET', 'POST'])
 def about(section='overview'):
-    import random
     valid_sections = ['overview', 'vc-message', 'organization', 'policies', 'anti-harassment', 'affiliated-colleges', 'affiliated-madaris', 'official-portals', 'services']
     active_section = request.args.get('section', section).lower().strip()
     if active_section == 'services':
@@ -61,7 +59,7 @@ def about(section='overview'):
         if not desc:
             flash("Please provide incident details in the report description.", "danger")
         else:
-            tracking_code = f"FUUAST-AHC-{datetime.utcnow().strftime('%y%m%d')}-{random.randint(1000, 9999)}"
+            tracking_code = f"FUUAST-AHC-{datetime.utcnow().strftime('%y%m%d')}-{secrets.randbelow(900000) + 100000}"
             complaint = HarassmentComplaint(
                 tracking_code=tracking_code,
                 is_anonymous=is_anon,
@@ -81,7 +79,7 @@ def about(section='overview'):
             db.session.add(complaint)
             db.session.commit()
             submitted_code = tracking_code
-            flash(f"Harassment report submitted confidentially to {focal_person}. Your Tracking Code is: {tracking_code}. Full privacy & protection are guaranteed under statutory university regulations.", "success")
+            flash(f"Your report was saved and can be read only by the portal super administrator. Your Tracking Code is: {tracking_code}. Please also contact the committee directly at the address shown on this page.", "success")
             active_section = 'anti-harassment'
 
     return render_template('about.html', departments=departments, active_section=active_section, madaris_tab=madaris_tab, submitted_code=submitted_code)
@@ -153,10 +151,19 @@ def campus_hub():
 @student_bp.route('/contact', methods=['GET', 'POST'])
 def contact():
     if request.method == 'POST':
-        full_name = request.form.get('full_name')
-        email = request.form.get('email')
-        message = request.form.get('message')
-        flash(f'Thank you, {full_name}! Your message has been received. Our team will contact you shortly.', 'success')
+        full_name = request.form.get('full_name', '').strip()[:120]
+        email = request.form.get('email', '').strip()[:120]
+        message = request.form.get('message', '').strip()[:5000]
+        if not full_name or '@' not in email or not message:
+            flash('Please fill in your name, a valid email address and your message.', 'danger')
+        elif is_blocked('contact'):
+            flash('Too many messages from this computer. Please try again later.', 'danger')
+        else:
+            record_failure('contact')
+            db.session.add(ContactMessage(full_name=full_name, email=email, message=message))
+            db.session.commit()
+            flash(f'Thank you, {full_name}! Your message has been received. Our team will contact you shortly.',
+                  'success')
         return redirect(url_for('student.contact'))
     return render_template('contact.html')
 
@@ -215,176 +222,120 @@ def our_courses():
 # Route for Online Course Registration Form
 @student_bp.route('/online-registration', methods=['GET', 'POST'])
 def online_registration():
-    # Render the online registration form normally for all roles
     departments = Department.query.all()
     courses = Course.query.all()
-
-    # Load global settings from FeeConfiguration
     fee_config = FeeConfiguration.query.first()
     admission_fee = fee_config.base_admission_fee if fee_config else 2000
     surcharge_percent = fee_config.installment_surcharge_percent if (fee_config and fee_config.apply_surcharge) else 0
     max_installments = fee_config.max_installments if fee_config else 3
+    page = dict(departments=departments, courses=courses, admission_fee=admission_fee,
+                surcharge_percent=surcharge_percent, max_installments=max_installments)
 
-    if request.method == 'POST':
-        full_name = request.form.get('full_name', '').strip()
-        father_name = request.form.get('father_name', '').strip()
-        dob = request.form.get('dob', '').strip()
-        email = request.form.get('email', '').strip()
-        phone = request.form.get('phone', '').strip()
-        emergency_no = request.form.get('emergency_no', '').strip()
-        cnic = request.form.get('cnic', '').strip()
-        department_id = request.form.get('department_id')
-        course_id = request.form.get('course_id') or None
-        preferred_shift = request.form.get('preferred_shift') or 'Morning'
-        address = request.form.get('address', '').strip()
-        qualification = request.form.get('qualification', '').strip()
-        job = request.form.get('job', '').strip()
+    if request.method != 'POST':
+        return render_template('online_registration.html', **page)
 
-        # Check validation errors
-        error_field = None
-        error_msg = None
+    form = {name: request.form.get(name, '').strip() for name in (
+        'full_name', 'father_name', 'dob', 'email', 'phone', 'emergency_no', 'cnic', 'preferred_shift', 'address',
+        'qualification', 'job')}
+    form['email'] = form['email'].lower()
+    form['preferred_shift'] = form['preferred_shift'] or 'Morning'
+    department = db.session.get(Department, request.form.get('department_id', type=int) or 0)
+    course_id = request.form.get('course_id', type=int)
+    course = db.session.get(Course, course_id) if course_id else None
+    payment_mode = request.form.get('payment_mode_select') or request.form.get('payment_mode') or 'Full'
+    installments = request.form.get('installments_count_select', type=int) or 1
+    photo_file = request.files.get('student_photo')
+    screenshot_file = request.files.get('payment_screenshot')
 
-        existing_user = User.query.filter_by(email=email).first()
-        existing_app_course = RegistrationApplication.query.filter_by(email=email, course_id=course_id).first()
-        existing_app_cnic_course = RegistrationApplication.query.filter_by(cnic=cnic, course_id=course_id).first()
-        photo_file = request.files.get('student_photo')
-
-        if existing_app_course:
-            error_field = 'email'
-            error_msg = 'You have already applied for this course.'
-        elif existing_app_cnic_course:
-            error_field = 'cnic'
-            error_msg = 'This CNIC number is already registered for this course.'
+    # ---- Checks ----
+    error_field = error_msg = None
+    required = (('full_name', 'your full name'), ('father_name', "your father's or husband's name"),
+                ('dob', 'your date of birth'), ('cnic', 'your CNIC'), ('email', 'your email address'),
+                ('phone', 'your phone number'), ('emergency_no', 'an emergency number'),
+                ('qualification', 'your education level'), ('address', 'your address'))
+    for name, label in required:
+        if not form[name]:
+            error_field, error_msg = name, f'Please enter {label}.'
+            break
+    if not error_field:
+        same_course = RegistrationApplication.query.filter(
+            RegistrationApplication.course_id == (course.id if course else None),
+            RegistrationApplication.status != 'rejected')
+        if len(digits(form['cnic'])) != 13:
+            error_field, error_msg = 'cnic', 'Please enter a valid 13-digit CNIC/B-Form number.'
+        elif not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', form['email']):
+            error_field, error_msg = 'email', 'Please enter a valid email address.'
+        elif len(phone_digits(form['phone'])) != 10:
+            error_field, error_msg = 'phone', 'Please enter a valid phone number.'
+        elif not department:
+            error_field, error_msg = 'department_id', 'Please select a department.'
+        elif course_id and (not course or course.department_id != department.id):
+            error_field, error_msg = 'course_id', 'Please select a program of the chosen department.'
+        elif same_course.filter(db.func.lower(RegistrationApplication.email) == form['email']).first():
+            error_field, error_msg = 'email', 'You have already applied for this course.'
+        elif same_course.filter_by(cnic=form['cnic']).first():
+            error_field, error_msg = 'cnic', 'This CNIC number is already registered for this course.'
         elif not photo_file or not photo_file.filename:
+            error_field, error_msg = 'student_photo', 'Please upload your passport size photo.'
+
+    photo_filename = screenshot_filename = None
+    if not error_field:
+        photo_filename, error_msg = save_image(photo_file, 'photo', 8)
+        if error_msg:
             error_field = 'student_photo'
-            error_msg = 'Please upload your passport size photo.'
+        elif screenshot_file and screenshot_file.filename:
+            screenshot_filename, error_msg = save_image(screenshot_file, 'payment', 8)
+            if error_msg:
+                error_field = 'payment_screenshot'
 
-        payment_mode_val = request.form.get('payment_mode_select') or request.form.get('payment_mode') or 'Full'
-        installments_count_val = request.form.get('installments_count_select') or request.form.get('installments_count') or '1'
+    if error_field:
+        flash(error_msg, 'danger')
+        return render_template('online_registration.html', **page, **form,
+                               selected_dept_id=department.id if department else None,
+                               selected_course_id=course.id if course else None,
+                               payment_mode=payment_mode, installments_count=installments, error_field=error_field)
 
-        if error_field:
-            flash(error_msg, 'danger')
-            return render_template(
-                'online_registration.html',
-                departments=departments,
-                courses=courses,
-                admission_fee=admission_fee,
-                surcharge_percent=surcharge_percent,
-                max_installments=max_installments,
-                full_name=full_name,
-                father_name=father_name,
-                dob=dob,
-                email=email,
-                phone=phone,
-                emergency_no=emergency_no,
-                cnic=cnic,
-                selected_dept_id=int(department_id) if department_id else None,
-                selected_course_id=int(course_id) if course_id else None,
-                preferred_shift=preferred_shift,
-                address=address,
-                qualification=qualification,
-                job=job,
-                payment_mode=payment_mode_val,
-                installments_count=int(installments_count_val) if installments_count_val.isdigit() else 1,
-                error_field=error_field
-            )
+    # ---- Fees are calculated on the server with the same rules as on the page ----
+    duration = (course.duration or '').lower() if course else ''
+    allowed = 2 if '6 month' in duration else (3 if '1 year' in duration or '12 month' in duration else 1)
+    if payment_mode != 'Installment' or allowed == 1:
+        payment_mode, installments = 'Full', 1
+    else:
+        installments = max(2, min(installments, allowed))
+    course_fee = (course.fee or 0) if course else 0
+    if payment_mode == 'Installment':
+        course_fee += round(course_fee * surcharge_percent / 100)
 
-        # Handle student photo upload
-        photo_filename = None
-        if photo_file and photo_file.filename:
-            # Generate unique name to prevent collisions
-            ext = os.path.splitext(secure_filename(photo_file.filename))[1]
-            photo_filename = f"photo_{uuid.uuid4().hex}{ext}"
-            photo_path = os.path.join(current_app.config['UPLOAD_FOLDER'], photo_filename)
-            # Ensure UPLOAD_FOLDER directory exists
-            os.makedirs(os.path.dirname(photo_path), exist_ok=True)
-            photo_file.save(photo_path)
+    last = db.session.query(db.func.max(RegistrationApplication.id)).scalar() or 0
+    number = 1001 + last
+    prefix = f"FUUAST-{datetime.utcnow().strftime('%y')}-{department.code.upper()}-"
+    while RegistrationApplication.query.filter_by(roll_number=f'{prefix}{number}').first():
+        number += 1
 
-        # Handle payment screenshot upload (Optional)
-        screenshot_file = request.files.get('payment_screenshot')
-        screenshot_filename = None
-        if screenshot_file and screenshot_file.filename:
-            ext = os.path.splitext(secure_filename(screenshot_file.filename))[1]
-            screenshot_filename = f"payment_{uuid.uuid4().hex}{ext}"
-            screenshot_path = os.path.join(current_app.config['UPLOAD_FOLDER'], screenshot_filename)
-            os.makedirs(os.path.dirname(screenshot_path), exist_ok=True)
-            screenshot_file.save(screenshot_path)
-
-        # Auto-generate roll number and mock fee values matching physical layout
-        dept_obj = Department.query.get(department_id)
-        dept_code = dept_obj.code.upper() if dept_obj else "GEN"
-        short_year = datetime.utcnow().strftime('%y')
-        next_id = (RegistrationApplication.query.count() or 0) + 1
-        generated_roll = f"FUUAST-{short_year}-{dept_code}-{1000 + next_id}"
-        current_date = datetime.utcnow().strftime('%d-%m-%Y')
-
-        admission_fee_val = int(request.form.get('admission_fee', '2500'))
-        course_fee_val = int(request.form.get('course_fee', '0'))
-        advance_fee_val = int(request.form.get('advance_fee', '2500'))
-        balance_fee_val = int(request.form.get('balance_fee', '0'))
-        payment_mode_val = request.form.get('payment_mode', 'Full')
-        installments_count_val = int(request.form.get('installments_count', '1'))
-
-        # Enforce duration constraints on installments on backend
-        if course_id:
-            sel_course = Course.query.get(course_id)
-            if sel_course:
-                dur_str = (sel_course.duration or '').lower()
-                if '6 month' in dur_str:
-                    if payment_mode_val == 'Installment':
-                        installments_count_val = min(installments_count_val, 2)
-                    else:
-                        installments_count_val = 1
-                elif '1 year' in dur_str or '12 month' in dur_str:
-                    if payment_mode_val == 'Installment':
-                        installments_count_val = min(installments_count_val, 3)
-                    else:
-                        installments_count_val = 1
-                else:
-                    # Short course (< 6 months duration) -> Force full payment
-                    payment_mode_val = 'Full'
-                    installments_count_val = 1
-                    # Recalculate fees to match Full Payment
-                    advance_fee_val = admission_fee_val + course_fee_val
-                    balance_fee_val = 0
-        else:
-            payment_mode_val = 'Full'
-            installments_count_val = 1
-
-        app_record = RegistrationApplication(
-            full_name=full_name,
-            father_name=father_name,
-            dob=dob,
-            email=email,
-            phone=phone,
-            emergency_no=emergency_no,
-            cnic=cnic,
-            department_id=department_id,
-            course_id=course_id,
-            preferred_shift=preferred_shift,
-            address=address,
-            qualification=qualification,
-            job=job,
-            roll_number=generated_roll,
-            admission_date=current_date,
-            admission_time="10:00 AM",
-            admission_fee=admission_fee_val,
-            course_fee=course_fee_val,
-            advance_fee=advance_fee_val,
-            balance_fee=balance_fee_val,
-            payment_mode=payment_mode_val,
-            installments_count=installments_count_val,
-            student_photo=photo_filename,
-            payment_screenshot=screenshot_filename,
-            status='pending'
-        )
-        db.session.add(app_record)
-        db.session.commit()
-
-        flash('Your online course registration application has been submitted successfully! Please wait for admin approval.', 'success')
-        return redirect(url_for('student.dashboard'))
-
-    return render_template('online_registration.html', departments=departments, courses=courses, admission_fee=admission_fee, surcharge_percent=surcharge_percent, max_installments=max_installments)
+    app_record = RegistrationApplication(
+        **form,
+        department_id=department.id,
+        course_id=course.id if course else None,
+        roll_number=f'{prefix}{number}',
+        admission_date=datetime.utcnow().strftime('%d-%m-%Y'),
+        admission_time="10:00 AM",
+        admission_fee=admission_fee,
+        course_fee=course_fee,
+        # advance_fee is the money received. It grows when the office records a payment.
+        advance_fee=0,
+        balance_fee=admission_fee + course_fee,
+        payment_mode=payment_mode,
+        installments_count=installments,
+        student_photo=photo_filename,
+        payment_screenshot=screenshot_filename,
+        status='pending'
+    )
+    db.session.add(app_record)
+    db.session.commit()
+    session['my_applications'] = (session.get('my_applications') or [])[-4:] + [app_record.id]
+    flash('Your online course registration application has been submitted successfully! Please wait for admin approval.',
+          'success')
+    return redirect(url_for('student.registration_preview', app_id=app_record.id))
 
 
 # Helper functions for physical-style boxed character layouts
@@ -409,30 +360,26 @@ def get_boxed_whatsapp(phone):
 
 
 # API: Enrolled student lookup for Certificate Form autofill
-@student_bp.route('/api/student-lookup/<roll_number>', methods=['GET'])
-def student_lookup(roll_number):
-    # Search for approved registration applications with the given roll number
-    app_record = RegistrationApplication.query.filter_by(roll_number=roll_number, status='approved').first()
-    if not app_record:
-        return jsonify({'success': False, 'message': 'Roll Number not found or registration is not approved yet.'}), 404
-        
-    # Check if they have an existing certificate request
-    certs = CertificateVerification.query.filter_by(roll_number=roll_number).all()
-    cert_status = None
-    cert_msg = None
-    
-    if certs:
-        # Check if any is valid
-        valid_certs = [c for c in certs if c.status == 'VALID']
-        pending_certs = [c for c in certs if c.status == 'PENDING']
-        
-        if valid_certs:
-            cert_status = 'VALID'
-            cert_msg = f"Your certificate ({valid_certs[0].certificate_type}) has been officially approved and issued! You can now verify it on our portal or visit the FUUAST Islamabad campus to collect your copy."
-        elif pending_certs:
-            cert_status = 'PENDING'
-            cert_msg = "Your certificate request has been received and is currently pending review. Please wait or visit the campus for verification."
+# The roll number alone is not secret, so the CNIC of the same record is needed as well
+def find_student_record(roll_number, cnic):
+    record = RegistrationApplication.query.filter_by(roll_number=(roll_number or '').strip(), status='approved').first()
+    if record and len(digits(cnic)) == 13 and digits(record.cnic) == digits(cnic):
+        return record
+    return None
 
+
+@student_bp.route('/api/student-lookup/<roll_number>', methods=['POST'])
+def student_lookup(roll_number):
+    if is_blocked('lookup'):
+        return jsonify({'success': False, 'message': 'Too many attempts. Please try again in 15 minutes.'}), 429
+    app_record = find_student_record(roll_number, request.form.get('cnic'))
+    if not app_record:
+        record_failure('lookup')
+        return jsonify({'success': False, 'message': 'Roll Number and CNIC do not match an approved registration.'}), 404
+
+    certs = CertificateVerification.query.filter_by(roll_number=app_record.roll_number).all()
+    if app_record.student_photo:
+        session['shown_files'] = [app_record.student_photo]
     return jsonify({
         'success': True,
         'full_name': app_record.full_name,
@@ -440,96 +387,66 @@ def student_lookup(roll_number):
         'cnic': app_record.cnic,
         'phone': app_record.phone,
         'course_id': app_record.course_id,
-        'course_title': app_record.course.title if app_record.course else '',
+        'course_title': app_record.course.title if app_record.course else 'General Course',
         'photo_filename': app_record.student_photo,
-        'cert_status': cert_status,
-        'cert_message': cert_msg
+        # One entry for each certificate category that was already requested
+        'requested': {c.certificate_type: c.status for c in certs if c.certificate_type}
     })
 
 
 # Route for Student public Certificate Application Form & Degree Clearance Desk
+CERTIFICATE_TYPES = (
+    'FUUAST Degree Clearance Certificate', 'FUUAST Official Transcript', 'FUUAST Provisional Certificate',
+    'FUUAST Postgraduate Degree Certificate', 'Government Certificate', 'Government Diploma',
+    'International Certificate', 'International Diploma')
+
+
+# Certificate / degree clearance application form
 @student_bp.route('/certificate-form', methods=['GET', 'POST'])
 @student_bp.route('/degree-clearance', methods=['GET', 'POST'])
 def certificate_form():
-    departments = Department.query.all()
-    courses = Course.query.all()
-    
-    from models import FeeConfiguration
-    fee_config = FeeConfiguration.query.first()
-    
     if request.method == 'POST':
-        roll_number = request.form.get('roll_number', '').strip()
-        student_name = request.form.get('student_name', '').strip()
-        sdw_name = request.form.get('sdw_name', '').strip()
-        cnic_no = request.form.get('cnic_no', '').strip()
-        whatsapp_no = request.form.get('whatsapp_no', '').strip()
-        course_id = request.form.get('course_id', type=int)
-        duration = request.form.get('duration', '2 Months').strip()
-        certificate_type = request.form.get('certificate_type', 'FUUAST Degree / Certificate').strip()
-        existing_photo = request.form.get('existing_photo_filename', '').strip()
-        
-        # Resolve course and department names
-        course_obj = Course.query.get(course_id) if course_id else None
-        course_name = course_obj.title if course_obj else 'General Course'
-        department_name = course_obj.department.name if course_obj else 'IT Department'
-        
-        # Handle student photo upload with size limit check (Max 1MB)
-        photo_file = request.files.get('student_photo')
-        photo_filename = existing_photo if existing_photo else None
-        
-        if photo_file and photo_file.filename:
-            # Check size
-            photo_file.seek(0, 2)  # Seek to end
-            file_size = photo_file.tell()
-            photo_file.seek(0)     # Reset
-            
-            if file_size > 1024 * 1024:  # 1MB
-                flash('Error: The uploaded passport photo must be less than 1MB in size.', 'danger')
-                return redirect(url_for('student.certificate_form'))
-                
-            ext = os.path.splitext(secure_filename(photo_file.filename))[1]
-            photo_filename = f"cert_photo_{uuid.uuid4().hex}{ext}"
-            photo_path = os.path.join(current_app.config['UPLOAD_FOLDER'], photo_filename)
-            os.makedirs(os.path.dirname(photo_path), exist_ok=True)
-            photo_file.save(photo_path)
-            
-        # Verify duplicate requests to avoid integrity errors
-        existing_request = CertificateVerification.query.filter_by(roll_number=roll_number, certificate_type=certificate_type).first()
-        if existing_request:
-            flash(f'An application has already been submitted for Roll Number "{roll_number}" under the category "{certificate_type}".', 'warning')
+        # Personal details come from the approved registration, never from the browser
+        record = find_student_record(request.form.get('roll_number'), request.form.get('cnic_no'))
+        certificate_type = request.form.get('certificate_type', '').strip()
+        duration = request.form.get('duration', '').strip()[:50]
+        if not record or certificate_type not in CERTIFICATE_TYPES:
+            flash('Please load your academic record again and select a certificate category.', 'danger')
             return redirect(url_for('student.certificate_form'))
 
-        cert_code = f"CERT-FUUAST-{uuid.uuid4().hex[:6].upper()}"
-        
-        new_cert = CertificateVerification(
-            roll_number=roll_number,
+        if CertificateVerification.query.filter_by(roll_number=record.roll_number,
+                                                   certificate_type=certificate_type).first():
+            flash(f'An application has already been submitted for Roll Number "{record.roll_number}" under the category '
+                  f'"{certificate_type}".', 'warning')
+            return redirect(url_for('student.certificate_form'))
+
+        cert_code = f"CERT-FUUAST-{uuid.uuid4().hex[:10].upper()}"
+        db.session.add(CertificateVerification(
+            roll_number=record.roll_number,
             certificate_code=cert_code,
-            student_name=student_name,
-            course_name=course_name,
-            department_name=department_name,
-            duration=duration,
+            student_name=record.full_name,
+            course_name=record.course.title if record.course else 'General Course',
+            department_name=record.department.name,
+            duration=duration or (record.course.duration if record.course else ''),
             grade='Pending',
             percentage='Pending',
             obtain_marks='Pending',
             fees_ready='Pending',
             fees_received='Pending',
-            photo_filename=photo_filename,
+            photo_filename=record.student_photo,
             certificate_type=certificate_type,
-            sdw_name=sdw_name,
-            cnic_no=cnic_no,
-            whatsapp_no=whatsapp_no,
+            sdw_name=record.father_name,
+            cnic_no=record.cnic,
+            whatsapp_no=record.phone,
             status='PENDING'
-        )
-        
-        db.session.add(new_cert)
+        ))
         db.session.commit()
-        
-        # User Flash Notification:
-        # "your from is submitted sucessfully wait for the approvel after approvel you must vist on the site to take the certifcate"
-        flash('Your form is submitted successfully. Please wait for approval. After approval, you must visit the site to take the certificate.', 'success')
-        return render_template('certificate_form_success.html', roll_number=roll_number, cert_code=cert_code)
-        
-    return render_template('certificate_form.html', departments=departments, courses=courses, datetime=datetime, fee_config=fee_config)
+        flash('Your form is submitted successfully. Please wait for approval. After approval, you must visit the site to '
+              'take the certificate.', 'success')
+        return render_template('certificate_form_success.html', roll_number=record.roll_number, cert_code=cert_code)
+
+    return render_template('certificate_form.html', departments=Department.query.all(), courses=Course.query.all(),
+                           datetime=datetime, fee_config=FeeConfiguration.query.first())
 
 
 # Route for PDF Files & Prospectus Downloads Center
@@ -569,6 +486,9 @@ def dashboard():
             assignments.extend(course_assignments)
 
     # Check if this student has a pending application
+    quizzes = list(dict.fromkeys(quizzes))
+    assignments = list(dict.fromkeys(assignments))
+
     pending_app = RegistrationApplication.query.filter_by(email=current_user.email, status='pending').first()
 
     roll_number = approved_apps[0].roll_number if approved_apps else None
@@ -593,6 +513,7 @@ def dashboard():
                            approved_apps=approved_apps,
                            quiz_results=quiz_results,
                            submissions=submissions,
+                           today=datetime.now().date(),
                            certificates=certificates)
 
 
@@ -600,32 +521,24 @@ def dashboard():
 @student_bp.route('/upload-payment-screenshot', methods=['POST'])
 @login_required
 def upload_payment_screenshot():
-    app_record = RegistrationApplication.query.filter_by(email=current_user.email, status='approved').first()
+    app_record = RegistrationApplication.query.filter_by(email=current_user.email, status='approved').order_by(
+        RegistrationApplication.id.desc()).first()
     if not app_record:
         flash('Error: No approved admission record found for your account to upload payment receipt.', 'danger')
         return redirect(url_for('student.dashboard'))
 
     photo_file = request.files.get('payment_screenshot')
     if photo_file and photo_file.filename:
-        photo_file.seek(0, 2)
-        file_size = photo_file.tell()
-        photo_file.seek(0)
-        if file_size > 2 * 1024 * 1024:
-            flash('Error: The uploaded payment receipt image must be less than 2MB in size.', 'danger')
-            return redirect(url_for('student.dashboard'))
-
-        ext = os.path.splitext(secure_filename(photo_file.filename))[1]
-        screenshot_filename = f"payment_slip_{uuid.uuid4().hex}{ext}"
-        photo_path = os.path.join(current_app.config['UPLOAD_FOLDER'], screenshot_filename)
-        os.makedirs(os.path.dirname(photo_path), exist_ok=True)
-        photo_file.save(photo_path)
-
-        app_record.payment_screenshot = screenshot_filename
-        db.session.commit()
-        flash('Payment screenshot uploaded successfully! The superadmin will review and verify your payment shortly.', 'success')
+        filename, error = save_image(photo_file, 'payment_slip', 2)
+        if error:
+            flash(f'Error: {error}', 'danger')
+        else:
+            app_record.payment_screenshot = filename
+            db.session.commit()
+            flash('Payment screenshot uploaded successfully! The superadmin will review and verify your payment shortly.',
+                  'success')
     else:
         flash('Error: Please select a valid image file to upload.', 'danger')
-
     return redirect(url_for('student.dashboard'))
 
 
@@ -676,99 +589,90 @@ def view_course(course_id):
 
 # Define route handler for downloading attached PDF/PPT study materials at '/download/<int:material_id>'
 @student_bp.route('/download/<int:material_id>')
+@login_required
 def download_material(material_id):
     material = Material.query.get_or_404(material_id)
-    
-    # Enforce enrollment and fee check only if user is logged in as student
-    if current_user.is_authenticated and current_user.role not in ['admin', 'superadmin']:
-        if not current_user.is_fees_paid:
-            flash('Access Denied: Please pay your admission/course fees to download or view study materials.', 'danger')
-            return redirect(url_for('student.dashboard'))
-        if current_user.department_id != material.department_id:
-            flash('Access Denied: You are not enrolled in this department.', 'danger')
-            return redirect(url_for('student.dashboard'))
+    denied = student_denied(material.department_id, 'download or view study materials')
+    if denied:
+        return denied
 
     upload_folder = current_app.config['UPLOAD_FOLDER']
-    file_path = os.path.join(upload_folder, material.stored_filename)
-
-    if not os.path.exists(file_path):
+    if not os.path.exists(os.path.join(upload_folder, material.stored_filename)):
         flash('The requested file attachment could not be found on the server disk.', 'danger')
-        return redirect(request.referrer or url_for('student.dashboard'))
-
-    return send_from_directory(
-        upload_folder,
-        material.stored_filename,
-        as_attachment=True,
-        download_name=material.original_filename
-    )
+        return redirect(url_for('student.view_course', course_id=material.course_id))
+    return send_from_directory(upload_folder, material.stored_filename, as_attachment=True,
+                               download_name=material.original_filename)
 
 
 # Define route handler for student taking a quiz at '/quiz/<int:quiz_id>/take'
+# Redirect for students who may not use the resources of a department. None means access is allowed.
+def student_denied(department_id, action):
+    if has_department_access(department_id):
+        return None
+    if is_staff():
+        flash('Access Denied: This belongs to another department.', 'danger')
+        return redirect(url_for('admin.dashboard'))
+    if not current_user.is_fees_paid:
+        flash(f'Access Denied: Please pay your admission/course fees to {action}.', 'danger')
+    else:
+        flash('Access Denied: You are not enrolled in this department.', 'danger')
+    return redirect(url_for('student.dashboard'))
+
+
 @student_bp.route('/quiz/<int:quiz_id>/take', methods=['GET', 'POST'])
 @login_required
 def take_quiz(quiz_id):
     quiz = Quiz.query.get_or_404(quiz_id)
-    
-    # Enforce enrollment check and fee payment check
-    if current_user.role not in ['admin', 'superadmin']:
-        if not current_user.is_fees_paid:
-            flash('Access Denied: Please pay your admission/course fees to attempt quizzes.', 'danger')
-            return redirect(url_for('student.dashboard'))
-        if current_user.department_id != quiz.department_id:
-            flash('Access Denied: You are not enrolled in this department.', 'danger')
-            return redirect(url_for('student.dashboard'))
-
-    questions = Question.query.filter_by(quiz_id=quiz_id).all()
-
-    if request.method == 'POST':
-        score = 0
-        total_questions = len(questions)
-
-        for q in questions:
-            user_ans = request.form.get(f'question_{q.id}', '').strip()
-            if q.correct_option in ['A', 'B', 'C', 'D']:
-                if user_ans.upper() == q.correct_option:
-                    score += q.marks
-            elif q.correct_option in ['S', 'F']:
-                if user_ans.lower() == q.option_a.lower().strip():
-                    score += q.marks
-
-        status = 'PASSED' if total_questions > 0 and (score / total_questions) >= 0.5 else 'FAILED'
-
-        result = QuizResult(
-            quiz_id=quiz.id,
-            student_id=current_user.id,
-            score=score,
-            total_marks=total_questions,
-            status=status
-        )
-
-        db.session.add(result)
-        db.session.commit()
-
-        flash(f'Quiz completed! Your score: {score}/{total_questions} ({status})', 'success' if status == 'PASSED' else 'warning')
+    denied = student_denied(quiz.department_id, 'attempt quizzes')
+    if denied:
+        return denied
+    if not quiz.questions:
+        flash('This quiz has no questions yet.', 'warning')
         return redirect(url_for('student.dashboard'))
 
-    return render_template('quiz_take.html', quiz=quiz, questions=questions)
+    limit = (quiz.time_limit_mins or 15) * 60
+    key = f'quiz_{quiz.id}'
+    started = session.get(key)
+    now = int(time.time())
+
+    if request.method == 'POST':
+        if is_staff():
+            flash('Preview only: results of administrators are not recorded.', 'info')
+            return redirect(url_for('admin.view_quiz', quiz_id=quiz.id))
+        if not started:
+            flash('Please open the quiz again before you submit it.', 'warning')
+            return redirect(url_for('student.take_quiz', quiz_id=quiz.id))
+        # 30 seconds are added for slow internet connections
+        in_time = now - started <= limit + 30
+        score, total = grade_quiz(quiz, lambda q: request.form.get(f'question_{q.id}', '') if in_time else '')
+        result = save_result(quiz, score, total)
+        session.pop(key, None)
+        note = '' if in_time else ' The time limit was over, so the answers were not counted.'
+        flash(f'Quiz completed! Your score: {score}/{total} ({result.status}).{note}',
+              'success' if result.status == 'PASSED' else 'warning')
+        return redirect(url_for('student.dashboard'))
+
+    if not started or now - started > limit:
+        started = session[key] = now
+    return render_template('quiz_take.html', quiz=quiz, questions=quiz.questions, seconds_left=limit - (now - started))
 
 
 # Route for Registration Preview after application submission
 @student_bp.route('/registration-preview/<int:app_id>')
 def registration_preview(app_id):
     app_rec = RegistrationApplication.query.get_or_404(app_id)
+    own = app_id in (session.get('my_applications') or []) or (
+        current_user.is_authenticated and current_user.email.lower() == app_rec.email.lower())
+    if not own and not is_staff():
+        return redirect(url_for('student.track_admission'))
     department = Department.query.get_or_404(app_rec.department_id)
-    courses = Course.query.filter_by(department_id=department.id).all()
-    materials = Material.query.filter_by(department_id=department.id).all()
-    quizzes = Quiz.query.filter_by(department_id=department.id).all()
-    assignments = Assignment.query.filter_by(department_id=department.id).all()
-
-    return render_template('registration_preview.html', 
-                           application=app_rec, 
-                           department=department, 
-                           courses=courses,
-                           materials=materials,
-                           quizzes=quizzes, 
-                           assignments=assignments)
+    return render_template('registration_preview.html',
+                           application=app_rec,
+                           department=department,
+                           courses=Course.query.filter_by(department_id=department.id).all(),
+                           materials=Material.query.filter_by(department_id=department.id).all(),
+                           quizzes=Quiz.query.filter_by(department_id=department.id).all(),
+                           assignments=Assignment.query.filter_by(department_id=department.id).all())
 
 
 # Route for Student submitting an Assignment
@@ -776,38 +680,35 @@ def registration_preview(app_id):
 @login_required
 def submit_assignment(assignment_id):
     assignment = Assignment.query.get_or_404(assignment_id)
+    denied = student_denied(assignment.department_id, 'submit assignments')
+    if denied:
+        return denied
+    if is_staff():
+        flash('Only students can submit assignments.', 'warning')
+        return redirect(url_for('admin.view_assignment', assignment_id=assignment.id))
+    # The due date itself is still open
+    if assignment.due_date and datetime.now().date() > assignment.due_date.date():
+        flash('The due date of this assignment is over.', 'danger')
+        return redirect(url_for('student.dashboard'))
 
-    # Enforce enrollment check and fee check
-    if current_user.role not in ['admin', 'superadmin']:
-        if not current_user.is_fees_paid:
-            flash('Access Denied: Please pay your admission/course fees to submit assignments.', 'danger')
-            return redirect(url_for('student.dashboard'))
-        if current_user.department_id != assignment.department_id:
-            flash('Access Denied: You are not enrolled in this department.', 'danger')
-            return redirect(url_for('student.dashboard'))
-
-    submission_text = request.form.get('submission_text', '').strip()
+    submission_text = request.form.get('submission_text', '').strip()[:20000]
     if not submission_text:
         flash('Submission content cannot be empty.', 'danger')
         return redirect(url_for('student.dashboard'))
 
-    # Check if student already submitted this assignment
     existing_sub = Submission.query.filter_by(assignment_id=assignment.id, student_id=current_user.id).first()
-    if existing_sub:
+    if existing_sub and existing_sub.grade:
+        flash('This assignment is already graded and cannot be changed.', 'warning')
+    elif existing_sub:
         existing_sub.submission_text = submission_text
-        existing_sub.submitted_at = db.func.now()
+        existing_sub.submitted_at = datetime.utcnow()
         db.session.commit()
         flash('Assignment submission updated successfully!', 'success')
     else:
-        new_submission = Submission(
-            assignment_id=assignment.id,
-            student_id=current_user.id,
-            submission_text=submission_text
-        )
-        db.session.add(new_submission)
+        db.session.add(Submission(assignment_id=assignment.id, student_id=current_user.id,
+                                  submission_text=submission_text))
         db.session.commit()
         flash('Assignment submitted successfully!', 'success')
-
     return redirect(url_for('student.dashboard'))
 
 
@@ -815,89 +716,45 @@ def submit_assignment(assignment_id):
 @student_bp.route('/print-admission-form')
 @login_required
 def print_admission_form():
-    # If the user is an admin or superadmin, we let them view a test application or pass an application_id or email param
-    app_id = request.args.get('application_id')
-    email_param = request.args.get('email')
-    
-    if current_user.role in ['admin', 'superadmin']:
+    if is_staff():
+        app_id = request.args.get('application_id', type=int)
+        email = (request.args.get('email') or '').strip()
         if app_id:
             application = RegistrationApplication.query.get_or_404(app_id)
-        elif email_param:
-            application = RegistrationApplication.query.filter_by(email=email_param).order_by(RegistrationApplication.id.desc()).first()
+        elif email:
+            application = RegistrationApplication.query.filter_by(email=email).order_by(
+                RegistrationApplication.id.desc()).first()
             if not application:
-                # Find the user record and create a dynamic mock application matching user details
-                user_obj = User.query.filter_by(email=email_param).first()
-                if not user_obj:
+                user = User.query.filter_by(email=email).first()
+                if not user:
                     flash('No student user or application found for this email address.', 'danger')
                     return redirect(url_for('admin.dashboard'))
-                
-                # Mock application
-                next_id = (RegistrationApplication.query.count() or 0) + 1
-                application = RegistrationApplication(
-                    full_name=user_obj.full_name,
-                    father_name="Muhammad Khan",
-                    dob="01-01-2005",
-                    email=user_obj.email,
-                    phone="03001234567",
-                    emergency_no="03007654321",
-                    cnic="37405-1234567-1",
-                    department_id=user_obj.department_id or 1,
-                    course_id=None,
-                    preferred_shift="Morning",
-                    address="Islamabad, Pakistan",
-                    qualification="Matric / Intermediate",
-                    job="Student",
-                    roll_number=f"FUUAST-2026-{1000 + next_id}",
-                    admission_date=datetime.utcnow().strftime('%d-%m-%Y'),
-                    admission_time="10:00 AM",
-                    admission_fee=2500,
-                    course_fee=15000,
-                    advance_fee=5000,
-                    balance_fee=12500,
-                    status='approved'
-                )
-                db.session.add(application)
-                db.session.commit()
+                application = empty_application(user)
         else:
-            # Fallback to the first application in DB for preview
             application = RegistrationApplication.query.first()
             if not application:
                 flash('No registration applications found in database to display.', 'info')
                 return redirect(url_for('admin.dashboard'))
+        if current_user.role == 'admin' and application.department_id != current_user.department_id:
+            flash('Access Denied: This student belongs to another department.', 'danger')
+            return redirect(url_for('admin.dashboard'))
     else:
-        # For students, find their application based on email or name
-        application = RegistrationApplication.query.filter_by(email=current_user.email).order_by(RegistrationApplication.id.desc()).first()
-        if not application:
-            # Create a blank application structure showing empty fields for unsubmitted forms
-            application = RegistrationApplication(
-                full_name=current_user.full_name,
-                father_name="",
-                dob="",
-                email=current_user.email,
-                phone="",
-                emergency_no="",
-                cnic="",
-                department_id=current_user.department_id or 1,
-                course_id=None,
-                preferred_shift="",
-                address="",
-                qualification="",
-                job="",
-                roll_number="FUUAST-PENDING",
-                admission_date="",
-                admission_time="",
-                admission_fee=0,
-                course_fee=0,
-                advance_fee=0,
-                balance_fee=0,
-                status='pending'
-            )
+        application = RegistrationApplication.query.filter_by(email=current_user.email).order_by(
+            RegistrationApplication.id.desc()).first() or empty_application(current_user)
 
-    # Find the department and course names for layout display
-    dept = Department.query.get(application.department_id)
-    course = Course.query.get(application.course_id) if application.course_id else None
-    
+    dept = db.session.get(Department, application.department_id) if application.department_id else None
+    course = db.session.get(Course, application.course_id) if application.course_id else None
     return render_template('print_admission_form.html', application=application, department=dept, course=course)
+
+
+# A blank form for a student without an application. It is only shown and never saved.
+def empty_application(user):
+    return RegistrationApplication(
+        full_name=user.full_name, father_name='', dob='', email=user.email, phone='', emergency_no='',
+        cnic=user.cnic or '', department_id=user.department_id, course_id=None, preferred_shift='', address='',
+        qualification='', job='', roll_number='FUUAST-PENDING', admission_date='', admission_time='',
+        admission_fee=0, course_fee=0, advance_fee=0, balance_fee=0, payment_mode='Full', installments_count=1,
+        status='pending')
 
 
 # Route for public certificate attestation / verification
@@ -910,9 +767,10 @@ def verify_certificate():
     if query:
         # Search by roll number or certificate code
         certificate = CertificateVerification.query.filter(
-            (CertificateVerification.certificate_code == query) | 
-            (CertificateVerification.roll_number == query)
-        ).first()
+            (CertificateVerification.certificate_code == query) |
+            (CertificateVerification.roll_number == query),
+            CertificateVerification.status == 'VALID'
+        ).order_by(CertificateVerification.issue_date.desc()).first()
     return render_template('verify_certificate.html', query=query, certificate=certificate)
 
 
@@ -921,15 +779,15 @@ def verify_certificate():
 def track_admission():
     query = request.args.get('query', '').strip()
     application = None
-    user = None
-    if query:
-        # Search by CNIC or Email
-        application = RegistrationApplication.query.filter(
-            (RegistrationApplication.cnic == query) | 
-            (RegistrationApplication.email == query)
-        ).first()
-        if application and application.status == 'approved':
-            user = User.query.filter_by(email=application.email).first()
-    return render_template('track_admission.html', query=query, application=application, user=user)
-
-
+    if query and is_blocked('track'):
+        flash('Too many searches. Please try again in 15 minutes.', 'danger')
+    elif query:
+        # The number is compared without dashes, so both ways of writing it work
+        number = digits(query)
+        if len(number) == 13:
+            application = RegistrationApplication.query.filter(
+                db.func.replace(RegistrationApplication.cnic, '-', '') == number
+            ).order_by(RegistrationApplication.id.desc()).first()
+        if not application:
+            record_failure('track')
+    return render_template('track_admission.html', query=query, application=application)

@@ -19,7 +19,7 @@
         </div>
 
         <!-- Attachment Upload Form with enctype="multipart/form-data" posting to upload_material endpoint -->
-        <form action="{{ url_for('admin.upload_material') }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ url_for('admin.upload_material') }}" method="POST" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <!-- Material Title input -->
             <div class="form-group">
                 <label class="form-label" for="title">Material Title</label>
@@ -48,8 +48,8 @@
 
             <!-- File Upload input control -->
             <div class="form-group">
-                <label class="form-label" for="file">Select File (PDF, PPT, PPTX, DOC, DOCX)</label>
-                <input type="file" id="file" name="file" class="form-control" accept=".pdf,.ppt,.pptx,.doc,.docx" required style="padding: 0.5rem;">
+                <label class="form-label" for="file">Select File (PDF, PPT, PPTX, DOC, DOCX, ZIP, PNG, JPG)</label>
+                <input type="file" id="file" name="file" class="form-control" accept=".pdf,.ppt,.pptx,.doc,.docx,.zip,.png,.jpg,.jpeg" required style="padding: 0.5rem;">
                 <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; display: block;">Maximum file size limit: 32MB</span>
             </div>
 

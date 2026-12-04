@@ -199,7 +199,7 @@
         </div>
 
         <!-- Unified Login HTML Form posting to auth.login endpoint -->
-        <form action="{{ url_for('auth.login') }}" method="POST" id="loginForm">
+        <form action="{{ url_for('auth.login') }}" method="POST" id="loginForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <!-- Username / Name input field -->
             <div class="mb-3">

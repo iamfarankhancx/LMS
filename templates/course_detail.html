@@ -102,21 +102,21 @@
                 </div>
                 <div class="card-body p-4 bg-white">
                     <div class="mb-3 d-flex align-items-center gap-3">
-                        <span class="fs-4 text-danger" style="width: 30px;"><i class="fas fa-clock"></i></span>
+                        <span class="fs-4 text-primary" style="width: 30px;"><i class="fas fa-clock"></i></span>
                         <div>
                             <span class="text-muted d-block small">Duration</span>
                             <span class="fw-bold text-dark">{{ course.duration or '3 Months' }}</span>
                         </div>
                     </div>
                     <div class="mb-3 d-flex align-items-center gap-3">
-                        <span class="fs-4 text-danger" style="width: 30px;"><i class="fas fa-wallet"></i></span>
+                        <span class="fs-4 text-primary" style="width: 30px;"><i class="fas fa-wallet"></i></span>
                         <div>
                             <span class="text-muted d-block small">Tuition Fee</span>
-                            <span class="fw-bold text-danger">{{ course.fee or 15000 }} PKR</span>
+                            <span class="fw-bold text-primary">{{ course.fee or 15000 }} PKR</span>
                         </div>
                     </div>
                     <div class="mb-0 d-flex align-items-center gap-3">
-                        <span class="fs-4 text-danger" style="width: 30px;"><i class="fas fa-file-invoice-dollar"></i></span>
+                        <span class="fs-4 text-primary" style="width: 30px;"><i class="fas fa-file-invoice-dollar"></i></span>
                         <div>
                             <span class="text-muted d-block small">Registration Fee</span>
                             <span class="fw-bold text-dark">{{ course.registration_fee or 2000 }} PKR</span>
@@ -166,7 +166,7 @@
                                                         <a href="{{ url_for('admin.edit_quiz', quiz_id=quiz.id) }}" class="btn btn-outline-primary btn-sm px-2 py-0.5" title="Edit Quiz" style="font-size: 0.8rem;">
                                                             <i class="fas fa-edit"></i> Edit
                                                         </a>
-                                                        <form action="{{ url_for('admin.delete_quiz', quiz_id=quiz.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this quiz?');">
+                                                        <form action="{{ url_for('admin.delete_quiz', quiz_id=quiz.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this quiz?');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                                             <button type="submit" class="btn btn-outline-danger btn-sm px-2 py-0.5" title="Delete Quiz" style="font-size: 0.8rem;">
                                                                 <i class="fas fa-trash"></i> Delete
                                                             </button>
@@ -221,7 +221,7 @@
                                                         <a href="{{ url_for('admin.edit_assignment', assignment_id=assg.id) }}" class="btn btn-outline-primary btn-sm px-2 py-0.5" title="Edit Assignment" style="font-size: 0.8rem;">
                                                             <i class="fas fa-edit"></i> Edit
                                                         </a>
-                                                        <form action="{{ url_for('admin.delete_assignment', assignment_id=assg.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this assignment?');">
+                                                        <form action="{{ url_for('admin.delete_assignment', assignment_id=assg.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this assignment?');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                                             <button type="submit" class="btn btn-outline-danger btn-sm px-2 py-0.5" title="Delete Assignment" style="font-size: 0.8rem;">
                                                                 <i class="fas fa-trash"></i> Delete
                                                             </button>

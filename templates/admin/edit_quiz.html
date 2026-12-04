@@ -19,7 +19,7 @@
         </div>
 
         <!-- Quiz Creation Form posting to edit_quiz endpoint -->
-        <form action="{{ url_for('admin.edit_quiz', quiz_id=quiz.id) }}" method="POST">
+        <form action="{{ url_for('admin.edit_quiz', quiz_id=quiz.id) }}" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <!-- Quiz Title input -->
             <div class="form-group">
                 <label class="form-label" for="title">Quiz Title</label>
@@ -73,7 +73,7 @@
                 {% for question in quiz.questions %}
                 <!-- Question Card {{ loop.index }} -->
                 <div class="card shadow-sm border border-light rounded-3 question-card mb-4">
-                    {% if not is_short_answer_quiz %}
+                    {% if question.correct_option not in ['S', 'F'] %}
                     <!-- Card Header (MCQ) -->
                     <div class="card-header bg-light py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <h5 class="fw-bold text-navy mb-0"><i class="fas fa-question-circle text-primary me-2"></i>Question <span class="q-number">{{ loop.index }}</span></h5>
@@ -147,7 +147,7 @@
                             <input type="hidden" name="opt_b_{{ loop.index }}" value="">
                             <input type="hidden" name="opt_c_{{ loop.index }}" value="">
                             <input type="hidden" name="opt_d_{{ loop.index }}" value="">
-                            <input type="hidden" name="correct_{{ loop.index }}" value="S">
+                            <input type="hidden" name="correct_{{ loop.index }}" value="{{ question.correct_option }}">
                         </div>
                     </div>
                     {% endif %}

@@ -36,7 +36,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
                 <div>
                     <div class="d-flex align-items-center gap-2 mb-2">
-                        <span class="badge bg-warning text-dark font-monospace">{{ assignment.department.code if assignment.department else 'GENERAL' }}</span>
+                        <span class="badge bg-warning text-dark font-monospace">{{ assignment.course.department.code if assignment.course and assignment.course.department else 'GENERAL' }}</span>
                         <span class="badge bg-light text-navy fw-semibold">{{ assignment.course.title if assignment.course else 'Unassigned Course' }}</span>
                     </div>
                     <h2 class="fw-bold text-white mb-2">{{ assignment.title }}</h2>
@@ -58,7 +58,7 @@
             <h5 class="fw-bold text-navy mb-0">
                 <i class="fas fa-file-upload text-warning me-2"></i>Student Submissions
             </h5>
-            <span class="badge bg-navy rounded-pill">{{ submissions|length }} Files</span>
+            <span class="badge bg-navy rounded-pill">{{ submissions|length }} Submissions</span>
         </div>
         <div class="card-body p-0">
             {% if submissions %}
@@ -67,7 +67,7 @@
                         <thead class="table-light">
                             <tr>
                                 <th class="ps-3">Student Name</th>
-                                <th>Submitted File</th>
+                                <th>Submitted Answer</th>
                                 <th>Submission Date</th>
                                 <th class="pe-3 text-end">Grade / Feedback</th>
                             </tr>
@@ -80,18 +80,25 @@
                                         <small class="text-muted d-block" style="font-size: 0.75rem;">{{ sub.student.email }}</small>
                                     </td>
                                     <td>
-                                        <a href="{{ url_for('student.download_submission', submission_id=sub.id) }}" class="btn btn-outline-danger btn-sm">
-                                            <i class="fas fa-paperclip me-1"></i>{{ sub.original_filename or 'Attachment' }}
-                                        </a>
+                                        <div class="small text-dark" style="white-space: pre-line; overflow-wrap: anywhere; max-height: 220px; overflow-y: auto; min-width: 220px;">{{ sub.submission_text or 'No text submitted.' }}</div>
                                     </td>
                                     <td>
                                         <small class="text-muted">{{ sub.submitted_at.strftime('%b %d, %Y %I:%M %p') if sub.submitted_at else 'N/A' }}</small>
                                     </td>
                                     <td class="pe-3 text-end">
-                                        {% if sub.marks is not none %}
-                                            <span class="badge bg-success font-monospace">{{ sub.marks }} / 100</span>
+                                        {% if sub.grade %}
+                                            <span class="badge bg-success font-monospace">{{ sub.grade }}</span>
                                         {% else %}
                                             <span class="badge bg-warning text-dark">Pending Review</span>
+                                        {% endif %}
+                                        {% if is_superadmin %}
+                                            {% if sub.feedback %}<div class="small text-muted mt-1">{{ sub.feedback }}</div>{% endif %}
+                                        {% else %}
+                                            <form action="{{ url_for('admin.grade_submission', submission_id=sub.id) }}" method="POST" class="mt-2" style="min-width: 210px;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <input type="text" name="grade" class="form-control form-control-sm mb-1" maxlength="20" placeholder="Grade e.g. 85/100" aria-label="Grade" value="{{ sub.grade or '' }}">
+                                                <textarea name="feedback" class="form-control form-control-sm mb-1" rows="2" maxlength="2000" placeholder="Feedback for the student" aria-label="Feedback">{{ sub.feedback or '' }}</textarea>
+                                                <button type="submit" class="btn btn-success btn-sm fw-bold"><i class="fas fa-save me-1"></i>Save Grade</button>
+                                            </form>
                                         {% endif %}
                                     </td>
                                 </tr>

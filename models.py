@@ -59,8 +59,8 @@ class User(UserMixin, db.Model):
     def set_password(self, password):
         # Convert plain text password into encrypted hash string and save to password_hash
         self.password_hash = generate_password_hash(password)
-        # Store plain password for administrative retrieval
-        self.plain_password = password
+        # Passwords are never stored as plain text. Old plain text copies are cleared here.
+        self.plain_password = None
 
     # Method to verify input plain-text password against stored password hash
     def check_password(self, password):
@@ -68,7 +68,7 @@ class User(UserMixin, db.Model):
         return check_password_hash(self.password_hash, password)
 
 
-# Define Department model class representing Institute fields (IT, Cooking, Beautician, etc.)
+# Define Department model class representing a university department (Computer Science, Pharmacy, etc.)
 class Department(db.Model):
     # Specify table name for departments
     __tablename__ = 'departments'
@@ -519,4 +519,13 @@ class HarassmentComplaint(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
-
+# Messages sent with the contact form of the website
+class ContactMessage(db.Model):
+    __tablename__ = 'contact_messages'
+    id = db.Column(db.Integer, primary_key=True)
+    full_name = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(120), nullable=False)
+    subject = db.Column(db.String(200), nullable=True)
+    message = db.Column(db.Text, nullable=False)
+    is_read = db.Column(db.Boolean, default=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)

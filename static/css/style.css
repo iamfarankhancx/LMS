@@ -1,9 +1,9 @@
 /* =========================================================
-   IVT Institute Learning Management System (LMS)
+   FUUAST Islamabad Learning Management System (LMS)
    Modern Design System & Style Definitions
    ========================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+/* Poppins and Inter are loaded from static/vendor/fonts/fonts.css */
 
 :root {
   --primary-navy: #0f172a;        /* Deep Midnight Slate (Crisp contrast) */

@@ -36,7 +36,7 @@
                                     <td>{{ student.email }}</td>
                                     <td class="font-monospace">{{ student.cnic or 'N/A' }}</td>
                                     <td class="text-end pe-4">
-                                        <form action="{{ url_for('admin.approve_student', student_id=student.id) }}" method="POST" class="d-inline">
+                                        <form action="{{ url_for('admin.approve_student', student_id=student.id) }}" method="POST" class="d-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                             <button type="submit" class="btn btn-success btn-sm fw-bold">
                                                 <i class="fas fa-check-circle me-1"></i>Approve Account
                                             </button>
@@ -76,9 +76,9 @@
                                         <i class="fas fa-envelope text-muted me-1"></i>{{ student.email }}
                                     </td>
                                     <td>
-                                        {% if student.department %}
+                                        {% if student.assigned_department %}
                                             <span class="badge bg-success-subtle text-success border px-2.5 py-1.5 fw-semibold">
-                                                <i class="fas fa-graduation-cap me-1"></i>{{ student.department.name }}
+                                                <i class="fas fa-graduation-cap me-1"></i>{{ student.assigned_department.name }}
                                             </span>
                                         {% else %}
                                             <span class="badge bg-warning-subtle text-warning border px-2.5 py-1.5 fw-semibold">
@@ -92,7 +92,7 @@
                                             <i class="fas fa-print me-1"></i>Form
                                         </a>
                                         <!-- Form to change department enrollment -->
-                                        <form action="{{ url_for('admin.enroll_student', student_id=student.id) }}" method="POST" class="d-inline-flex gap-2 align-items-center mb-0">
+                                        <form action="{{ url_for('admin.enroll_student', student_id=student.id) }}" method="POST" class="d-inline-flex gap-2 align-items-center mb-0"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                             <select name="department_id" class="form-select form-select-sm" style="width: auto; max-width: 200px;" required>
                                                 <option value="" disabled selected>-- Change Enrollment --</option>
                                                 {% for dept in departments %}

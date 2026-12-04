@@ -32,7 +32,7 @@
                             {% if cert.status == 'VALID' %}
                                 <div class="alert alert-success bg-success bg-opacity-10 border border-success border-opacity-25 text-success small d-flex align-items-center gap-2 mt-3 mb-0 py-2.5" role="alert" style="border-radius: 8px;">
                                     <i class="fas fa-check-circle"></i>
-                                    <span><strong>Congratulations!</strong> Your certificate request for <u>{{ cert.course_name }}</u> has been approved (Code: <code>{{ cert.certificate_code }}</code>). Please visit the institute within <strong>15 working days</strong> to receive your physical certificate.</span>
+                                    <span><strong>Congratulations!</strong> Your certificate request for <u>{{ cert.course_name }}</u> has been approved (Code: <code>{{ cert.certificate_code }}</code>). Please visit the university within <strong>15 working days</strong> to receive your physical certificate.</span>
                                 </div>
                             {% endif %}
                         {% endfor %}
@@ -68,8 +68,8 @@
                             <i class="fas fa-wallet text-warning"></i>
                         </div>
                         <div class="flex-grow-1">
-                            <h5 class="fw-bold text-white mb-1">Fees Payment Required</h5>
-                            <p class="text-light-50 small mb-3">Your admission is approved, but your fees are currently marked as unpaid. Please pay your admission/course fees to unlock your classes, quizzes, and resources.</p>
+                            <h5 class="fw-bold text-navy mb-1">Fees Payment Required</h5>
+                            <p class="text-muted small mb-3">Your admission is approved, but your fees are currently marked as unpaid. Please pay your admission/course fees to unlock your classes, quizzes, and resources.</p>
                             
                             {% set app_with_screenshot = approved_apps|selectattr('payment_screenshot')|first %}
                             {% if app_with_screenshot %}
@@ -78,8 +78,8 @@
                                     <span><strong>Verification Pending:</strong> You have uploaded a payment screenshot. Please wait while the superadmin reviews and verifies your payment.</span>
                                 </div>
                             {% else %}
-                                <form action="{{ url_for('student.upload_payment_screenshot') }}" method="POST" enctype="multipart/form-data" class="bg-dark bg-opacity-25 p-3 rounded border border-secondary border-opacity-25">
-                                    <label class="form-label text-light-50 small fw-semibold mb-2">Upload Fee Payment Screenshot / Slip:</label>
+                                <form action="{{ url_for('student.upload_payment_screenshot') }}" method="POST" enctype="multipart/form-data" class="bg-light p-3 rounded-3 border"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <label class="form-label text-navy small fw-semibold mb-2">Upload Fee Payment Screenshot / Slip:</label>
                                     <div class="input-group">
                                         <input type="file" name="payment_screenshot" class="form-control form-control-sm" accept="image/*" required>
                                         <button type="submit" class="btn btn-warning btn-sm fw-bold px-3">
@@ -95,7 +95,7 @@
             {% endif %}
 
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h4 class="fw-bold text-white mb-0"><i class="fas fa-university text-danger me-2"></i>Academic Departments</h4>
+                <h4 class="fw-bold text-navy mb-0"><i class="fas fa-university text-danger me-2"></i>Academic Departments</h4>
                 <div class="d-flex gap-2">
                     <a href="{{ url_for('student.online_registration') }}" class="btn btn-danger btn-sm rounded-pill px-3">
                         <i class="fas fa-user-plus me-1"></i>Apply for Admission
@@ -129,7 +129,7 @@
                                         {% for app in approved_apps %}
                                             {% if app.department_id == dept.id %}
                                                 <div class="p-2 rounded bg-light border border-light d-flex justify-content-between align-items-center">
-                                                    <span class="fw-bold text-navy small" style="font-size: 0.8rem;">{{ app.course.title }}</span>
+                                                    <span class="fw-bold text-navy small" style="font-size: 0.8rem;">{{ app.course.title if app.course else 'General' }}</span>
                                                     <span class="badge bg-danger font-monospace" style="font-size: 0.75rem;">{{ app.roll_number }}</span>
                                                 </div>
                                             {% endif %}
@@ -153,8 +153,8 @@
                                 <div class="mx-auto bg-info bg-opacity-10 text-info rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px; font-size: 2rem;">
                                     <i class="fas fa-hourglass-half animate__animated animate__pulse animate__infinite"></i>
                                 </div>
-                                <h4 class="fw-bold text-white mb-2">Admission Review Pending</h4>
-                                <p class="text-light-50 small mx-auto mb-4" style="max-width: 500px;">You have submitted a registration application for the <strong>{{ pending_app.department.name }}</strong> department. Our team is currently reviewing it. Once approved, your portal will unlock.</p>
+                                <h4 class="fw-bold text-navy mb-2">Admission Review Pending</h4>
+                                <p class="text-muted small mx-auto mb-4" style="max-width: 500px;">You have submitted a registration application for the <strong>{{ pending_app.department.name }}</strong> department. Our team is currently reviewing it. Once approved, your portal will unlock.</p>
                                 <div>
                                     <a href="{{ url_for('student.registration_preview', app_id=pending_app.id) }}" class="btn btn-info btn-md rounded-pill px-4 fw-bold text-dark">
                                         <i class="fas fa-eye me-2"></i>View Program Preview
@@ -167,8 +167,8 @@
                                 <div class="mx-auto bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px; font-size: 2rem;">
                                     <i class="fas fa-exclamation-triangle"></i>
                                 </div>
-                                <h4 class="fw-bold text-white mb-2">You are not enrolled in any department yet</h4>
-                                <p class="text-light-50 small mx-auto mb-4" style="max-width: 500px;">To view study materials and attempt online quizzes, you need to apply for admission in a department.</p>
+                                <h4 class="fw-bold text-navy mb-2">You are not enrolled in any department yet</h4>
+                                <p class="text-muted small mx-auto mb-4" style="max-width: 500px;">To view study materials and attempt online quizzes, you need to apply for admission in a department.</p>
                                 <div>
                                     <a href="{{ url_for('student.online_registration') }}" class="btn btn-danger btn-md rounded-pill px-5 fw-bold shadow-sm">
                                         <i class="fas fa-user-plus me-2"></i>Apply for Admission Now
@@ -183,7 +183,7 @@
             {% if current_user.department_id %}
             <!-- Active Department Quizzes -->
             <div class="mt-5">
-                <h4 class="fw-bold text-white mb-4"><i class="fas fa-laptop-code text-danger me-2"></i>Active Quizzes</h4>
+                <h4 class="fw-bold text-navy mb-4"><i class="fas fa-laptop-code text-danger me-2"></i>Active Quizzes</h4>
                 <div class="row g-3">
                     {% if quizzes %}
                         {% for quiz in quizzes %}
@@ -216,7 +216,7 @@
             {% if current_user.department_id %}
             <!-- Active Department Assignments -->
             <div class="mt-5">
-                <h4 class="fw-bold text-white mb-4"><i class="fas fa-tasks text-danger me-2"></i>Active Assignments</h4>
+                <h4 class="fw-bold text-navy mb-4"><i class="fas fa-tasks text-danger me-2"></i>Active Assignments</h4>
                 <div class="row g-3">
                     {% if assignments %}
                         {% for assg in assignments %}
@@ -232,22 +232,34 @@
                                         <p class="text-muted small mb-3">{{ assg.description }}</p>
 
                                         <!-- Submission Form Toggle / Details -->
+                                        {% set own = submissions|selectattr('assignment_id', 'equalto', assg.id)|first %}
+                                        {% if own %}
+                                            <div class="alert {{ 'alert-success' if own.grade else 'alert-info' }} small py-2 mb-0">
+                                                <i class="fas fa-check-circle me-1"></i>Submitted on {{ own.submitted_at.strftime('%b %d, %Y') }}.
+                                                {% if own.grade %}<strong>Grade: {{ own.grade }}</strong>{% else %}Waiting for grading.{% endif %}
+                                                {% if own.feedback %}<div class="mt-1">Feedback: {{ own.feedback }}</div>{% endif %}
+                                            </div>
+                                        {% endif %}
+                                        {% if assg.due_date and assg.due_date.date() < today %}
+                                            <div class="text-danger small fw-semibold mt-2">The due date is over.</div>
+                                        {% elif not own or not own.grade %}
                                         <div class="border-top pt-3 mt-3">
                                             <button class="btn btn-outline-danger btn-sm fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#submitForm_{{ assg.id }}" aria-expanded="false" aria-controls="submitForm_{{ assg.id }}">
-                                                <i class="fas fa-edit me-1"></i>Submit Assignment Response
+                                                <i class="fas fa-edit me-1"></i>{{ 'Change My Submission' if own else 'Submit Assignment Response' }}
                                             </button>
 
                                             <!-- Collapsible Form -->
                                             <div class="collapse mt-3" id="submitForm_{{ assg.id }}">
-                                                <form action="{{ url_for('student.submit_assignment', assignment_id=assg.id) }}" method="POST">
+                                                <form action="{{ url_for('student.submit_assignment', assignment_id=assg.id) }}" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                                     <div class="mb-3">
                                                         <label for="submission_text_{{ assg.id }}" class="form-label fw-semibold small text-navy">Type your answer or paste your submission link below:</label>
-                                                        <textarea class="form-control" id="submission_text_{{ assg.id }}" name="submission_text" rows="4" placeholder="Enter assignment solution, code answers, or resource drive links..." required></textarea>
+                                                        <textarea class="form-control" id="submission_text_{{ assg.id }}" name="submission_text" rows="4" placeholder="Enter assignment solution, code answers, or resource drive links..." required>{{ own.submission_text if own else '' }}</textarea>
                                                     </div>
                                                     <button type="submit" class="btn btn-danger btn-sm px-4">Submit Now</button>
                                                 </form>
                                             </div>
                                         </div>
+                                        {% endif %}
                                     </div>
                                 </div>
                             </div>
@@ -359,8 +371,8 @@
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    var myModal = new bootstrap.Modal(document.getElementById('congratsModal'));
-    myModal.show();
+    var modalEl = document.getElementById('congratsModal');
+    if (modalEl) { new bootstrap.Modal(modalEl).show(); }
 });
 </script>
 {% endblock %}

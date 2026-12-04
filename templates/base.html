@@ -6,21 +6,20 @@
     <title>{% block title %}FUUAST Islamabad LMS - Federal Urdu University of Arts, Science & Technology{% endblock %}</title>
     
     <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
     <!-- FontAwesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts Noto Nastaliq Urdu -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+    <!-- Fonts (Poppins, Inter, Noto Nastaliq Urdu) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fonts/fonts.css') }}">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=4.3">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=4.4">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/portal.css') }}?v=2">
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo_crest.png') }}">
     
     {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body{% if is_portal %} class="lms-portal"{% endif %}>
 
     <!-- Top Contact & Information Bar -->
     <div class="top-info-bar d-none d-md-block">
@@ -28,7 +27,7 @@
             <div class="top-contact-info d-flex align-items-center gap-3">
                 <a href="tel:+92519252861"><i class="fas fa-phone-alt me-1" style="color: #38bdf8;"></i> +92-51-9252861 - 64</a>
                 <a href="mailto:info@fuuastisb.edu.pk"><i class="fas fa-envelope me-1" style="color: #38bdf8;"></i> info@fuuastisb.edu.pk</a>
-                <span><i class="fas fa-map-marker-alt text-info me-1"></i> Kuri Road, Islamabad</span>
+                <span class="d-none d-xl-inline"><i class="fas fa-map-marker-alt text-info me-1"></i> Kuri Road, Islamabad</span>
             </div>
             <div class="top-announcement-badge d-flex align-items-center gap-3">
                 <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#locationMapModal" class="text-white-50 small text-decoration-none hover-sky" role="button" title="View Campus Location Map"><i class="fas fa-map-marked-alt me-1" style="color: #38bdf8;"></i> Location Map</a>
@@ -36,10 +35,11 @@
                 <a href="{{ url_for('student.research') }}" class="text-white-50 small text-decoration-none hover-sky"><i class="fas fa-book-reader me-1" style="color: #38bdf8;"></i> Digital Library</a>
                 <span class="text-white-50">|</span>
                 <a href="https://webmail.fuuastisb.edu.pk" target="_blank" rel="noopener noreferrer" class="text-white-50 small text-decoration-none hover-sky"><i class="fas fa-mail-bulk me-1" style="color: #38bdf8;"></i> Webmail</a>
-                <span class="text-white-50">|</span>
-                <span class="badge px-2.5 py-1 font-monospace" style="background: rgba(2, 132, 199, 0.2); color: #38bdf8; border: 1px solid rgba(2, 132, 199, 0.4); font-size: 0.72rem;">
+                <span class="text-white-50 d-none d-xxl-inline">|</span>
+                <span class="badge px-2.5 py-1 font-monospace d-none d-xxl-inline-block" style="background: rgba(2, 132, 199, 0.2); color: #38bdf8; border: 1px solid rgba(2, 132, 199, 0.4); font-size: 0.72rem;">
                     <i class="fas fa-university me-1"></i> Federal Chartered (Est. 2002)
                 </span>
+                <a href="https://www.fuuastisb.edu.pk/" target="_blank" rel="noopener noreferrer" class="btn-official-site"><i class="fas fa-globe me-1"></i> Official Website</a>
             </div>
         </div>
     </div>
@@ -399,7 +399,7 @@
                             </li>
                         {% endif %}
                         <li class="nav-item ms-lg-2">
-                            <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-sm"><i class="fas fa-sign-out-alt"></i></a>
+                            <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-sm" title="Logout" aria-label="Logout"><i class="fas fa-sign-out-alt"></i></a>
                         </li>
                     {% else %}
                         <li class="nav-item ms-lg-2">
@@ -572,7 +572,7 @@
     </a>
 
     <!-- Bootstrap 5 JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
     <!-- Custom JS Controller -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     <!-- Scroll Position Preservation Script -->
@@ -791,7 +791,7 @@
             }
         });
     </script>
-    <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    <script async type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
     {% block extra_js %}{% endblock %}
 </body>

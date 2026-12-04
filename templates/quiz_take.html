@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Attempt Quiz: {{ quiz.title }} - IVT LMS{% endblock %}
+{% block title %}Attempt Quiz: {{ quiz.title }} - FUUAST LMS{% endblock %}
 
 {% block content %}
 <div class="container py-5">
@@ -12,18 +12,19 @@
                 <div class="card-body p-4 p-md-5 d-flex justify-content-between align-items-center flex-wrap gap-4">
                     <div>
                         <span class="badge bg-warning text-dark uppercase fw-bold mb-2 font-monospace">{{ quiz.department.code }}</span>
-                        <h2 class="fw-bold mb-1">{{ quiz.title }}</h2>
+                        <h2 class="fw-bold mb-1 text-white">{{ quiz.title }}</h2>
                         <p class="text-light-50 mb-0 small">{{ quiz.description }}</p>
                     </div>
                     <div class="bg-white bg-opacity-10 px-4 py-3 rounded-3 border border-white border-opacity-15 text-center">
-                        <div class="small text-white-50 text-uppercase fw-semibold mb-1" style="font-size: 0.75rem;">Time Limit</div>
-                        <h3 class="fw-bold text-warning mb-0"><i class="fas fa-stopwatch me-1"></i>{{ quiz.time_limit_mins }} Mins</h3>
+                        <div class="small text-white text-uppercase fw-semibold mb-1" style="font-size: 0.75rem;">Time Left</div>
+                        <h3 class="fw-bold text-warning mb-0"><i class="fas fa-stopwatch me-1"></i><span id="quizTimer" role="timer" data-seconds="{{ seconds_left }}">{{ quiz.time_limit_mins }} Mins</span></h3>
+                        <div class="small text-white mt-1" style="font-size: 0.75rem;">of {{ quiz.time_limit_mins }} Mins</div>
                     </div>
                 </div>
             </div>
 
             <!-- Quiz Questions Form -->
-            <form action="{{ url_for('student.take_quiz', quiz_id=quiz.id) }}" method="POST">
+            <form action="{{ url_for('student.take_quiz', quiz_id=quiz.id) }}" method="POST" id="quizForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 {% for q in questions %}
                     <div class="card shadow-sm border border-light rounded-3 mb-4 overflow-hidden">
                         <div class="card-header bg-light py-3 ps-4">
@@ -115,4 +116,24 @@
     cursor: pointer;
 }
 </style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Live countdown. The answers are sent automatically when the time is over (the server checks the time too).
+document.addEventListener('DOMContentLoaded', function() {
+    const box = document.getElementById('quizTimer');
+    const form = document.getElementById('quizForm');
+    const end = Date.now() + Number(box.dataset.seconds) * 1000;
+    let sent = false;
+    form.addEventListener('submit', function() { sent = true; });
+    function tick() {
+        const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+        box.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+        if (left <= 0 && !sent) { sent = true; form.submit(); }
+    }
+    tick();
+    setInterval(tick, 1000);
+});
+</script>
 {% endblock %}

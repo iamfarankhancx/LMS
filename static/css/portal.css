@@ -1,0 +1,296 @@
+/* =========================================================
+   Portal theme (student / admin portal and portal forms).
+   Same look as the home page: midnight navy, sky blue, white
+   rounded cards, pill buttons and gold labels.
+   Loaded after style.css. Portal rules only apply inside
+   <body class="lms-portal">.
+   ========================================================= */
+
+/* ---------- 1. Small fixes for every page (look unchanged) ---------- */
+.top-info-bar .container { gap: 16px; }
+.top-info-bar a, .top-info-bar span { white-space: nowrap; }
+.btn-official-site {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff !important;
+  border: 1px solid #38bdf8;
+  border-radius: 50px;
+  padding: 2px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.btn-official-site:hover { background: linear-gradient(135deg, #0369a1 0%, #075985 100%); color: #ffffff !important; }
+.btn-official-site i, .btn-official-site:hover i { color: #ffffff !important; }
+
+.navbar-custom .btn { white-space: nowrap; }
+@media (min-width: 992px) and (max-width: 1599.98px) {
+  .navbar-custom .nav-link { padding: 8px 7px !important; font-size: 0.9rem; }
+  .navbar-custom .container-fluid { padding-left: 14px !important; padding-right: 14px !important; }
+}
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .navbar-custom .nav-link { padding: 8px 4px !important; font-size: 0.78rem; }
+  .navbar-custom .btn { font-size: 0.75rem !important; padding: 5px 9px !important; }
+  #currentLangNavbar { display: none; }
+}
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .navbar-custom .nav-link { padding: 8px 2px !important; font-size: 0.7rem; }
+  .top-contact-info a:nth-child(2), .top-announcement-badge a:nth-of-type(2), .top-announcement-badge a:nth-of-type(2) + span { display: none; }
+}
+@media (max-width: 991.98px) {
+  .top-contact-info a:nth-child(2), .top-announcement-badge > a:not(.btn-official-site), .top-announcement-badge > span { display: none !important; }
+}
+@media (max-width: 575.98px) {
+  .hero-badge-navy, .badge { white-space: normal; max-width: 100%; text-align: start; }
+}
+body footer img[src*="logo_crest"] { background: #ffffff !important; border-radius: 10px !important; padding: 3px !important; }
+/* Light sky text is only readable on dark areas */
+main .hero-badge-navy { white-space: normal; background: #e0f2fe !important; color: #075985 !important; border-color: #7dd3fc !important; }
+.hero-section .hero-badge-navy, .about-hero .hero-badge-navy, main [style*="gradient"] > .hero-badge-navy, main [style*="gradient"] > div > .hero-badge-navy { background: rgba(2, 132, 199, 0.18) !important; color: #7dd3fc !important; border-color: rgba(56, 189, 248, 0.45) !important; }
+main .bg-light .text-muted, main .bg-light small.text-muted { color: #52607a !important; }
+
+/* ---------- 2. Page base ---------- */
+.lms-portal main h1, .lms-portal main h2, .lms-portal main h3, .lms-portal main h4, .lms-portal main h5 { font-weight: 700; }
+.lms-portal main .border-bottom h2, .lms-portal main .border-bottom h4 { color: #0f172a; }
+
+/* ---------- 3. Banners: same campus photo and navy as the home hero ---------- */
+.lms-portal main .card.overflow-hidden[style*="gradient"],
+.lms-portal main .card[style*="gradient"].text-white {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.90) 0%, rgba(30, 41, 59, 0.90) 100%), url('/static/university_bg.jpg') center 30% / cover no-repeat !important;
+  border: 1px solid rgba(56, 189, 248, 0.30) !important;
+  border-bottom: 4px solid #0284c7 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.20) !important;
+}
+.lms-portal main .card[style*="gradient"] .badge.bg-primary,
+.lms-portal main .card[style*="gradient"] .badge.bg-danger,
+.lms-portal main .card[style*="gradient"] .badge.bg-warning,
+.lms-portal main .about-hero .badge.bg-warning {
+  background: rgba(2, 132, 199, 0.25) !important;
+  color: #7dd3fc !important;
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+  border-radius: 50px !important;
+}
+.lms-portal main .card[style*="gradient"] .badge * { color: inherit !important; }
+.lms-portal main .about-hero { border-bottom-color: #0284c7; }
+.lms-portal main .about-hero .bg-white { background: rgba(2, 132, 199, 0.25) !important; border-color: rgba(56, 189, 248, 0.45) !important; }
+.lms-portal main .about-hero .bg-white i { color: #38bdf8 !important; }
+.lms-portal main [style*="gradient"] .bg-white.bg-opacity-10,
+.lms-portal main [style*="gradient"] .bg-white.bg-opacity-20,
+.lms-portal main .bg-navy .bg-white.bg-opacity-10 {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+}
+.lms-portal main [style*="gradient"] .bg-white.bg-opacity-10 *,
+.lms-portal main [style*="gradient"] .bg-white.bg-opacity-20,
+.lms-portal main [style*="gradient"] .bg-white.bg-opacity-20 *,
+.lms-portal main .bg-navy .bg-white.bg-opacity-10 * { color: #ffffff !important; }
+.lms-portal main [style*="gradient"] .bg-white.bg-opacity-10 h3 { color: #38bdf8 !important; }
+.lms-portal main [style*="gradient"] .bg-white.bg-opacity-10 small,
+.lms-portal main .bg-navy .bg-white.bg-opacity-10 small { color: #fbbf24 !important; }
+.lms-portal main .card[style*="gradient"] .bg-primary.bg-opacity-10 { background: rgba(2, 132, 199, 0.25) !important; border-color: rgba(56, 189, 248, 0.45) !important; }
+.lms-portal main .card[style*="gradient"] .bg-primary.bg-opacity-10 * { color: #e0f2fe !important; }
+.lms-portal main .card[style*="gradient"] .bg-primary.bg-opacity-10 code { color: #fbbf24 !important; background: transparent !important; }
+.lms-portal main .card[style*="gradient"] .alert-success { background: rgba(34, 197, 94, 0.16) !important; }
+.lms-portal main .card[style*="gradient"] .alert-success * { color: #dcfce7 !important; }
+.lms-portal main .card[style*="gradient"] .text-light-50 { color: #e2e8f0 !important; }
+
+/* ---------- 4. Cards ---------- */
+.lms-portal main .container .card {
+  border-radius: 16px;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08) !important;
+}
+.lms-portal main .container .card > .card-header:first-child { border-radius: 15px 15px 0 0 !important; }
+.lms-portal main .container .transition-hover:hover,
+.lms-portal main .container .course-card-hover:hover { border-color: rgba(2, 132, 199, 0.45) !important; box-shadow: 0 12px 28px rgba(2, 132, 199, 0.18) !important; }
+.lms-portal main .card-header.bg-navy,
+.lms-portal main .admin-dept-group > [style*="gradient"] {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+  border-bottom: 3px solid #0284c7 !important;
+}
+.lms-portal main .admin-dept-group > [style*="gradient"] { border: 1px solid #1e293b !important; border-left: 5px solid #0284c7 !important; border-radius: 12px !important; }
+.lms-portal main .card-header.bg-navy i,
+.lms-portal main .card-header.bg-navy i.text-warning,
+.lms-portal main .card-header.bg-navy i.text-danger,
+.lms-portal main .admin-dept-group > [style*="gradient"] i { color: #38bdf8 !important; }
+.lms-portal main .card-header.bg-navy .badge,
+.lms-portal main .admin-dept-group > [style*="gradient"] .badge {
+  background: #0284c7 !important; color: #ffffff !important; border: 0 !important; background: #0369a1 !important;
+}
+.lms-portal main .card-header.bg-navy .badge * { color: #ffffff !important; }
+
+/* Glass form cards (course, quiz, assignment, upload) */
+.lms-portal main .glass-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid #0284c7;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+  padding: 2.25rem;
+  margin: 0 12px;
+}
+.lms-portal main .glass-card .brand-icon { border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.lms-portal main .glass-card .form-group { margin-bottom: 1.1rem; }
+@media (max-width: 575.98px) { .lms-portal main .glass-card { padding: 1.25rem; } }
+
+/* Icon boxes: navy box with sky icon, same as the department cards of the home page */
+.lms-portal main .bg-danger.bg-opacity-10,
+.lms-portal main .bg-warning.bg-opacity-10,
+.lms-portal main .bg-info.bg-opacity-10:not(.alert),
+.lms-portal main .glass-card .brand-icon {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+  color: #38bdf8 !important;
+  border-color: #1e293b !important;
+}
+.lms-portal main .bg-danger.bg-opacity-10 i, .lms-portal main .bg-warning.bg-opacity-10 i,
+.lms-portal main .bg-info.bg-opacity-10:not(.alert) i, .lms-portal main .glass-card .brand-icon i { color: #38bdf8 !important; }
+
+/* Statistics: navy box, sky number, gold label (home statistics section) */
+.lms-portal main .container .portal-stat {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.30) !important;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.lms-portal main .portal-stat h3 { color: #38bdf8 !important; font-weight: 800 !important; font-size: 1.9rem; }
+.lms-portal main .portal-stat small { color: #fbbf24 !important; letter-spacing: 0.6px; }
+
+/* ---------- 5. Buttons ---------- */
+.lms-portal main .btn:not(.btn-link) { border-radius: 50px !important; font-weight: 600; }
+.lms-portal main .btn-danger, .lms-portal main .btn-primary, .lms-portal main .btn-warning,
+.lms-portal main .btn-info, .lms-portal main .btn-success, .lms-portal main .btn-login-submit,
+.lms-portal main .btn-danger:hover, .lms-portal main .btn-primary:hover, .lms-portal main .btn-warning:hover,
+.lms-portal main .btn-info:hover, .lms-portal main .btn-success:hover {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  border: 1px solid #38bdf8 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28) !important;
+}
+.lms-portal main .btn-danger:hover, .lms-portal main .btn-primary:hover, .lms-portal main .btn-warning:hover,
+.lms-portal main .btn-info:hover, .lms-portal main .btn-success:hover, .lms-portal main .btn-login-submit:hover {
+  background: linear-gradient(135deg, #0369a1 0%, #075985 100%) !important;
+  transform: translateY(-2px);
+}
+.lms-portal main .btn-danger *, .lms-portal main .btn-primary *, .lms-portal main .btn-warning *,
+.lms-portal main .btn-info *, .lms-portal main .btn-success *, .lms-portal main .btn-login-submit * { color: #ffffff !important; }
+.lms-portal main .btn-secondary, .lms-portal main .btn-light,
+.lms-portal main .btn-outline-danger, .lms-portal main .btn-outline-primary, .lms-portal main .btn-outline-info,
+.lms-portal main .btn-outline-success, .lms-portal main .btn-outline-warning, .lms-portal main .btn-outline-secondary,
+.lms-portal main .btn-outline-dark, .lms-portal main .btn-outline-navy, .lms-portal main .btn-outline-light {
+  background: #ffffff !important;
+  border: 1px solid #0284c7 !important;
+  color: #0369a1 !important;
+  box-shadow: none !important;
+}
+.lms-portal main .btn-secondary *, .lms-portal main .btn-light *, .lms-portal main [class*="btn-outline-"] * { color: inherit !important; }
+.lms-portal main .btn-secondary:hover, .lms-portal main .btn-light:hover,
+.lms-portal main [class*="btn-outline-"]:hover {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+}
+.lms-portal main .btn-group .btn { border-radius: 0 !important; }
+.lms-portal main .btn-group .btn:first-child { border-radius: 50px 0 0 50px !important; }
+.lms-portal main .btn-group .btn:last-child { border-radius: 0 50px 50px 0 !important; }
+.lms-portal main .input-group > .btn { border-radius: 0 50px 50px 0 !important; }
+.lms-portal main .dept-filter-btn.active { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important; border: 1px solid #38bdf8 !important; color: #ffffff !important; }
+/* Delete / reject stay red so nobody presses them by mistake */
+.lms-portal main form[action*="/delete"] .btn, .lms-portal main form[action*="/status/rejected"] .btn,
+.lms-portal main .btn[onclick*="removeQuestionBlock"], .lms-portal main .btn[disabled].btn-outline-danger {
+  background: #ffffff !important; border: 1px solid #b91c1c !important; color: #b91c1c !important; box-shadow: none !important;
+}
+.lms-portal main form[action*="/delete"] .btn-link { border: 0 !important; background: transparent !important; }
+.lms-portal main form[action*="/delete"] .btn *, .lms-portal main form[action*="/status/rejected"] .btn *, .lms-portal main .btn[onclick*="removeQuestionBlock"] * { color: inherit !important; }
+.lms-portal main form[action*="/delete"] .btn:not(.btn-link):hover, .lms-portal main form[action*="/status/rejected"] .btn:hover,
+.lms-portal main .btn[onclick*="removeQuestionBlock"]:hover { background: #b91c1c !important; color: #ffffff !important; }
+
+/* ---------- 6. Text and badge colours ---------- */
+.lms-portal main .text-danger, .lms-portal main .card .bg-light .text-danger { color: #b91c1c !important; }
+.lms-portal main i.text-danger, .lms-portal main .card .bg-light i.text-danger, .lms-portal main h3.text-danger,
+.lms-portal main i.text-primary, .lms-portal main i.text-warning, .lms-portal main .card .bg-light i.text-warning,
+.lms-portal main i.text-info, .lms-portal main i.text-success { color: #0284c7 !important; }
+.lms-portal main .text-danger.font-monospace, .lms-portal main a.text-danger, .lms-portal main .option-text .text-danger,
+.lms-portal main .text-primary, .lms-portal main .text-info { color: #0369a1 !important; }
+.lms-portal main .text-success { color: #15803d !important; }
+.lms-portal main .text-warning { color: #b45309 !important; }
+.lms-portal main .text-muted, .lms-portal main .card .bg-light .text-muted, .lms-portal main .card .bg-light small { color: #52607a !important; }
+.lms-portal main [style*="gradient"] i.text-warning, .lms-portal main .bg-navy i.text-warning { color: #38bdf8 !important; }
+.lms-portal main [style*="gradient"] .text-warning, .lms-portal main .bg-navy .text-warning { color: #fbbf24 !important; }
+.lms-portal main .badge { border-radius: 50px; }
+.lms-portal main .badge.bg-danger { background: #b91c1c !important; color: #ffffff !important; }
+.lms-portal main .badge.bg-danger.font-monospace, .lms-portal main .badge.bg-danger.rounded-pill,
+.lms-portal main .badge.bg-danger.text-white, .lms-portal main .badge.bg-primary, .lms-portal main .badge.bg-navy { background: #0369a1 !important; color: #ffffff !important; }
+.lms-portal main .badge.bg-success { background: #15803d !important; color: #ffffff !important; }
+.lms-portal main .badge.bg-secondary { background: #475569 !important; color: #ffffff !important; }
+.lms-portal main .badge.bg-warning { background: #f59e0b !important; color: #0f172a !important; }
+.lms-portal main .badge.bg-success-subtle { background: #dcfce7 !important; color: #14532d !important; border-color: #86efac !important; }
+.lms-portal main .badge.bg-warning-subtle { background: #fef3c7 !important; color: #78350f !important; border-color: #fcd34d !important; }
+.lms-portal main .badge.bg-danger-subtle { background: #fee2e2 !important; color: #7f1d1d !important; border-color: #fca5a5 !important; }
+.lms-portal main .badge.bg-light { background: #f1f5f9 !important; color: #0f172a !important; }
+.lms-portal main .badge[class*="bg-"] i { color: inherit !important; }
+
+/* ---------- 7. Tables, tabs, forms ---------- */
+.lms-portal main .table thead.table-light th, .lms-portal main .table thead:not(.table-dark) th {
+  background: #f1f5f9; color: #0f172a; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.3px; border-bottom: 2px solid #0284c7;
+}
+.lms-portal main .table thead.table-dark th { background: #0f172a; color: #ffffff !important; border-bottom: 3px solid #0284c7; }
+.lms-portal main .table-hover tbody tr:hover > * { background: #f0f9ff; }
+.lms-portal main .table-responsive { border-radius: 12px; }
+.lms-portal main .table td.d-flex { display: table-cell !important; }
+.lms-portal main .table td.d-flex > * { margin: 2px; }
+.lms-portal #adminConsoleTabs { gap: 6px; }
+.lms-portal #adminConsoleTabs .nav-link { border-radius: 50px; border: 1px solid rgba(255, 255, 255, 0.25); color: #ffffff !important; }
+.lms-portal #adminConsoleTabs .nav-link.active { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important; border-color: #38bdf8; }
+.lms-portal #adminConsoleTabs .nav-link.active i { color: #ffffff !important; }
+.lms-portal #userManagementTabs .nav-link.active { color: #0369a1 !important; border-top: 3px solid #0284c7; }
+.lms-portal main .form-control, .lms-portal main .form-select { border: 1px solid #cbd5e1; border-radius: 10px; color: #0f172a; }
+.lms-portal main .input-group > .form-control:not(:first-child) { border-radius: 0 10px 10px 0; }
+.lms-portal main .input-group > .form-control:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.lms-portal main .form-control:focus, .lms-portal main .form-select:focus { border-color: #0284c7; box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.15); }
+.lms-portal main .form-control::placeholder { color: #64748b !important; opacity: 1; }
+.lms-portal main .form-label { color: #0f172a; font-weight: 600; }
+.lms-portal main .form-check-input { border: 1.5px solid #64748b; background-color: #ffffff; }
+.lms-portal main .form-check-input:checked { background-color: #0284c7 !important; border-color: #0284c7 !important; }
+.lms-portal main .option-container { background: #f8fafc; border-color: #cbd5e1 !important; border-radius: 12px !important; width: 100%; height: 100%; }
+.lms-portal main .option-container:hover, .lms-portal main .option-container:has(input:checked) { border-color: #0284c7 !important; background: #f0f9ff; }
+.lms-portal main .list-group-item { border-color: #e2e8f0; }
+.lms-portal main .border-warning { border-color: #f59e0b !important; }
+.lms-portal main .card.border-warning, .lms-portal main .card.border-info { background: #ffffff !important; border-left: 5px solid #f59e0b !important; }
+.lms-portal main .card.border-info { border-left-color: #0284c7 !important; }
+.lms-portal main .alert-info { background: #e0f2fe !important; border-color: #7dd3fc !important; }
+.lms-portal main .alert-info, .lms-portal main .alert-info * { color: #0c4a6e !important; }
+
+/* ---------- 8. Login, register and form pages ---------- */
+.lms-portal main .logo-container, .lms-portal main .login-logo-container { background: #ffffff !important; border-color: #0284c7 !important; }
+.lms-portal main .card-accent-line { background: linear-gradient(90deg, #0284c7, #38bdf8) !important; }
+.lms-portal main .option-card .rounded-circle { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important; }
+.lms-portal main .option-card .rounded-circle i { color: #38bdf8 !important; }
+body.lms-portal main .option-card img { background: #ffffff !important; border-radius: 50% !important; }
+.lms-portal main .document-gov { color: #0369a1 !important; }
+
+/* ---------- 9. Small screens ---------- */
+@media (max-width: 575.98px) {
+  .lms-portal main .row.g-5 { --bs-gutter-x: 1.5rem; }
+  .lms-portal main .list-group-item.d-flex { flex-wrap: wrap; gap: 10px; }
+  .lms-portal main .list-group-item.d-flex > div { min-width: 0; overflow-wrap: anywhere; }
+  .lms-portal main .d-flex.justify-content-between:not(.position-relative) { flex-wrap: wrap; gap: 8px; }
+  .lms-portal main .display-6 { font-size: 1.7rem; }
+}
+
+/* ---------- 10. Details ---------- */
+.lms-portal main .portal-stat h3.text-danger, .lms-portal main .portal-stat h3.text-success,
+.lms-portal main .portal-stat h3.text-navy, .lms-portal main .portal-stat h3.text-primary { color: #38bdf8 !important; }
+.lms-portal main .table .btn { white-space: nowrap; }
+.lms-portal main .admin-dept-group > div[style*="gradient"] { border-left: 5px solid #38bdf8 !important; }
+.lms-portal main .card .bg-light a.btn-outline-danger i, .lms-portal main .card .bg-light .btn-outline-secondary i { color: #0369a1 !important; }
+.lms-portal main .card .bg-light a.btn-outline-danger:hover i { color: #ffffff !important; }
+.lms-portal main .card .bg-light form[action*="/delete"] .btn i { color: #b91c1c !important; }
+.lms-portal main .card .bg-light a.btn-danger, .lms-portal main .card .bg-light a.btn-danger i, .lms-portal main .card .bg-light .btn-warning,
+.lms-portal main .card .bg-light .btn-warning i { color: #ffffff !important; }
+.lms-portal main .card .bg-light .text-success { color: #15803d !important; }
+.lms-portal main .card-header .btn { white-space: nowrap; }
+body.lms-portal main .card .bg-light .btn.btn-outline-danger:not(.btn-light):not(.x), body.lms-portal main .card .bg-light .btn.btn-outline-danger:not(.btn-light):not(.x) i { color: #0369a1 !important; }
+body.lms-portal main .card .bg-light .btn.btn-outline-danger:not(.btn-light):not(.x):hover, body.lms-portal main .card .bg-light .btn.btn-outline-danger:not(.btn-light):not(.x):hover i { color: #ffffff !important; }
+body.lms-portal main .card .bg-light .btn.btn-outline-danger[onclick*="removeQuestionBlock"]:not(.x):not(:hover), body.lms-portal main .card .bg-light .btn.btn-outline-danger[onclick*="removeQuestionBlock"]:not(.x):not(:hover) i,
+body.lms-portal main .card .bg-light .btn.btn-outline-danger[disabled]:not(.x):not(.y), body.lms-portal main .card .bg-light .btn.btn-outline-danger[disabled]:not(.x):not(.y) i { color: #b91c1c !important; }
+.lms-portal main .text-danger.bg-danger.bg-opacity-10 { color: #38bdf8 !important; }
+.course-badge-wrap { white-space: normal !important; text-align: start; max-width: 100%; }
+.lms-portal main .table td.d-flex { white-space: nowrap; }

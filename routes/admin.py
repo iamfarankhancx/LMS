@@ -1,29 +1,22 @@
-# Import os module for interacting with operating system paths and files
 import os
-
-# Import uuid module to generate unique file names for uploaded attachments
 import uuid
-
-# Import Werkzeug secure_filename function to sanitize uploaded file names
-from werkzeug.utils import secure_filename
-
-# Import render_template, redirect, url_for, flash, request, current_app, jsonify from Flask
-from flask import render_template, redirect, url_for, flash, request, current_app, jsonify
-
-# Import login_required and current_user from Flask-Login
-from flask_login import login_required, current_user
-
-# Import functools wraps decorator for custom permission protection decorators
+from datetime import datetime
 from functools import wraps
 
-# Import db database instance and models
-from models import db, User, Department, Course, Material, Quiz, Question, QuizResult, Assignment, Submission, RegistrationApplication, CertificateVerification
+from flask import render_template, redirect, url_for, flash, request, current_app, jsonify
+from flask_login import login_required, current_user
+from werkzeug.utils import secure_filename
 
-# Import admin blueprint from routes package
+from models import (db, User, Department, Course, Material, Quiz, Question, QuizResult, Assignment, Submission,
+                    RegistrationApplication, CertificateVerification, ContactMessage, FeeConfiguration,
+                    HarassmentComplaint)
 from routes import admin_bp
+from routes.helpers import DOCUMENT_SIGNATURES, require_own_department, safe_next, save_image, signature_ok
+
+MIN_PASSWORD = 8
 
 
-# Define custom decorator to restrict route access strictly to Admin and SuperAdmin users
+# Custom decorator to require admin or superadmin role permission
 def admin_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
@@ -62,108 +55,77 @@ def approve_application(app_id):
         flash('This application is already approved.', 'warning')
         return redirect(url_for('admin.view_applications'))
 
-    base_username = application.full_name.lower().replace(' ', '_')
-    suggested_username = base_username
-    counter = 1
+    existing_user = User.query.filter(db.func.lower(User.email) == application.email.lower()).first()
+    if existing_user and existing_user.role != 'student':
+        flash('This email address belongs to an administrator. The application cannot be approved with it.', 'danger')
+        return redirect(url_for('admin.view_applications'))
+
+    # Suggest a free username
+    base_username = '_'.join(application.full_name.lower().split())[:70] or 'student'
+    suggested_username, counter = base_username, 1
     while User.query.filter_by(username=suggested_username).first():
         suggested_username = f"{base_username}_{counter}"
         counter += 1
+    if existing_user:
+        suggested_username = existing_user.username
 
     if request.method == 'POST':
         username = request.form.get('username', '').strip()
         password = request.form.get('password', '').strip()
+        taken = User.query.filter_by(username=username).first()
 
+        error = None
         if not username or not password:
-            flash('Error: Username and Password are required.', 'danger')
-            return redirect(url_for('admin.approve_application', app_id=app_id))
+            error = 'Error: Username and Password are required.'
+        elif len(username) > 80:
+            error = 'Error: The username is too long.'
+        elif len(password) < MIN_PASSWORD:
+            error = f'Error: The password must have at least {MIN_PASSWORD} characters.'
+        elif taken and taken != existing_user:
+            error = f'Error: Username "{username}" is already taken. Please choose another.'
+        if error:
+            flash(error, 'danger')
+            return render_template('admin/approve_application.html', application=application,
+                                   suggested_username=username or suggested_username)
 
-        if User.query.filter_by(username=username).first():
-            flash(f'Error: Username "{username}" is already taken. Please choose another.', 'danger')
-            return render_template('admin/approve_application.html', application=application, suggested_username=username)
-
+        student = existing_user or User(email=application.email, full_name=application.full_name, is_fees_paid=False)
+        student.username = username
+        student.role = 'student'
+        student.cnic = application.cnic
+        student.is_approved = True
+        student.department_id = application.department_id
+        student.is_fees_paid = bool(student.is_fees_paid)
+        student.set_password(password)
         application.status = 'approved'
+        db.session.add(student)
         db.session.commit()
-
-        existing_user = User.query.filter_by(email=application.email).first()
-        if not existing_user:
-            new_student = User(
-                username=username,
-                email=application.email,
-                full_name=application.full_name,
-                role='student',
-                cnic=application.cnic,
-                is_approved=True,
-                department_id=application.department_id,
-                is_fees_paid=False
-            )
-            new_student.set_password(password)
-            db.session.add(new_student)
-            db.session.commit()
-            flash(f'Application approved and account created successfully! Username: {username}, Password: {password}.', 'success')
-        else:
-            existing_user.username = username
-            existing_user.set_password(password)
-            existing_user.role = 'student'
-            existing_user.cnic = application.cnic
-            existing_user.is_approved = True
-            existing_user.department_id = application.department_id
-            existing_user.is_fees_paid = existing_user.is_fees_paid if existing_user.is_fees_paid is not None else False
-            db.session.commit()
-            flash(f'Application approved and existing student account updated! Username: {username}, Password: {password}.', 'success')
-
+        what = 'existing student account updated' if existing_user else 'account created successfully'
+        flash(f'Application approved and {what}! Username: {username}, Password: {password}. '
+              'Please give it to the student now, it cannot be shown again.', 'success')
         return redirect(url_for('admin.view_applications'))
 
-    return render_template('admin/approve_application.html', application=application, suggested_username=suggested_username)
+    return render_template('admin/approve_application.html', application=application,
+                           suggested_username=suggested_username)
 
 
-# Admin Route: Approve or Reject Application
-@admin_bp.route('/admin/applications/<int:app_id>/status/<string:new_status>')
+# Reject an application, or put it back to pending. Approval has its own page because it needs a password.
+@admin_bp.route('/admin/applications/<int:app_id>/status/<string:new_status>', methods=['POST'])
 @login_required
 @admin_required
 def update_application_status(app_id, new_status):
-    # Only superadmin can manage admission applications status
     if current_user.role != 'superadmin':
         flash('Access Denied: Only SuperAdmin can manage admission applications.', 'danger')
         return redirect(url_for('admin.dashboard'))
 
     app_rec = RegistrationApplication.query.get_or_404(app_id)
-
-    if new_status in ['approved', 'rejected', 'pending']:
+    if new_status == 'approved':
+        return redirect(url_for('admin.approve_application', app_id=app_rec.id))
+    if app_rec.status == 'approved':
+        flash('An approved application cannot be rejected.', 'warning')
+    elif new_status in ('rejected', 'pending'):
         app_rec.status = new_status
         db.session.commit()
-
-        # If approved, automatically create student user account if it doesn't exist
-        if new_status == 'approved':
-            existing_user = User.query.filter_by(email=app_rec.email).first()
-            if not existing_user:
-                # Generate username from name
-                base_username = app_rec.full_name.lower().replace(' ', '_')
-                username = base_username
-                counter = 1
-                while User.query.filter_by(username=username).first():
-                    username = f"{base_username}_{counter}"
-                    counter += 1
-
-                new_student = User(
-                    username=username,
-                    email=app_rec.email,
-                    full_name=app_rec.full_name,
-                    role='student',
-                    department_id=app_rec.department_id,
-                    is_fees_paid=False
-                )
-                new_student.set_password('student123')
-                db.session.add(new_student)
-                db.session.commit()
-                flash(f'Application approved! Student account created (Username: {username}, Password: student123).', 'success')
-            else:
-                existing_user.department_id = app_rec.department_id
-                existing_user.is_fees_paid = existing_user.is_fees_paid if existing_user.is_fees_paid is not None else False
-                db.session.commit()
-                flash(f'Application approved! Student account updated with enrolled department: {app_rec.department.name}.', 'success')
-        else:
-            flash(f'Application marked as {new_status}.', 'warning')
-
+        flash(f'Application marked as {new_status}.', 'warning')
     return redirect(url_for('admin.view_applications'))
 
 
@@ -177,77 +139,38 @@ def manage_certificates():
         return redirect(url_for('admin.dashboard'))
 
     if request.method == 'POST':
-        roll_number = request.form.get('roll_number').strip()
-        student_name = request.form.get('student_name').strip()
-        course_name = request.form.get('course_name').strip()
-        department_name = request.form.get('department_name').strip()
-        duration = request.form.get('duration', '3 Months').strip()
-        grade = request.form.get('grade', 'Grade A').strip()
-
-        # Capture physical-style form fields
-        sdw_name = request.form.get('sdw_name', '').strip()
-        cnic_no = request.form.get('cnic_no', '').strip()
-        whatsapp_no = request.form.get('whatsapp_no', '').strip()
-        percentage = request.form.get('percentage', '').strip()
-        obtain_marks = request.form.get('obtain_marks', '').strip()
-        fees_ready = request.form.get('fees_ready', '').strip()
-        fees_received = request.form.get('fees_received', '').strip()
-
-        # Handle student photo upload with size limit check (Max 1MB)
-        photo_file = request.files.get('student_photo')
-        photo_filename = None
-        if photo_file and photo_file.filename:
-            # Check file size before saving
-            photo_file.seek(0, 2)  # Seek to end
-            file_size = photo_file.tell()
-            photo_file.seek(0)     # Reset seek pointer
-            
-            if file_size > 1024 * 1024:  # 1MB
-                flash('Error: The uploaded passport photo must be less than 1MB in size.', 'danger')
-                return redirect(url_for('admin.manage_certificates'))
-                
-            ext = os.path.splitext(secure_filename(photo_file.filename))[1]
-            photo_filename = f"cert_photo_{uuid.uuid4().hex}{ext}"
-            photo_path = os.path.join(current_app.config['UPLOAD_FOLDER'], photo_filename)
-            os.makedirs(os.path.dirname(photo_path), exist_ok=True)
-            photo_file.save(photo_path)
-
-        # Check if roll number already has this certificate type issued to avoid duplicate conflicts
-        certificate_type = request.form.get('certificate_type', 'IVT Institute Certificate').strip()
-        existing_cert = CertificateVerification.query.filter_by(roll_number=roll_number, certificate_type=certificate_type).first()
-        if existing_cert:
-            flash(f'Error: A certificate of category "{certificate_type}" has already been issued for Roll Number "{roll_number}".', 'danger')
+        values = {name: request.form.get(name, '').strip() for name in (
+            'roll_number', 'student_name', 'course_name', 'department_name', 'duration', 'grade', 'sdw_name', 'cnic_no',
+            'whatsapp_no', 'percentage', 'obtain_marks', 'fees_ready', 'fees_received', 'certificate_type')}
+        values['certificate_type'] = values['certificate_type'] or 'FUUAST Degree / Certificate'
+        if not all(values[n] for n in ('roll_number', 'student_name', 'course_name', 'department_name')):
+            flash('Error: Roll number, student name, course and department are required.', 'danger')
             return redirect(url_for('admin.manage_certificates'))
 
-        cert_code = f"CERT-IVT-{uuid.uuid4().hex[:6].upper()}"
+        existing_cert = CertificateVerification.query.filter_by(
+            roll_number=values['roll_number'], certificate_type=values['certificate_type']).first()
+        if existing_cert:
+            flash(f'Error: A certificate of category "{values["certificate_type"]}" has already been issued for Roll '
+                  f'Number "{values["roll_number"]}".', 'danger')
+            return redirect(url_for('admin.manage_certificates'))
 
-        new_cert = CertificateVerification(
-            roll_number=roll_number,
-            certificate_code=cert_code,
-            student_name=student_name,
-            course_name=course_name,
-            department_name=department_name,
-            duration=duration,
-            grade=grade,
-            sdw_name=sdw_name,
-            cnic_no=cnic_no,
-            whatsapp_no=whatsapp_no,
-            percentage=percentage,
-            obtain_marks=obtain_marks,
-            fees_ready=fees_ready,
-            fees_received=fees_received,
-            photo_filename=photo_filename,
-            certificate_type=certificate_type,
-            status='VALID'
-        )
-        db.session.add(new_cert)
+        photo_filename = None
+        photo_file = request.files.get('student_photo')
+        if photo_file and photo_file.filename:
+            photo_filename, error = save_image(photo_file, 'cert_photo', 1)
+            if error:
+                flash(f'Error: {error}', 'danger')
+                return redirect(url_for('admin.manage_certificates'))
+
+        cert_code = f"CERT-FUUAST-{uuid.uuid4().hex[:10].upper()}"
+        db.session.add(CertificateVerification(**values, certificate_code=cert_code, photo_filename=photo_filename,
+                                               status='VALID'))
         db.session.commit()
-        flash(f'Certificate issued successfully for Roll No {roll_number} (Code: {cert_code})!', 'success')
+        flash(f'Certificate issued successfully for Roll No {values["roll_number"]} (Code: {cert_code})!', 'success')
         return redirect(url_for('admin.manage_certificates'))
 
     certificates = CertificateVerification.query.order_by(CertificateVerification.issue_date.desc()).all()
-    departments = Department.query.all()
-    return render_template('admin/certificates.html', certificates=certificates, departments=departments)
+    return render_template('admin/certificates.html', certificates=certificates, departments=Department.query.all())
 
 
 @admin_bp.route('/admin/certificates/<int:cert_id>/approve', methods=['GET', 'POST'])
@@ -266,6 +189,8 @@ def approve_certificate(cert_id):
         cert.grade = request.form.get('grade', '').strip()
         cert.fees_ready = request.form.get('fees_ready', '').strip()
         cert.fees_received = request.form.get('fees_received', '').strip()
+        if cert.status != 'VALID':
+            cert.issue_date = datetime.utcnow()
         cert.status = 'VALID'
         
         db.session.commit()
@@ -295,11 +220,38 @@ def delete_certificate(cert_id):
 
 
 
-# Helper function to check if an uploaded file filename has an allowed extension
-def allowed_file(filename):
-    # Check if filename contains a dot extension separator
-    return '.' in filename and \
-           filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS']
+def remove_upload(filename):
+    """Delete an uploaded file from disk. A missing file is not an error."""
+    path = os.path.join(current_app.config['UPLOAD_FOLDER'], os.path.basename(filename or ''))
+    if os.path.isfile(path):
+        try:
+            os.remove(path)
+        except OSError as e:
+            current_app.logger.warning('Could not remove %s: %s', path, e)
+
+
+def allowed_file(file):
+    """The extension must be allowed and the content must match it."""
+    name = secure_filename(file.filename or '')
+    allowed = current_app.config['ALLOWED_EXTENSIONS']
+    return '.' in name and name.rsplit('.', 1)[1].lower() in allowed and signature_ok(file, DOCUMENT_SIGNATURES)
+
+
+def read_questions(form):
+    """Questions of the quiz form. Numbers may have gaps when a question was removed."""
+    questions = []
+    numbers = sorted(int(k[9:]) for k in form if k.startswith('question_') and k[9:].isdigit())
+    for n in numbers:
+        text = form.get(f'question_{n}', '').strip()
+        a, b, c, d = (form.get(f'opt_{x}_{n}', '').strip() for x in 'abcd')
+        correct = form.get(f'correct_{n}', 'A').strip().upper()
+        short = correct in ('S', 'F')
+        if not text or not a or (not short and not (b and c and d and correct in 'ABCD')):
+            continue
+        questions.append(Question(question_text=text, option_a=a, option_b='' if short else b,
+                                  option_c='' if short else c, option_d='' if short else d,
+                                  correct_option=correct, marks=1))
+    return questions
 
 
 # Define route handler for Department Admin Dashboard at URL endpoint '/admin/dashboard'
@@ -336,10 +288,9 @@ def dashboard():
         
         # Retrieve all certificates
         certificates = CertificateVerification.query.order_by(CertificateVerification.issue_date.desc()).all()
-        pending_certs = [cert for cert in certificates if cert.status == 'pending']
+        pending_certs = [cert for cert in certificates if cert.status == 'PENDING']
 
         # Load global settings from FeeConfiguration model
-        from models import FeeConfiguration
         fee_config = FeeConfiguration.query.first()
         if not fee_config:
             fee_config = FeeConfiguration(
@@ -356,7 +307,7 @@ def dashboard():
 
         user_fee_status = {u.email.lower(): u.is_fees_paid for u in all_users if u.email}
 
-        # Render admin dashboard view with complete institute data overview
+        # Render admin dashboard view with complete university data overview
         return render_template('admin/dashboard.html',
                                is_superadmin=True,
                                departments=departments,
@@ -376,6 +327,8 @@ def dashboard():
                                fee_config=fee_config,
                                admission_fee=fee_config.base_admission_fee,
                                user_fee_status=user_fee_status,
+                               contact_messages=ContactMessage.query.order_by(ContactMessage.created_at.desc()).limit(200).all(),
+                               complaints=HarassmentComplaint.query.order_by(HarassmentComplaint.created_at.desc()).limit(200).all(),
                                active_department=None)
 
     # For Department Admins, retrieve their assigned department ID
@@ -384,7 +337,7 @@ def dashboard():
     # If department admin has no assigned department ID yet
     if not dept_id:
         # Display warning message requesting SuperAdmin configuration
-        flash('You have not been assigned to an institute department yet. Please contact SuperAdmin.', 'warning')
+        flash('You have not been assigned to a university department yet. Please contact SuperAdmin.', 'warning')
         # Render admin dashboard with empty records list
         return render_template('admin/dashboard.html',
                                is_superadmin=False,
@@ -392,6 +345,7 @@ def dashboard():
                                courses=[],
                                materials=[],
                                quizzes=[],
+                               assignments=[],
                                quiz_results=[],
                                active_department=None)
 
@@ -412,6 +366,7 @@ def dashboard():
     return render_template('admin/dashboard.html',
                            is_superadmin=False,
                            active_department=department,
+                           departments=[department],
                            courses=courses,
                            materials=materials,
                            quizzes=quizzes,
@@ -441,12 +396,15 @@ def create_course():
         registration_fee = request.form.get('registration_fee', type=int) or 2000
         duration = request.form.get('duration', '').strip() or '3 Months'
         outline = request.form.get('outline', '').strip()
-        selected_dept_id = request.form.get('department_id', type=int) or dept_id
+        # Department admins can add courses only to their own department
+        selected_dept_id = request.form.get('department_id', type=int) if current_user.role == 'superadmin' else dept_id
+        if selected_dept_id and not db.session.get(Department, selected_dept_id):
+            selected_dept_id = None
 
         # Validate that course title and department ID exist
         if not title or not selected_dept_id:
             flash('Course title and department selection are required.', 'danger')
-            return redirect(url_for('admin.create_course', next=request.args.get('next')))
+            return redirect(url_for('admin.create_course', next=safe_next(request.args.get('next'))))
 
         # Instantiate new Course database model record
         new_course = Course(
@@ -469,19 +427,20 @@ def create_course():
         flash(f'Course "{title}" created successfully in your department field!', 'success')
         
         # Redirect back to next page if specified, otherwise dashboard
-        next_page = request.args.get('next')
+        next_page = safe_next(request.args.get('next'))
         if next_page:
             return redirect(next_page)
         # Redirect admin back to admin dashboard page
         return redirect(url_for('admin.dashboard'))
 
     # Retrieve department list for dropdown options
-    departments = Department.query.all() if current_user.role in ['admin', 'superadmin'] else []
+    departments = Department.query.all() if current_user.role == 'superadmin' else []
     # Fetch admin's assigned department object
     assigned_dept = Department.query.get(dept_id) if dept_id else None
 
     # Render course creation HTML template
-    return render_template('admin/create_course.html', departments=departments, assigned_dept=assigned_dept)
+    return render_template('admin/create_course.html', departments=departments, assigned_dept=assigned_dept,
+                           next_url=safe_next(request.args.get('next')))
 
 
 # Define route handler for editing a course at '/admin/course/<int:course_id>/edit'
@@ -513,7 +472,7 @@ def edit_course(course_id):
         course.registration_fee = registration_fee
         course.duration = duration
         course.outline = outline
-        if current_user.role == 'superadmin':
+        if current_user.role == 'superadmin' and db.session.get(Department, selected_dept_id):
             course.department_id = selected_dept_id
 
         db.session.commit()
@@ -535,13 +494,12 @@ def delete_course(course_id):
         return redirect(url_for('admin.dashboard'))
 
     title = course.title
-    # Clean up associated materials, quizzes, and assignments
-    Material.query.filter_by(course_id=course.id).delete()
-    Quiz.query.filter_by(course_id=course.id).delete()
-    Assignment.query.filter_by(course_id=course.id).delete()
-
+    # Materials, quizzes (with results) and assignments (with submissions) are removed by the model cascades
+    stored_files = [m.stored_filename for m in course.materials]
     db.session.delete(course)
     db.session.commit()
+    for name in stored_files:
+        remove_upload(name)
     flash(f'Course "{title}" deleted successfully from catalog.', 'warning')
     return redirect(url_for('admin.dashboard'))
 
@@ -591,7 +549,7 @@ def upload_material():
             return redirect(url_for('admin.upload_material'))
 
         # Validate file extension against allowed format whitelist (pdf, ppt, pptx, doc, docx)
-        if file and allowed_file(file.filename):
+        if file and allowed_file(file):
             original_filename = secure_filename(file.filename)
             file_ext = original_filename.rsplit('.', 1)[1].lower()
             stored_filename = f"{uuid.uuid4().hex}_{original_filename}"
@@ -623,7 +581,7 @@ def upload_material():
             flash(f'File "{original_filename}" uploaded successfully for student downloads!', 'success')
             return redirect(url_for('admin.dashboard'))
         else:
-            flash('Invalid file type! Only PDF, PPT, PPTX, DOC, and DOCX files are allowed.', 'danger')
+            flash('Invalid file type! Only real PDF, PPT, PPTX, DOC, DOCX, ZIP, PNG and JPG files are allowed.', 'danger')
             return redirect(url_for('admin.upload_material'))
 
     # For GET request, fetch courses available to this department admin
@@ -649,18 +607,11 @@ def delete_material(material_id):
         flash('Access Denied: You do not have permission to delete this material.', 'danger')
         return redirect(url_for('admin.dashboard'))
 
-    # Delete physical file from uploads folder if it exists
-    upload_folder = current_app.config['UPLOAD_FOLDER']
-    file_path = os.path.join(upload_folder, material.stored_filename)
-    if os.path.exists(file_path):
-        try:
-            os.remove(file_path)
-        except OSError as e:
-            print(f"Error removing physical file: {e}")
-
+    title, stored_name = material.title, material.stored_filename
     db.session.delete(material)
     db.session.commit()
-    flash(f'Material "{material.title}" deleted successfully!', 'success')
+    remove_upload(stored_name)
+    flash(f'Material "{title}" deleted successfully!', 'success')
     return redirect(url_for('admin.dashboard'))
 
 
@@ -682,7 +633,7 @@ def create_quiz():
         # Retrieve quiz description from form
         description = request.form.get('description', '').strip()
         # Retrieve quiz time limit in minutes
-        time_limit = request.form.get('time_limit_mins', type=int) or 15
+        time_limit = max(1, min(request.form.get('time_limit_mins', type=int) or 15, 300))
         # Retrieve selected course ID
         course_id = request.form.get('course_id', type=int)
 
@@ -695,6 +646,10 @@ def create_quiz():
 
         # Fetch course to identify department ID
         course = Course.query.get_or_404(course_id)
+        questions = read_questions(request.form)
+        if not questions:
+            flash('Please add at least one complete question.', 'danger')
+            return redirect(url_for('admin.create_quiz'))
 
         # Department boundary check
         if current_user.role != 'superadmin' and course.department_id != dept_id:
@@ -713,44 +668,7 @@ def create_quiz():
 
         # Add quiz record to SQLAlchemy database session
         db.session.add(new_quiz)
-        # Flush session to generate primary key ID for new_quiz
-        db.session.flush()
-
-        # Parse submitted questions form dynamic fields (question_1, opt_a_1, etc.)
-        q_index = 1
-        # Loop through questions submitted in form payload
-        while f'question_{q_index}' in request.form:
-            # Extract question text string
-            q_text = request.form.get(f'question_{q_index}', '').strip()
-            # Extract option A choice
-            opt_a = request.form.get(f'opt_a_{q_index}', '').strip()
-            # Extract option B choice
-            opt_b = request.form.get(f'opt_b_{q_index}', '').strip()
-            # Extract option C choice
-            opt_c = request.form.get(f'opt_c_{q_index}', '').strip()
-            # Extract option D choice
-            opt_d = request.form.get(f'opt_d_{q_index}', '').strip()
-            # Extract correct answer key choice ('A', 'B', 'C', or 'D')
-            correct = request.form.get(f'correct_{q_index}', 'A').strip().upper()
-
-            # Ensure question text and choices are non-empty
-            if q_text and opt_a and (correct in ['S', 'F'] or (opt_b and opt_c and opt_d)):
-                # Instantiate new Question model record for current quiz
-                question = Question(
-                    quiz_id=new_quiz.id,
-                    question_text=q_text,
-                    option_a=opt_a,
-                    option_b=opt_b if correct not in ['S', 'F'] else "",
-                    option_c=opt_c if correct not in ['S', 'F'] else "",
-                    option_d=opt_d if correct not in ['S', 'F'] else "",
-                    correct_option=correct,
-                    marks=1
-                )
-                # Add question to database session
-                db.session.add(question)
-
-            # Increment question index counter for next iteration
-            q_index += 1
+        new_quiz.questions.extend(questions)
 
         # Commit transaction session to persist quiz and all questions into database
         db.session.commit()
@@ -789,7 +707,7 @@ def edit_quiz(quiz_id):
     if request.method == 'POST':
         title = request.form.get('title', '').strip()
         description = request.form.get('description', '').strip()
-        time_limit = request.form.get('time_limit_mins', type=int) or 15
+        time_limit = max(1, min(request.form.get('time_limit_mins', type=int) or 15, 300))
         course_id = request.form.get('course_id', type=int)
 
         if not title or not course_id:
@@ -798,6 +716,11 @@ def edit_quiz(quiz_id):
 
         # Fetch course to identify department ID
         course = Course.query.get_or_404(course_id)
+        require_own_department(course.department_id)
+        questions = read_questions(request.form)
+        if not questions:
+            flash('Please add at least one complete question.', 'danger')
+            return redirect(url_for('admin.edit_quiz', quiz_id=quiz.id))
 
         # Update quiz fields
         quiz.title = title
@@ -806,33 +729,10 @@ def edit_quiz(quiz_id):
         quiz.course_id = course.id
         quiz.department_id = course.department_id
 
-        # Delete all existing questions for this quiz to do a clean overwrite
-        Question.query.filter_by(quiz_id=quiz.id).delete()
+        # The edited list replaces the old questions
+        quiz.questions.clear()
 
-        # Parse and insert updated questions from form payload
-        q_index = 1
-        while f'question_{q_index}' in request.form:
-            q_text = request.form.get(f'question_{q_index}', '').strip()
-            opt_a = request.form.get(f'opt_a_{q_index}', '').strip()
-            opt_b = request.form.get(f'opt_b_{q_index}', '').strip()
-            opt_c = request.form.get(f'opt_c_{q_index}', '').strip()
-            opt_d = request.form.get(f'opt_d_{q_index}', '').strip()
-            correct = request.form.get(f'correct_{q_index}', 'A').strip().upper()
-
-            if q_text and opt_a and (correct in ['S', 'F'] or (opt_b and opt_c and opt_d)):
-                question = Question(
-                    quiz_id=quiz.id,
-                    question_text=q_text,
-                    option_a=opt_a,
-                    option_b=opt_b if correct not in ['S', 'F'] else "",
-                    option_c=opt_c if correct not in ['S', 'F'] else "",
-                    option_d=opt_d if correct not in ['S', 'F'] else "",
-                    correct_option=correct,
-                    marks=1
-                )
-                db.session.add(question)
-
-            q_index += 1
+        quiz.questions.extend(questions)
 
         db.session.commit()
         flash(f'Quiz "{title}" changes saved and published successfully!', 'success')
@@ -874,6 +774,7 @@ def delete_quiz(quiz_id):
 @admin_required
 def view_quiz(quiz_id):
     quiz = Quiz.query.get_or_404(quiz_id)
+    require_own_department(quiz.department_id)
     questions = Question.query.filter_by(quiz_id=quiz.id).all()
     results = QuizResult.query.filter_by(quiz_id=quiz.id).order_by(QuizResult.attempted_at.desc()).all()
     
@@ -886,9 +787,27 @@ def view_quiz(quiz_id):
 @admin_required
 def view_assignment(assignment_id):
     assignment = Assignment.query.get_or_404(assignment_id)
+    require_own_department(assignment.department_id)
     submissions = Submission.query.filter_by(assignment_id=assignment.id).order_by(Submission.submitted_at.desc()).all()
     
     return render_template('admin/view_assignment.html', assignment=assignment, submissions=submissions, is_superadmin=(current_user.role == 'superadmin'))
+
+
+# Save the grade and feedback of one student submission
+@admin_bp.route('/admin/submission/<int:submission_id>/grade', methods=['POST'])
+@login_required
+@admin_required
+def grade_submission(submission_id):
+    submission = Submission.query.get_or_404(submission_id)
+    if current_user.role == 'superadmin':
+        flash('Access Denied: SuperAdmin can only view assignments and submissions.', 'danger')
+    else:
+        require_own_department(submission.assignment.department_id)
+        submission.grade = request.form.get('grade', '').strip()[:20] or None
+        submission.feedback = request.form.get('feedback', '').strip()[:2000] or None
+        db.session.commit()
+        flash(f'Grade saved for {submission.student.full_name}.', 'success')
+    return redirect(url_for('admin.view_assignment', assignment_id=submission.assignment_id))
 
 
 # Admin Route: Create Assignment at '/admin/assignment/create'
@@ -899,7 +818,6 @@ def create_assignment():
     if current_user.role == 'superadmin':
         flash('Access Denied: SuperAdmin can only view assignments and submissions.', 'danger')
         return redirect(url_for('admin.dashboard'))
-    from datetime import datetime
     dept_id = current_user.department_id
 
     if request.method == 'POST':
@@ -956,7 +874,6 @@ def edit_assignment(assignment_id):
     if current_user.role == 'superadmin':
         flash('Access Denied: SuperAdmin can only view assignments and submissions.', 'danger')
         return redirect(url_for('admin.dashboard'))
-    from datetime import datetime
     assignment = Assignment.query.get_or_404(assignment_id)
     
     # Enforce boundary: department admins can only edit assignments in their own department
@@ -1019,10 +936,11 @@ def delete_assignment(assignment_id):
         flash('Access Denied: You do not have permission to delete this assignment.', 'danger')
         return redirect(url_for('admin.dashboard'))
         
+    title = assignment.title
     db.session.delete(assignment)
     db.session.commit()
     
-    flash(f'Assignment "{assignment.title}" deleted successfully!', 'success')
+    flash(f'Assignment "{title}" deleted successfully!', 'success')
     return redirect(url_for('admin.dashboard'))
 
 
@@ -1036,7 +954,8 @@ def view_students():
         pending_students = User.query.filter_by(role='student', is_approved=False).all()
     else:
         students = User.query.filter_by(role='student', department_id=current_user.department_id, is_approved=True).all()
-        pending_students = User.query.filter_by(role='student', is_approved=False).all()
+        pending_students = [u for u in User.query.filter_by(role='student', is_approved=False).all()
+                            if u.department_id in (None, current_user.department_id)]
         
     departments = Department.query.all()
     return render_template('admin/students.html', students=students, pending_students=pending_students, departments=departments)
@@ -1047,11 +966,13 @@ def view_students():
 @login_required
 @admin_required
 def approve_student(student_id):
-    student = User.query.get_or_404(student_id)
+    student = User.query.filter_by(id=student_id, role='student').first_or_404()
+    if student.department_id:
+        require_own_department(student.department_id)
     student.is_approved = True
     db.session.commit()
     flash(f'Student account for {student.full_name} has been approved successfully!', 'success')
-    return redirect(request.referrer or url_for('admin.view_students'))
+    return redirect(url_for('admin.view_students'))
 
 
 # Admin Route: Update Student Department (Change Enrollment)
@@ -1059,7 +980,7 @@ def approve_student(student_id):
 @login_required
 @admin_required
 def enroll_student(student_id):
-    student = User.query.get_or_404(student_id)
+    student = User.query.filter_by(id=student_id, role='student').first_or_404()
     dept_id = request.form.get('department_id', type=int)
     
     # Enforce department admin boundary
@@ -1067,6 +988,13 @@ def enroll_student(student_id):
         flash('Access Denied: You can only enroll students in your own department.', 'danger')
         return redirect(url_for('admin.view_students'))
         
+    if current_user.role == 'admin' and student.department_id not in (None, current_user.department_id):
+        flash('Access Denied: This student belongs to another department.', 'danger')
+        return redirect(url_for('admin.view_students'))
+    if dept_id and not db.session.get(Department, dept_id):
+        flash('Please choose a valid department.', 'danger')
+        return redirect(url_for('admin.view_students'))
+
     student.department_id = dept_id
     db.session.commit()
     flash(f'Student {student.full_name} enrollment updated successfully!', 'success')
@@ -1091,9 +1019,9 @@ def create_department():
             return redirect(url_for('admin.create_department'))
 
         # Check if department with code already exists
-        existing_dept = Department.query.filter_by(code=code).first()
+        existing_dept = Department.query.filter((Department.code == code) | (Department.name == name)).first()
         if existing_dept:
-            flash(f'Error: Department with code "{code}" already exists.', 'danger')
+            flash('Error: A department with this name or code already exists.', 'danger')
             return redirect(url_for('admin.create_department'))
 
         new_dept = Department(name=name, code=code)
@@ -1115,7 +1043,6 @@ def update_settings():
         flash('Access Denied: Only SuperAdmin can modify global fee settings.', 'danger')
         return redirect(url_for('admin.dashboard'))
         
-    from models import FeeConfiguration
     fee_config = FeeConfiguration.query.first()
     if not fee_config:
         fee_config = FeeConfiguration()
@@ -1129,17 +1056,17 @@ def update_settings():
     surcharge_percent = request.form.get('installment_surcharge_percent', type=int)
     apply_surcharge = 'apply_surcharge' in request.form
     
-    if admission_fee is not None:
+    if admission_fee is not None and admission_fee >= 0:
         fee_config.base_admission_fee = admission_fee
-    if institute_certificate_fee is not None:
+    if institute_certificate_fee is not None and institute_certificate_fee >= 0:
         fee_config.institute_certificate_fee = institute_certificate_fee
-    if government_certificate_fee is not None:
+    if government_certificate_fee is not None and government_certificate_fee >= 0:
         fee_config.government_certificate_fee = government_certificate_fee
-    if international_certificate_fee is not None:
+    if international_certificate_fee is not None and international_certificate_fee >= 0:
         fee_config.international_certificate_fee = international_certificate_fee
-    if max_installments is not None:
+    if max_installments is not None and max_installments >= 0:
         fee_config.max_installments = max_installments
-    if surcharge_percent is not None:
+    if surcharge_percent is not None and surcharge_percent >= 0:
         fee_config.installment_surcharge_percent = surcharge_percent
     fee_config.apply_surcharge = apply_surcharge
     
@@ -1159,7 +1086,7 @@ def update_course_fee(course_id):
         
     course = Course.query.get_or_404(course_id)
     new_fee = request.form.get('fee', type=int)
-    if new_fee is not None:
+    if new_fee is not None and new_fee >= 0:
         course.fee = new_fee
         db.session.commit()
         flash(f'Tuition Fee for course "{course.title}" updated to Rs. {new_fee:,} successfully!', 'success')
@@ -1183,7 +1110,13 @@ def record_student_payment(app_id):
         return redirect(url_for('admin.dashboard'))
         
     app_rec = RegistrationApplication.query.get_or_404(app_id)
-    pay_amount = request.form.get('pay_amount', type=int) or (request.json.get('pay_amount', type=int) if request.is_json else 0)
+    try:
+        pay_amount = int((request.get_json(silent=True) or {}).get('pay_amount') if request.is_json
+                         else request.form.get('pay_amount'))
+    except (TypeError, ValueError):
+        pay_amount = 0
+    app_rec.advance_fee = app_rec.advance_fee or 0
+    app_rec.balance_fee = app_rec.balance_fee or 0
     
     if pay_amount is not None and pay_amount > 0:
         if pay_amount > app_rec.balance_fee:
@@ -1196,9 +1129,8 @@ def record_student_payment(app_id):
             app_rec.balance_fee -= pay_amount
             if app_rec.balance_fee <= 0:
                 app_rec.balance_fee = 0
-                app_rec.payment_status = 'paid'
             
-            student_user = User.query.filter_by(email=app_rec.email).first()
+            student_user = User.query.filter(db.func.lower(User.email) == app_rec.email.lower(), User.role == 'student').first()
             if student_user:
                 student_user.is_fees_paid = True
                 
@@ -1244,8 +1176,8 @@ def reset_user_password(user_id):
     user = User.query.get_or_404(user_id)
     new_password = request.form.get('new_password', '').strip()
     
-    if not new_password:
-        flash('Password cannot be empty.', 'danger')
+    if len(new_password) < MIN_PASSWORD:
+        flash(f'The new password must have at least {MIN_PASSWORD} characters.', 'danger')
         return redirect(url_for('admin.dashboard'))
         
     user.set_password(new_password)
@@ -1265,7 +1197,7 @@ def verify_receipt(app_id):
         return redirect(url_for('admin.dashboard'))
         
     app_rec = RegistrationApplication.query.get_or_404(app_id)
-    student_user = User.query.filter_by(email=app_rec.email).first()
+    student_user = User.query.filter(db.func.lower(User.email) == app_rec.email.lower(), User.role == 'student').first()
     
     if student_user:
         student_user.is_fees_paid = True
@@ -1276,3 +1208,17 @@ def verify_receipt(app_id):
         
     return redirect(url_for('admin.dashboard'))
 
+
+# Mark a contact message as read
+@admin_bp.route('/admin/messages/<int:message_id>/read', methods=['POST'])
+@login_required
+@admin_required
+def mark_message_read(message_id):
+    if current_user.role != 'superadmin':
+        flash('Access Denied: Only SuperAdmin can manage contact messages.', 'danger')
+        return redirect(url_for('admin.dashboard'))
+    message = ContactMessage.query.get_or_404(message_id)
+    message.is_read = True
+    db.session.commit()
+    flash('Message marked as read.', 'success')
+    return redirect(url_for('admin.dashboard'))

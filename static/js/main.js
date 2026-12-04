@@ -4,7 +4,7 @@ let previousQuizFormat = 'MCQ';
 // Wait for the DOM window content to be fully loaded before running script logic
 document.addEventListener('DOMContentLoaded', function () {
     // Log initialization message to browser console
-    console.log('Institute LMS frontend script initialized successfully.');
+    console.log('FUUAST LMS frontend script initialized successfully.');
 
     // Capture initial quiz format if selector exists
     const formatSelect = document.getElementById('quiz_format');

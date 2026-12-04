@@ -7,40 +7,40 @@
     <div class="row justify-content-center">
         <div class="col-md-6">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h3 class="fw-bold text-white mb-0"><i class="fas fa-user-check text-warning me-2"></i>Approve Application</h3>
-                <a href="{{ url_for('admin.view_applications') }}" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+                <h3 class="fw-bold text-navy mb-0"><i class="fas fa-user-check text-warning me-2"></i>Approve Application</h3>
+                <a href="{{ url_for('admin.view_applications') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
             </div>
 
             <!-- Approval Form Card -->
-            <div class="card shadow-lg border-0 rounded-4" style="background: rgba(30, 41, 59, 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.08) !important;">
+            <div class="card shadow-sm border border-light rounded-4">
                 <div class="card-body p-4 p-md-5">
                     <div class="mb-4 text-center">
                         <div class="mx-auto bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 70px; height: 70px; font-size: 2rem;">
                             <i class="fas fa-user-plus"></i>
                         </div>
-                        <h4 class="fw-bold text-white mb-1">{{ application.full_name }}</h4>
-                        <p class="text-light-50 small mb-0">Applying for: <strong>{{ application.course.title if application.course else application.department.name }}</strong></p>
+                        <h4 class="fw-bold text-navy mb-1">{{ application.full_name }}</h4>
+                        <p class="text-muted small mb-0">Applying for: <strong>{{ application.course.title if application.course else application.department.name }}</strong></p>
                     </div>
 
-                    <form action="{{ url_for('admin.approve_application', app_id=application.id) }}" method="POST">
+                    <form action="{{ url_for('admin.approve_application', app_id=application.id) }}" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <!-- Custom Username -->
                         <div class="mb-3">
-                            <label class="form-label fw-bold text-white small" for="username" style="color: #ffffff !important;">Assign Username <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold text-navy small" for="username">Assign Username <span class="text-danger">*</span></label>
                             <div class="input-group">
-                                <span class="input-group-text bg-dark border-secondary text-light-50"><i class="fas fa-user"></i></span>
-                                <input type="text" id="username" name="username" class="form-control border-secondary" style="color: #000000 !important; background-color: #ffffff !important;" placeholder="Enter username" required>
+                                <span class="input-group-text bg-light text-muted"><i class="fas fa-user"></i></span>
+                                <input type="text" id="username" name="username" class="form-control" placeholder="Enter username" value="{{ suggested_username }}" maxlength="80" required>
                             </div>
-                            <small class="d-block mt-1" style="color: rgba(255, 255, 255, 0.75) !important;">This will be used by the student to log in.</small>
+                            <small class="d-block mt-1 text-muted">This will be used by the student to log in.</small>
                         </div>
 
                         <!-- Custom Password -->
                         <div class="mb-4">
-                            <label class="form-label fw-bold text-white small" for="password" style="color: #ffffff !important;">Assign Password <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold text-navy small" for="password">Assign Password <span class="text-danger">*</span></label>
                             <div class="input-group">
-                                <span class="input-group-text bg-dark border-secondary text-light-50"><i class="fas fa-lock"></i></span>
-                                <input type="text" id="password" name="password" class="form-control border-secondary" style="color: #000000 !important; background-color: #ffffff !important;" placeholder="Enter password" required>
+                                <span class="input-group-text bg-light text-muted"><i class="fas fa-lock"></i></span>
+                                <input type="text" id="password" name="password" class="form-control" placeholder="Enter password (at least 8 characters)" minlength="8" autocomplete="off" required>
                             </div>
-                            <small class="d-block mt-1" style="color: rgba(255, 255, 255, 0.75) !important;">Specify a password for the student.</small>
+                            <small class="d-block mt-1 text-muted">Specify a password for the student.</small>
                         </div>
 
                         <!-- Action Buttons -->
@@ -48,7 +48,7 @@
                             <button type="submit" class="btn btn-warning fw-bold py-2.5 text-dark">
                                 <i class="fas fa-check-circle me-1"></i> Approve & Create Account
                             </button>
-                            <a href="{{ url_for('admin.view_applications') }}" class="btn btn-outline-light py-2">Cancel</a>
+                            <a href="{{ url_for('admin.view_applications') }}" class="btn btn-outline-secondary py-2">Cancel</a>
                         </div>
                     </form>
                 </div>

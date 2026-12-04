@@ -84,9 +84,10 @@
 
                     <!-- Roll Number Search Bar -->
                     <div class="card p-4 border mb-4" style="border-radius: 12px; background: rgba(248, 250, 252, 0.95); border-color: #cbd5e1 !important;">
-                        <label for="search_roll" class="form-label fw-bold text-navy mb-2"><i class="fas fa-search me-1 text-primary"></i>ENTER YOUR ENROLLED ROLL NUMBER: <span class="text-primary">*</span></label>
+                        <label for="search_roll" class="form-label fw-bold text-navy mb-2"><i class="fas fa-search me-1 text-primary"></i>ENTER YOUR ENROLLED ROLL NUMBER AND CNIC: <span class="text-primary">*</span></label>
                         <div class="input-group">
-                            <input type="text" class="form-control font-monospace fw-bold text-uppercase py-2.5" id="search_roll" placeholder="e.g. IVT-2026-1001" required>
+                            <input type="text" class="form-control font-monospace fw-bold text-uppercase py-2.5" id="search_roll" placeholder="Your roll number" required>
+                            <input type="text" class="form-control font-monospace fw-bold py-2.5" id="search_cnic" placeholder="CNIC 37405-1234567-1" aria-label="CNIC number" maxlength="15" required>
                             <button class="btn btn-hero-primary text-white fw-bold px-4" type="button" id="load_details_btn">
                                 <i class="fas fa-sync-alt me-1"></i>Load My Academic Record
                             </button>
@@ -94,7 +95,7 @@
                         <div class="form-text text-primary font-semibold mt-2" id="lookup_status" style="display:none;"></div>
                     </div>
 
-                    <form action="{{ url_for('student.certificate_form') }}" method="POST" id="studentCertificateForm" style="display: none;">
+                    <form action="{{ url_for('student.certificate_form') }}" method="POST" id="studentCertificateForm" style="display: none;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         
                         <!-- Hidden input to submit roll number -->
                         <input type="hidden" id="roll_number" name="roll_number">
@@ -177,7 +178,10 @@
                                 <option value="2 Months">2 Months</option>
                                 <option value="3 Months">3 Months</option>
                                 <option value="6 Months">6 Months</option>
-                                <option value="1 Year">1 Year (DIT)</option>
+                                <option value="1 Year">1 Year</option>
+                                <option value="2 Years">2 Years</option>
+                                <option value="4 Years">4 Years</option>
+                                <option value="5 Years">5 Years</option>
                             </select>
                         </div>
 
@@ -298,13 +302,31 @@
 
 {% block extra_js %}
 <script>
+var requestedCertificates = {};
+
+// Tell the student when the chosen certificate was already requested
+function showCertificateStatus() {
+    var status = requestedCertificates[document.getElementById('certificate_type').value];
+    var alertContainer = document.getElementById('cert_notification_alert');
+    var submitBtn = document.getElementById('submit_form_btn');
+    submitBtn.style.display = status ? 'none' : 'block';
+    alertContainer.style.display = status ? 'block' : 'none';
+    if (status === 'VALID') {
+        alertContainer.innerHTML = '<div class="alert alert-success border-success shadow-sm d-flex align-items-center gap-3"><i class="fas fa-check-double fa-2x text-success"></i><div><h6 class="fw-bold text-success mb-1">Certificate Officially Approved & Issued!</h6><p class="mb-0 small text-dark">This certificate is already issued. Please collect it from the campus.</p></div></div>';
+    } else if (status) {
+        alertContainer.innerHTML = '<div class="alert alert-warning border-warning shadow-sm d-flex align-items-center gap-3"><i class="fas fa-clock fa-2x text-warning"></i><div><h6 class="fw-bold mb-1">Application Under Review</h6><p class="mb-0 small text-dark">You have already applied for this certificate. Please wait for the approval.</p></div></div>';
+    }
+}
+document.getElementById('certificate_type').addEventListener('change', showCertificateStatus);
+
 document.getElementById('load_details_btn').addEventListener('click', function() {
     var searchRoll = document.getElementById('search_roll').value.trim();
     var statusDiv = document.getElementById('lookup_status');
     var formEl = document.getElementById('studentCertificateForm');
     
-    if (!searchRoll) {
-        statusDiv.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i>Please enter a Roll Number.';
+    var searchCnic = document.getElementById('search_cnic').value.trim();
+    if (!searchRoll || !searchCnic) {
+        statusDiv.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i>Please enter your Roll Number and CNIC.';
         statusDiv.className = 'form-text text-danger font-semibold mt-2';
         statusDiv.style.display = 'block';
         return;
@@ -315,13 +337,16 @@ document.getElementById('load_details_btn').addEventListener('click', function()
     statusDiv.style.display = 'block';
     
     // Call student dynamic lookup API
-    fetch('/api/student-lookup/' + encodeURIComponent(searchRoll))
-        .then(response => {
+    fetch('/api/student-lookup/' + encodeURIComponent(searchRoll), {
+        method: 'POST',
+        body: new URLSearchParams({ cnic: searchCnic, csrf_token: document.querySelector('#studentCertificateForm [name=csrf_token]').value })
+    })
+        .then(response => response.json().catch(() => ({})).then(data => {
             if (!response.ok) {
-                throw new Error('Roll Number not found or registration application is not approved.');
+                throw new Error(data.message || 'Roll Number not found or registration application is not approved.');
             }
-            return response.json();
-        })
+            return data;
+        }))
         .then(data => {
             if (data.success) {
                 // Populate form fields
@@ -342,7 +367,7 @@ document.getElementById('load_details_btn').addEventListener('click', function()
                 
                 if (photoFilenameInput) {
                     if (data.photo_filename) {
-                        if (previewContainer) previewContainer.innerHTML = '<img src="/static/uploads/' + data.photo_filename + '" alt="Passport Photo">';
+                        if (previewContainer) { previewContainer.innerHTML = ''; var img = new Image(); img.alt = 'Passport Photo'; img.src = '/static/uploads/' + encodeURIComponent(data.photo_filename); previewContainer.appendChild(img); }
                         photoFilenameInput.value = data.photo_filename;
                         if (fileInput) {
                             fileInput.removeAttribute('required');
@@ -360,22 +385,10 @@ document.getElementById('load_details_btn').addEventListener('click', function()
                     }
                 }
                 
-                // Show alerts based on certificate status
-                var alertContainer = document.getElementById('cert_notification_alert');
-                var submitBtn = document.getElementById('submit_form_btn');
-                if (data.cert_status === 'VALID') {
-                    alertContainer.innerHTML = '<div class="alert alert-success border-success shadow-sm d-flex align-items-center gap-3"><i class="fas fa-check-double fa-2x text-success"></i><div><h6 class="fw-bold text-success mb-1">Certificate Officially Approved & Issued!</h6><p class="mb-0 small text-dark">' + data.cert_message + '</p></div></div>';
-                    alertContainer.style.display = 'block';
-                    submitBtn.style.display = 'none'; // Hide submit button
-                } else if (data.cert_status === 'PENDING') {
-                    alertContainer.innerHTML = '<div class="alert alert-warning border-warning shadow-sm d-flex align-items-center gap-3"><i class="fas fa-clock fa-2x text-warning"></i><div><h6 class="fw-bold text-warning mb-1">Application Under Review</h6><p class="mb-0 small text-dark">' + data.cert_message + '</p></div></div>';
-                    alertContainer.style.display = 'block';
-                    submitBtn.style.display = 'none'; // Hide submit button
-                } else {
-                    alertContainer.style.display = 'none';
-                    submitBtn.style.display = 'block';
-                }
-                
+                // Certificates that were already requested (type -> status)
+                requestedCertificates = data.requested || {};
+                showCertificateStatus();
+
                 // Show form with animation
                 formEl.style.display = 'block';
                 formEl.scrollIntoView({ behavior: 'smooth' });
@@ -406,7 +419,7 @@ function selectCertTrack(track, cardEl) {
     // Filter optgroups to show only groups matching the selected track
     const groups = selectEl.querySelectorAll('optgroup');
     groups.forEach(group => {
-        if (group.label.toLowerCase().includes(track.toLowerCase()) || (track === 'ivt' && group.label.includes('IVT'))) {
+        if (group.label.toLowerCase().includes(track.toLowerCase().split(' ')[0])) {
             group.style.display = '';
             // Auto select the first option in this group
             const firstOpt = group.querySelector('option');
@@ -417,6 +430,8 @@ function selectCertTrack(track, cardEl) {
             group.style.display = 'none';
         }
     });
+
+    showCertificateStatus();
 
     // Update selected track badge
     const badge = document.getElementById('selected_track_badge');

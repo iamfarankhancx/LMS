@@ -19,7 +19,7 @@
             <p class="text-muted small mb-0">Federal Urdu University of Arts, Science & Technology</p>
         </div>
 
-        <form action="{{ url_for('auth.register') }}" method="POST">
+        <form action="{{ url_for('auth.register') }}" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <!-- Full Name -->
             <div class="mb-3">
                 <label class="form-label fw-semibold text-navy small" for="full_name">Full Name</label>

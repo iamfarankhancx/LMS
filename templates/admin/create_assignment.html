@@ -13,7 +13,7 @@
                         <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
                     </div>
 
-                    <form action="{{ url_for('admin.create_assignment') }}" method="POST">
+                    <form action="{{ url_for('admin.create_assignment') }}" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <!-- Course Selection -->
                         <div class="mb-3">
                             <label for="course_id" class="form-label fw-semibold">Select Course <span class="text-danger">*</span></label>

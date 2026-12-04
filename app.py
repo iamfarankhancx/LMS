@@ -1,20 +1,22 @@
 # Import os module for managing system files and path operations
 import os
+import secrets
 
 # Import Flask class and render_template from flask library
-from flask import Flask, render_template
+from flask import Flask, abort, flash, jsonify, redirect, render_template, request, session, url_for
 
 # Import LoginManager class from flask_login for user authentication session management
-from flask_login import LoginManager
+from flask_login import LoginManager, current_user
 
 # Import Config class containing application configuration parameters from config module
 from config import Config
 
 # Import db database instance and models from models module
-from models import db, User, Department, Course, Material, Quiz, Question, Assignment, RegistrationApplication, CertificateVerification, FeeConfiguration
+from models import db, User, Department, RegistrationApplication, CertificateVerification, FeeConfiguration
 
 # Import route blueprints from routes package
 from routes import auth_bp, admin_bp, student_bp, api_bp
+from routes.helpers import csrf_is_valid, csrf_token, is_staff, safe_next
 
 
 # Function to create and configure Flask application instance
@@ -41,7 +43,7 @@ def create_app():
     @login_manager.user_loader
     def load_user(user_id):
         # Query database User model by primary key user_id integer
-        return User.query.get(int(user_id))
+        return db.session.get(User, int(user_id)) if str(user_id).isdigit() else None
 
     # Register authentication blueprint with Flask app
     app.register_blueprint(auth_bp)
@@ -52,7 +54,72 @@ def create_app():
     # Register API blueprint with Flask app
     app.register_blueprint(api_bp)
 
+    # Templates use csrf_token() in every form that changes data
+    app.jinja_env.globals['csrf_token'] = csrf_token
+
+    # Portal pages get the body class "lms-portal" (see static/css/portal.css)
+    portal_endpoints = {
+        'student.dashboard', 'student.view_department', 'student.view_course', 'student.take_quiz',
+        'student.online_registration', 'student.registration_preview', 'student.certificate_form',
+        'student.verify_certificate', 'student.track_admission',
+    }
+
+    @app.context_processor
+    def portal_flag():
+        endpoint = request.endpoint or ''
+        return {'is_portal': endpoint in portal_endpoints or endpoint.startswith(('admin.', 'auth.'))}
+
+    @app.before_request
+    def protect_forms():
+        if request.method in ('POST', 'PUT', 'PATCH', 'DELETE') and not csrf_is_valid():
+            message = 'Your session has expired. Please try again.'
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.is_json:
+                return jsonify({'success': False, 'error_field': 'username', 'message': message}), 400
+            flash(message, 'warning')
+            back = request.referrer or ''
+            back = back[len(request.host_url) - 1:] if back.startswith(request.host_url) else ''
+            return redirect(safe_next(back) or url_for('student.index'))
+
+    # Photos, receipts and study files in static/uploads are private
+    @app.before_request
+    def protect_uploads():
+        if request.endpoint != 'static' or not (request.view_args or {}).get('filename', '').startswith('uploads/'):
+            return None
+        name = request.view_args['filename'].split('/', 1)[1]
+        if is_staff() or name in session.get('shown_files', []):
+            return None
+        if current_user.is_authenticated:
+            own = RegistrationApplication.query.filter(
+                RegistrationApplication.email == current_user.email,
+                (RegistrationApplication.student_photo == name) | (RegistrationApplication.payment_screenshot == name)
+            ).first()
+            if own:
+                return None
+        # The photo of an issued certificate is part of the public verification page
+        if CertificateVerification.query.filter_by(photo_filename=name, status='VALID').first():
+            return None
+        abort(404)
+
+    @app.after_request
+    def security_headers(response):
+        response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+        response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
+        response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+        if current_user.is_authenticated and request.endpoint != 'static':
+            response.headers['Cache-Control'] = 'no-store'
+        return response
+
     # Register custom error page handlers
+    @app.errorhandler(403)
+    def forbidden(e):
+        flash('Access Denied: You do not have permission to open this page.', 'danger')
+        return redirect(url_for('admin.dashboard' if is_staff() else 'student.dashboard'))
+
+    @app.errorhandler(413)
+    def file_too_large(e):
+        flash('The file is too large. The maximum size is 32 MB.', 'danger')
+        return redirect(url_for('admin.dashboard' if is_staff() else 'student.index'))
+
     @app.errorhandler(404)
     def page_not_found(e):
         return render_template('errors/404.html'), 404
@@ -77,12 +144,12 @@ def create_app():
     return app
 
 
-# Function to seed initial institute departments, field admins, sample courses and quizzes into SQL database
+# Function to seed initial university departments, field admins, sample courses and quizzes into SQL database
 def seed_initial_data():
     # Create all SQL database tables defined in SQLAlchemy models safely if they do not exist
     try:
         db.create_all()
-    except Exception as e:
+    except Exception:
         db.session.rollback()
 
     # Define list of official FUUAST Islamabad Campus Academic Departments
@@ -102,21 +169,6 @@ def seed_initial_data():
         {'code': 'ISLAM', 'name': 'Department of Islamic Studies', 'description': 'Classical Islamic sciences including Quranic exegesis (Tafseer), Hadith research, Islamic jurisprudence (Fiqh), and contemporary Islamic banking & finance.', 'icon': 'fa-mosque'}
     ]
 
-    # Clean up any legacy vocational departments
-    legacy_codes = ['IT', 'COMP', 'DIGIMKT', 'ECOM', 'GRAPHIC', 'ART', 'COOK', 'BEAUTY', 'NAILS', 'FASHION', 'STITCH', 'BARBER', 'SAFETY', 'ENGLISH', 'PHOTO']
-    legacy_depts = Department.query.filter(Department.code.in_(legacy_codes)).all()
-    if legacy_depts:
-        cs_fallback = Department.query.filter_by(code='CS_SE').first()
-        fallback_id = cs_fallback.id if cs_fallback else 1
-        for ld in legacy_depts:
-            Course.query.filter_by(department_id=ld.id).delete()
-            User.query.filter_by(department_id=ld.id).update({'department_id': fallback_id})
-            RegistrationApplication.query.filter_by(department_id=ld.id).update({'department_id': fallback_id})
-            Material.query.filter_by(department_id=ld.id).update({'department_id': fallback_id})
-            Quiz.query.filter_by(department_id=ld.id).update({'department_id': fallback_id})
-            db.session.delete(ld)
-        db.session.commit()
-
     # Dictionary mapping department codes to created department objects
     dept_map = {}
 
@@ -133,30 +185,30 @@ def seed_initial_data():
             db.session.add(dept)
             db.session.flush()
         else:
-            dept.name = d_data['name']
-            dept.description = d_data['description']
-            dept.icon = d_data['icon']
+            # Existing departments keep the values that were edited in the admin panel
+            dept.description = dept.description or d_data['description']
+            dept.icon = dept.icon or d_data['icon']
         dept_map[d_data['code']] = dept
 
     # Commit department additions to database
     db.session.commit()
 
-    # Seed default SuperAdmin user account if it does not exist
-    superadmin = User.query.filter_by(username='superadmin').first()
-    if not superadmin:
+    # Create the first SuperAdmin on a new database. The password comes from the environment variable
+    # ADMIN_PASSWORD, or a random one is created and shown once in this window.
+    if not User.query.filter_by(role='superadmin').first():
+        password = os.environ.get('ADMIN_PASSWORD') or secrets.token_urlsafe(9)
         superadmin = User(
             username='superadmin',
             email='superadmin@fuuastisb.edu.pk',
             full_name='FUUAST Campus Director',
             role='superadmin',
-            cnic='37405-1111111-1'
+            is_approved=True
         )
-        superadmin.set_password('admin123')
+        superadmin.set_password(password)
         db.session.add(superadmin)
         db.session.commit()
-    elif not superadmin.cnic:
-        superadmin.cnic = '37405-1111111-1'
-        db.session.commit()
+        if not os.environ.get('ADMIN_PASSWORD'):
+            print(f'First start: username superadmin, password {password} (shown only once)')
 
     # Seed default FeeConfiguration if not exists
     fee_config = FeeConfiguration.query.first()
@@ -175,11 +227,11 @@ def seed_initial_data():
 
     # Seed Department Admin accounts
     admin_accounts = [
-        {'username': 'cs_admin', 'email': 'csadmin@fuuastisb.edu.pk', 'full_name': 'CS & SE Department Head', 'dept_code': 'CS_SE', 'cnic': '37405-2222222-2'},
-        {'username': 'eng_admin', 'email': 'engadmin@fuuastisb.edu.pk', 'full_name': 'Electrical Engg Department Head', 'dept_code': 'ENG', 'cnic': '37405-3333333-3'},
-        {'username': 'bba_admin', 'email': 'bbaadmin@fuuastisb.edu.pk', 'full_name': 'Management Sciences Admin', 'dept_code': 'BBA', 'cnic': '37405-4444444-4'},
-        {'username': 'pharm_admin', 'email': 'pharmadmin@fuuastisb.edu.pk', 'full_name': 'Pharmacy Faculty Head', 'dept_code': 'PHARM', 'cnic': '37405-5555555-5'},
-        {'username': 'math_admin', 'email': 'mathadmin@fuuastisb.edu.pk', 'full_name': 'Mathematical Sciences Head', 'dept_code': 'MATH', 'cnic': '37405-6666666-6'}
+        {'username': 'cs_admin', 'email': 'csadmin@fuuastisb.edu.pk', 'full_name': 'CS & SE Department Head', 'dept_code': 'CS_SE'},
+        {'username': 'eng_admin', 'email': 'engadmin@fuuastisb.edu.pk', 'full_name': 'Electrical Engg Department Head', 'dept_code': 'ENG'},
+        {'username': 'bba_admin', 'email': 'bbaadmin@fuuastisb.edu.pk', 'full_name': 'Management Sciences Admin', 'dept_code': 'BBA'},
+        {'username': 'pharm_admin', 'email': 'pharmadmin@fuuastisb.edu.pk', 'full_name': 'Pharmacy Faculty Head', 'dept_code': 'PHARM'},
+        {'username': 'math_admin', 'email': 'mathadmin@fuuastisb.edu.pk', 'full_name': 'Mathematical Sciences Head', 'dept_code': 'MATH'}
     ]
 
     for a_data in admin_accounts:
@@ -192,141 +244,17 @@ def seed_initial_data():
                 full_name=a_data['full_name'],
                 role='admin',
                 department_id=dept_obj.id,
-                cnic=a_data['cnic']
+                is_approved=True
             )
-            admin_user.set_password('admin123')
+            # Random password. The SuperAdmin sets the real one in the tab "Admins & Users".
+            admin_user.set_password(secrets.token_urlsafe(16))
             db.session.add(admin_user)
-        elif admin_user and not admin_user.cnic:
-            admin_user.cnic = a_data['cnic']
 
     db.session.commit()
-
-    # Seed sample verification certificates if none exist
-    if CertificateVerification.query.count() == 0:
-        c1 = CertificateVerification(
-            roll_number='FUUAST-ISB-2026-1001',
-            certificate_code='CERT-FUUAST-CS-9821',
-            student_name='Muhammad Ali',
-            course_name='BS Computer Science (BSCS)',
-            department_name='Department of Computer Science & Software Engineering',
-            duration='4 Years',
-            grade='Grade A+',
-            status='VALID'
-        )
-        c2 = CertificateVerification(
-            roll_number='FUUAST-ISB-2026-1002',
-            certificate_code='CERT-FUUAST-ENG-4310',
-            student_name='Hamza Ahmed',
-            course_name='BSc Electrical Engineering',
-            department_name='Department of Electrical & Computer Engineering',
-            duration='4 Years',
-            grade='Pass with Distinction',
-            status='VALID'
-        )
-        c3 = CertificateVerification(
-            roll_number='FUUAST-ISB-2026-1003',
-            certificate_code='CERT-FUUAST-BBA-7712',
-            student_name='Ayesha Tariq',
-            course_name='Bachelor of Business Administration (BBA)',
-            department_name='Department of Business Administration',
-            duration='4 Years',
-            grade='Grade A',
-            status='VALID'
-        )
-        db.session.add_all([c1, c2, c3])
-        db.session.commit()
-
-    # Seed sample PDF & PPT attachments if no materials exist
-    if Material.query.count() == 0:
-        python_course = Course.query.filter(Course.title.like('%Python%')).first()
-        baking_course = Course.query.filter(Course.title.like('%Baking%')).first()
-        it_adm = User.query.filter_by(username='it_admin').first()
-        cook_adm = User.query.filter_by(username='cooking_admin').first()
-
-        if python_course and it_adm:
-            m1 = Material(
-                title='Python Fundamentals Lecture Notes PDF',
-                description='Comprehensive lecture notes covering Python syntax, variables, lists, and loops.',
-                original_filename='Python_Fundamentals_Lecture.pdf',
-                stored_filename='sample_python_lecture.pdf',
-                file_type='pdf',
-                course_id=python_course.id,
-                department_id=python_course.department_id,
-                uploaded_by_id=it_adm.id
-            )
-            db.session.add(m1)
-
-        if baking_course and cook_adm:
-            m2 = Material(
-                title='Baking Masterclass Slides PPT',
-                description='PowerPoint slide deck covering cake decoration, oven timing, and temperature settings.',
-                original_filename='Baking_Masterclass_Slides.ppt',
-                stored_filename='sample_baking_guide.ppt',
-                file_type='ppt',
-                course_id=baking_course.id,
-                department_id=baking_course.department_id,
-                uploaded_by_id=cook_adm.id
-            )
-            db.session.add(m2)
-
-        db.session.commit()
-
-    # Seed sample quiz under Python Programming course if no quizzes exist
-    if Quiz.query.count() == 0:
-        # Query for Python course
-        python_course = Course.query.filter(Course.title.like('%Python%')).first()
-        # Fetch IT admin user
-        it_adm = User.query.filter_by(username='it_admin').first()
-
-        # If Python course and IT admin exist, create sample quiz
-        if python_course and it_adm:
-            # Instantiate Python Basics Quiz
-            q_quiz = Quiz(
-                title='Python Fundamentals Assessment Quiz',
-                description='Test your understanding of Python variables, data structures, and function definitions.',
-                time_limit_mins=10,
-                course_id=python_course.id,
-                department_id=python_course.department_id,
-                created_by_id=it_adm.id
-            )
-            # Add quiz to database session
-            db.session.add(q_quiz)
-            # Flush session to obtain quiz ID
-            db.session.flush()
-
-            # Create sample MCQ Question 1
-            q1 = Question(
-                quiz_id=q_quiz.id,
-                question_text='Which function is used to output text to the console in Python?',
-                option_a='console.log()',
-                option_b='print()',
-                option_c='System.out.println()',
-                option_d='echo()',
-                correct_option='B',
-                marks=1
-            )
-
-            # Create sample MCQ Question 2
-            q2 = Question(
-                quiz_id=q_quiz.id,
-                question_text='Which data structure in Python is immutable?',
-                option_a='List',
-                option_b='Dictionary',
-                option_c='Tuple',
-                option_d='Set',
-                correct_option='C',
-                marks=1
-            )
-
-            # Add questions to database session
-            db.session.add_all([q1, q2])
-            # Commit quiz additions to database
-            db.session.commit()
 
 
 # Check if script is executed directly via Python command
 if __name__ == '__main__':
-    # Instantiate application using create_app factory function
-    app = create_app()
-    # Execute Flask development web server on port 5000 with debug mode enabled
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    # HOST=0.0.0.0 opens the site for other computers. FLASK_DEBUG=1 is only for development.
+    create_app().run(host=os.environ.get('HOST', '127.0.0.1'), port=int(os.environ.get('PORT', '5000')),
+                     debug=os.environ.get('FLASK_DEBUG') == '1')

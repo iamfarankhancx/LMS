@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Application Submitted - IVT LMS{% endblock %}
+{% block title %}Application Submitted - FUUAST LMS{% endblock %}
 
 {% block content %}
 <div class="container py-5">
@@ -9,9 +9,9 @@
          style="background: linear-gradient(135deg, #0284c7, #0369a1);">
         <div class="card-body p-4 p-md-5 text-center">
             <div class="mb-3 fs-1"><i class="fas fa-check-circle"></i></div>
-            <h1 class="fw-bold mb-2">Application Submitted Successfully!</h1>
+            <h1 class="fw-bold mb-2 text-white">Application Submitted Successfully!</h1>
 
-            <p class="lead text-light mb-4">Thank you, <strong>{{ application.full_name }}</strong>. Your registration for the <strong>{{ department.name }}</strong> department is currently pending administrative review.</p>
+            <p class="lead text-light mb-4">Thank you, <strong>{{ application.full_name }}</strong>. Your registration for the <strong>{{ department.name }}</strong> department {% if application.status == 'approved' %}is approved.{% elif application.status == 'rejected' %}was not approved. Please contact the admission office.{% else %}is currently pending administrative review.{% endif %}</p>
             <div class="d-inline-block bg-white bg-opacity-20 px-4 py-2.5 rounded-pill border border-white border-opacity-10 small">
                 <i class="fas fa-info-circle me-1"></i>We will contact you at <strong>{{ application.phone }}</strong> or <strong>{{ application.email }}</strong> once your student portal account is active.
             </div>

@@ -82,7 +82,7 @@
                     <h5 class="fw-bold mb-0 text-white"><i class="fas fa-edit me-2"></i>Grading & Fee Verification Form</h5>
                 </div>
                 <div class="card-body p-4">
-                    <form action="{{ url_for('admin.approve_certificate', cert_id=certificate.id) }}" method="POST">
+                    <form action="{{ url_for('admin.approve_certificate', cert_id=certificate.id) }}" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         
                         <div class="mb-3">
                             <label for="percentage" class="form-label fw-semibold">Percentage Score: <span class="text-danger">*</span></label>

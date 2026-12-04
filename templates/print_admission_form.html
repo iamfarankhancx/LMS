@@ -2,22 +2,22 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=880">
     <title>Admission Form - {{ application.full_name }}</title>
     <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
     <!-- FontAwesome Icons -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}" rel="stylesheet">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ url_for('static', filename='vendor/fonts/fonts.css') }}" rel="stylesheet">
     
     <style>
         :root {
-            --primary-green: #1b5e20;
-            --accent-green: #2e7d32;
+            --primary-green: #0f172a;
+            --accent-green: #0284c7;
             --border-dark: #333333;
             --primary-navy: #090d16;
-            --primary-blue: #0d9488;
+            --primary-blue: #0284c7;
         }
 
         body {
@@ -367,7 +367,7 @@
             <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-light">
                 <i class="fas fa-arrow-left me-2"></i>Back to Portal Dashboard
             </a>
-            <button onclick="window.print()" class="btn btn-success px-4 py-2 fw-bold">
+            <button onclick="window.print()" class="btn px-4 py-2 fw-bold text-white rounded-pill" style="background: linear-gradient(135deg, #0284c7, #0369a1); border: 1px solid #38bdf8;">
                 <i class="fas fa-print me-2"></i>Print / Save as PDF
             </button>
         </div>
@@ -423,7 +423,7 @@
                 <tr>
                     <td class="field-label">Time</td>
                     <td>
-                        <div class="field-box">{{ application.admission_time or "10:00 AM" }}</div>
+                        <div class="field-box">{{ application.admission_time or "N/A" }}</div>
                     </td>
                 </tr>
                 <tr>
@@ -433,7 +433,7 @@
                             {% if course %}
                                 {{ course.title }}
                             {% else %}
-                                {{ department.name }} Program
+                                {{ department.name ~ " Program" if department else "" }}
                             {% endif %}
                         </div>
                     </td>
@@ -578,7 +578,7 @@
             <div class="col-md-6 d-flex align-items-center">
                 <div class="char-grid-label" style="width: 130px;">WhatsApp No</div>
                 <div class="char-boxes-container flex-nowrap" style="flex-wrap: nowrap;">
-                    {% set phone_raw = (application.phone or "03001234567").replace('-', '').replace(' ', '') %}
+                    {% set phone_raw = (application.phone or "").replace('-', '').replace(' ', '') %}
                     {% if phone_raw.startswith('+92') %}
                         {% set phone_clean = '0' ~ phone_raw[3:] %}
                     {% elif phone_raw.startswith('92') %}
@@ -605,7 +605,7 @@
             <div class="col-md-6 d-flex align-items-center">
                 <div class="char-grid-label" style="width: 120px; padding-left: 20px;">Emergency No</div>
                 <div class="char-boxes-container flex-nowrap" style="flex-wrap: nowrap;">
-                    {% set emerg_raw = (application.emergency_no or "03007654321").replace('-', '').replace(' ', '') %}
+                    {% set emerg_raw = (application.emergency_no or "").replace('-', '').replace(' ', '') %}
                     {% if emerg_raw.startswith('+92') %}
                         {% set emerg_clean = '0' ~ emerg_raw[3:] %}
                     {% elif emerg_raw.startswith('92') %}
@@ -646,15 +646,15 @@
                 <div>
                     <div class="fee-item-row">
                         <span class="fee-label">Admission Fee:</span>
-                        <span class="fee-underline">Rs. {{ "{:,}".format(application.admission_fee) }}/-</span>
+                        <span class="fee-underline">Rs. {{ "{:,}".format(application.admission_fee or 0) }}/-</span>
                         <span class="received-box-label">Received:</span>
-                        <span class="received-check-square"><i class="fas fa-check"></i></span>
+                        <span class="received-check-square">{% if (application.advance_fee or 0) >= (application.admission_fee or 0) > 0 %}<i class="fas fa-check"></i>{% endif %}</span>
                     </div>
                     <div class="fee-item-row">
                         <span class="fee-label">Course Fee:</span>
-                        <span class="fee-underline">Rs. {{ "{:,}".format(application.course_fee) }}/-</span>
+                        <span class="fee-underline">Rs. {{ "{:,}".format(application.course_fee or 0) }}/-</span>
                         <span class="received-box-label">Received:</span>
-                        <span class="received-check-square"><i class="fas fa-check"></i></span>
+                        <span class="received-check-square">{% if (application.advance_fee or 0) >= (application.admission_fee or 0) + (application.course_fee or 0) > 0 %}<i class="fas fa-check"></i>{% endif %}</span>
                     </div>
                     <div class="fee-item-row">
                         <span class="fee-label">Payment Mode:</span>
@@ -670,13 +670,13 @@
                 <div>
                     <div class="fee-item-row">
                         <span class="fee-label">Amount Paid (Advance):</span>
-                        <span class="fee-underline">Rs. {{ "{:,}".format(application.advance_fee) }}/-</span>
+                        <span class="fee-underline">Rs. {{ "{:,}".format(application.advance_fee or 0) }}/-</span>
                         <span class="received-box-label">Received:</span>
-                        <span class="received-check-square"><i class="fas fa-check"></i></span>
+                        <span class="received-check-square">{% if (application.advance_fee or 0) > 0 %}<i class="fas fa-check"></i>{% endif %}</span>
                     </div>
                     <div class="fee-item-row">
                         <span class="fee-label">Balance Remaining:</span>
-                        <span class="fee-underline">Rs. {{ "{:,}".format(application.balance_fee) }}/-</span>
+                        <span class="fee-underline">Rs. {{ "{:,}".format(application.balance_fee or 0) }}/-</span>
                         <span class="received-box-label">Cleared:</span>
                         <span class="received-check-square">
                             {% if application.balance_fee == 0 %}

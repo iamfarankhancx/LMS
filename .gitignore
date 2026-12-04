@@ -29,3 +29,8 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Private files: secret key and local backups (never upload)
+instance/
+backups/
+.pytest_cache/

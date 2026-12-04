@@ -1530,7 +1530,7 @@
                 </div>
 
                 <div class="card-body p-4 p-md-5">
-                    <form method="POST" action="{{ url_for('student.about', section='anti-harassment') }}#about-sections-panel" onclick="markAboutTabClicked()" id="harassmentForm">
+                    <form method="POST" action="{{ url_for('student.about', section='anti-harassment') }}#about-sections-panel" onclick="markAboutTabClicked()" id="harassmentForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="action" value="submit_harassment">
                         
                         <!-- Confidentiality Option -->

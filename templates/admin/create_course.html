@@ -15,11 +15,11 @@
                 <i class="fas fa-book-medical" style="font-size: 1.2rem;"></i>
             </div>
             <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Create New Course</h2>
-            <p style="color: var(--text-muted); font-size: 0.9rem;">Add a new course under your institute department field</p>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Add a new course under your university department</p>
         </div>
 
         <!-- Course Creation Form posting to admin.create_course endpoint -->
-        <form action="{{ url_for('admin.create_course', next=request.args.get('next')) }}" method="POST">
+        <form action="{{ url_for('admin.create_course', next=next_url) }}" method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <!-- Course Title input field -->
             <div class="form-group">
                 <label class="form-label" for="title">Course Title</label>
@@ -52,19 +52,19 @@
             <!-- Tuition Fee -->
             <div class="form-group">
                 <label class="form-label" for="fee">Tuition Fee (PKR)</label>
-                <input type="number" id="fee" name="fee" class="form-control" placeholder="e.g. 15000" default="15000" min="0">
+                <input type="number" id="fee" name="fee" class="form-control" placeholder="e.g. 15000" value="15000" min="0">
             </div>
 
             <!-- Registration Fee -->
             <div class="form-group">
                 <label class="form-label" for="registration_fee">Registration Fee (PKR)</label>
-                <input type="number" id="registration_fee" name="registration_fee" class="form-control" placeholder="e.g. 2000" default="2000" min="0">
+                <input type="number" id="registration_fee" name="registration_fee" class="form-control" placeholder="e.g. 2000" value="2000" min="0">
             </div>
 
             <!-- Duration -->
             <div class="form-group">
                 <label class="form-label" for="duration">Course Duration</label>
-                <input type="text" id="duration" name="duration" class="form-control" placeholder="e.g. 3 Months or 6 Months (2 Semesters)" default="3 Months">
+                <input type="text" id="duration" name="duration" class="form-control" placeholder="e.g. 3 Months or 6 Months (2 Semesters)" value="3 Months">
             </div>
 
             <!-- Syllabus / Outline -->
@@ -78,7 +78,7 @@
                 <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center; padding: 0.85rem;">
                     <i class="fas fa-save"></i> Save Course
                 </button>
-                <a href="{{ request.args.get('next') or url_for('admin.dashboard') }}" class="btn btn-secondary" style="padding: 0.85rem 1.5rem;">Cancel</a>
+                <a href="{{ next_url or url_for('admin.dashboard') }}" class="btn btn-secondary" style="padding: 0.85rem 1.5rem;">Cancel</a>
             </div>
         </form>
     </div>
